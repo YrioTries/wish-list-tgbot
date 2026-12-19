@@ -26,7 +26,7 @@
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<spring.boot.version>3.3.0</spring.boot.version>
+		<spring.boot.version>3.4.4</spring.boot.version>
 
 		<!-- Core dependencies versions -->
 		<postgresql.version>42.7.3</postgresql.version>
@@ -44,6 +44,7 @@
 
 		<!-- allure -->
 		<allure-junit5.version>2.6.0</allure-junit5.version>
+		<aspectj.version>1.9.23</aspectj.version>
 
 		<!-- API Documentation -->
 		<springdoc-openapi-starter.version>2.6.0</springdoc-openapi-starter.version>
@@ -63,8 +64,8 @@
 
 		<!-- Compiler & Build -->
 		<maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
-		<maven.surefire.plugin.version>3.1.2</maven.surefire.plugin.version>
-		<maven-surefire-plugin.version>2.21.0</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
+		<maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
 
 		<!-- Code Quality & Analysis -->
 		<spotbugs.maven.plugin.version>4.8.5.0</spotbugs.maven.plugin.version>
@@ -75,12 +76,6 @@
 		<!-- Code Generation Plugins -->
 		<avro-maven-plugin.version>${avro.version}</avro-maven-plugin.version>
 		<protobuf-plugin.version>2.4.0</protobuf-plugin.version>
-
-		<!-- allure -->
-		<maven-surefire-plugin.version>2.20.1</maven-surefire-plugin.version>
-		<aspectj.version>1.8.10</aspectj.version>
-
-		<aspectj.version>1.9.23</aspectj.version>
 	</properties>
 
 
@@ -240,16 +235,6 @@
 			<plugins>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-surefire-plugin</artifactId>
-					<configuration>
-						<systemPropertyVariables>
-							<spring.profiles.active>test</spring.profiles.active>
-						</systemPropertyVariables>
-					</configuration>
-				</plugin>
-
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-checkstyle-plugin</artifactId>
 					<version>3.1.2</version>
 					<configuration>
@@ -283,6 +268,55 @@
 						<reportVersion>2.6.0</reportVersion>
 						<resultsDirectory>${project.build.directory}/allure-results</resultsDirectory>
 					</configuration>
+				</plugin>
+
+				<plugin>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<version>${maven-surefire-plugin.version}</version>
+					<configuration>
+						<testFailureIgnore>false</testFailureIgnore>
+						<argLine>
+							-javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
+						</argLine>
+						<systemPropertyVariables>
+							<junit.jupiter.extensions.autodetection.enabled>true</junit.jupiter.extensions.autodetection.enabled>
+							<allure.results.directory>${project.build.directory}/allure-results</allure.results.directory>
+							<spring.profiles.active>test</spring.profiles.active>
+						</systemPropertyVariables>
+					</configuration>
+					<dependencies>
+						<dependency>
+							<groupId>org.aspectj</groupId>
+							<artifactId>aspectjweaver</artifactId>
+							<version>${aspectj.version}</version>
+						</dependency>
+					</dependencies>
+				</plugin>
+
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-resources-plugin</artifactId>
+					<version>${maven-resources-plugin.version}</version>
+					<executions>
+						<execution>
+							<id>copy-allure-resources</id>
+							<phase>process-test-resources</phase>
+							<goals>
+								<goal>copy-resources</goal>
+							</goals>
+							<configuration>
+								<outputDirectory>${project.build.directory}/allure-results</outputDirectory>
+								<resources>
+									<resource>
+										<directory>src/test/resources</directory>
+										<includes>
+											<include>categories.json</include>
+										</includes>
+									</resource>
+								</resources>
+							</configuration>
+						</execution>
+					</executions>
 				</plugin>
 
 				<plugin>
@@ -404,42 +438,20 @@
 					<version>${avro-maven-plugin.version}</version>
 				</plugin>
 
-
 				<plugin>
 					<groupId>io.github.ascopes</groupId>
 					<artifactId>protobuf-maven-plugin</artifactId>
 					<version>${protobuf-plugin.version}</version>
 				</plugin>
-
-				<plugin>
-					<artifactId>maven-surefire-plugin</artifactId>
-					<version>${maven-surefire-plugin.version}</version>
-					<configuration>
-						<testFailureIgnore>false</testFailureIgnore>
-						<argLine>
-							-javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
-						</argLine>
-						<systemProperties>
-							<property>
-								<name>junit.jupiter.extensions.autodetection.enabled</name>
-								<value>true</value>
-							</property>
-							<property>
-								<name>allure.results.directory</name>
-								<value>${project.build.directory}/allure-results</value>
-							</property>
-						</systemProperties>
-					</configuration>
-					<dependencies>
-						<dependency>
-							<groupId>org.aspectj</groupId>
-							<artifactId>aspectjweaver</artifactId>
-							<version>${aspectj.version}</version>
-						</dependency>
-					</dependencies>
-				</plugin>
 			</plugins>
 		</pluginManagement>
+
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+			</plugin>
+		</plugins>
 	</build>
 
 	<profiles>
