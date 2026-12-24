@@ -1,3 +1,12 @@
+spring:
+  application:
+    name: telegram-bot
+server:
+  port: 0
 telegram:
   bot:
     token: ${TELEGRAM_BOT_TOKEN}
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}

@@ -5,7 +5,6 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
-import org.telegram.telegrambots.meta.api.methods.description.SetMyDescription;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Update;
@@ -17,14 +16,15 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
-import ru.javabot.interaction_api.model.user.client.UserClient;
-import ru.javabot.interaction_api.model.wish.client.WishClient;
-import ru.javabot.interaction_api.model.wish.dto.CreateWishRequest;
 import ru.javabot.interaction_api.model.wishlist.client.WishlistClient;
 import ru.javabot.interaction_api.model.wishlist.dto.AccessRights;
 import ru.javabot.interaction_api.model.wishlist.dto.CreateWishlistRequest;
 
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import ru.javabot.interaction_api.model.identity.client.AccountIdentityClient;
+import ru.javabot.interaction_api.model.identity.dto.TelegramUserRequest;
+import ru.javabot.interaction_api.model.user.dto.UserDto;
 
 @Slf4j
 @Component
@@ -32,58 +32,68 @@ import java.util.List;
 public class UpdateConsumer implements LongPollingSingleThreadUpdateConsumer {
 
     private final TelegramClient telegramClient;
-    private final UserClient userClient;
-    private final WishClient wishClient;
+    private final AccountIdentityClient identities;
+    @Value("${WISHLY_BOT_KEY}")
+    private String botKey;
     private final WishlistClient wishlistClient;
 
 
     @SneakyThrows
     @Override
     public void consume(Update update) {
+        try {
+            process(update);
+        } catch (feign.FeignException ex) {
+            log.warn("Wishly request failed, status {}", ex.status());
+            if (update.hasMessage()) {
+                sendMessage(update.getMessage().getChatId(), "Не удалось подтвердить результат операции.");
+            } else if (update.hasCallbackQuery() && update.getCallbackQuery().getMessage() != null) {
+                sendMessage(update.getCallbackQuery().getMessage().getChatId(), "Не удалось подтвердить результат операции.");
+            }
+        }
+    }
+
+    private void process(Update update) throws TelegramApiException {
         if (update.hasMessage() && update.getMessage().hasText()) {
             String messageText = update.getMessage().getText();
             Long chatId = update.getMessage().getChatId();
 
             switch (messageText) {
-                case "/start" -> sendMainMenu(chatId);
+                case "/start" -> {
+                    resolve(update.getMessage().getFrom());
+                    sendMainMenu(chatId);
+                }
                 case "/keyboard" -> sendKeyBoard(chatId);
                 case "Привет" -> sendMyName(chatId, update.getMessage().getFrom());
                 case "Создать вишлист" -> createWishlist(chatId, update.getMessage().getFrom());
                 default -> {
-                    System.out.printf(
-                            "Пришло сообщение: %s от %s",
-                            messageText,
-                            chatId
-                    );
-
                     sendMessage(chatId, "Я пока не знаю как отвечать на такие сообщения, но я быстро учусь!"
                     );
                 }
             }
         } else if (update.hasCallbackQuery()) {
-            handleCallBackQuery(update.getCallbackQuery());
+            var callback = update.getCallbackQuery();
+            telegramClient.execute(org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery.builder()
+                    .callbackQueryId(callback.getId()).build());
+            handleCallBackQuery(callback);
 
         }
     }
 
+    private UserDto resolve(User user) {
+        String name = user.getFirstName();
+        if (name != null && name.length() > 100) {
+            name = null;
+        }
+        return identities.resolveTelegram(botKey, new TelegramUserRequest(user.getId(), name));
+    }
+
     private void createWishlist(Long chatId, User user) {
-        CreateWishRequest wishRequest = new CreateWishRequest();
-        wishRequest.setDescription("ДВАЖДЫ ДВА ЧЕТЫРЕ");
-        wishRequest.setReference("ССЫЛКА");
-        wishRequest.setExpectedPrice(500L);
-        wishRequest.setName("Попа");
-        CreateWishlistRequest wishlistRequest = new CreateWishlistRequest("Мой вишлист", AccessRights.PUBLIC);
-        wishlistClient.addNewWishlist(chatId, wishlistRequest);
-        System.out.println("Ваш вишлист" + wishlistClient.showWishlistsOfUser(chatId));
+        Long ownerId = resolve(user).getId();
+        var request = new CreateWishlistRequest("Мой вишлист", AccessRights.PRIVATE);
+        wishlistClient.addNewWishlist(ownerId, request);
+        sendMessage(chatId, "Личный список создан.");
     }
-
-    private void info() {
-//        // Пример для библиотеки, поддерживающей метод setMyDescription
-//        SetMyDescription request = new SetMyDescription()
-//                .setDescription("Доступные команды:\n/start — начать\n/help — помощь\n/settings — настройки");
-//// отправка запроса через ваш экземпляр TelegramClient или Api
-    }
-
 
     private void sendMyName(Long chatId, User user) {
         var text = "Привет!\n\nТебя зовут: %s\nВаш ник: @%s"
@@ -114,13 +124,16 @@ public class UpdateConsumer implements LongPollingSingleThreadUpdateConsumer {
 
     private void handleCallBackQuery(CallbackQuery callbackQuery) {
         var data = callbackQuery.getData();
-        var chatId = callbackQuery.getFrom().getId();
+        if (callbackQuery.getMessage() == null || data == null) {
+            return;
+        }
+        var chatId = callbackQuery.getMessage().getChatId();
         var user = callbackQuery.getFrom();
 
         switch (data) {
-            case "first_button" -> sendMessage(chatId, "Создаю новый список");
-            case "second_button" -> sendMessage(chatId, "Добавляю желание");
-            case "third_button" -> sendMessage(chatId, "Удаляю список");
+            case "first_button" -> createWishlist(chatId, user);
+            case "second_button" -> sendMessage(chatId, "Добавление пока недоступно");
+            case "third_button" -> sendMessage(chatId, "Удаление пока недоступно");
             default -> sendMessage(chatId, "Нажмите на кнопку");
         }
     }
@@ -137,7 +150,7 @@ public class UpdateConsumer implements LongPollingSingleThreadUpdateConsumer {
 
     private void sendMainMenu(Long chatId) throws TelegramApiException {
         SendMessage message = SendMessage.builder()
-                .text("Выберете действие:")
+                .text("Выберите действие:")
                 .chatId(chatId)
                 .build();
         var button1 = InlineKeyboardButton.builder()
