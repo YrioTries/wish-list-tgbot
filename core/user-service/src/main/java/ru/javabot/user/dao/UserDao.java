@@ -13,13 +13,14 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserDao {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
-    @Column(name = "telegram_chat_id", nullable = false, unique = true)
-    Long telegramChatId;
+    @Column(name = "username", unique = true, length = 50)
+    String username;
 
-    @Column(name = "nickname", unique = true, length = 50)
-    String nickname;
+    @Column(name = "display_name", length = 100)
+    String displayName;
 }

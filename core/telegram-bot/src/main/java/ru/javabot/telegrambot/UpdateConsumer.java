@@ -5,6 +5,7 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
+import org.telegram.telegrambots.meta.api.methods.description.SetMyDescription;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Update;
@@ -18,7 +19,10 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 import ru.javabot.interaction_api.model.user.client.UserClient;
 import ru.javabot.interaction_api.model.wish.client.WishClient;
+import ru.javabot.interaction_api.model.wish.dto.CreateWishRequest;
 import ru.javabot.interaction_api.model.wishlist.client.WishlistClient;
+import ru.javabot.interaction_api.model.wishlist.dto.AccessRights;
+import ru.javabot.interaction_api.model.wishlist.dto.CreateWishlistRequest;
 
 import java.util.List;
 
@@ -41,10 +45,10 @@ public class UpdateConsumer implements LongPollingSingleThreadUpdateConsumer {
             Long chatId = update.getMessage().getChatId();
 
             switch (messageText) {
-                case "/help" -> sendHelp(chatId);
                 case "/start" -> sendMainMenu(chatId);
                 case "/keyboard" -> sendKeyBoard(chatId);
                 case "Привет" -> sendMyName(chatId, update.getMessage().getFrom());
+                case "Создать вишлист" -> createWishlist(chatId, update.getMessage().getFrom());
                 default -> {
                     System.out.printf(
                             "Пришло сообщение: %s от %s",
@@ -62,9 +66,24 @@ public class UpdateConsumer implements LongPollingSingleThreadUpdateConsumer {
         }
     }
 
-    private void sendHelp(Long chatId) {
-        sendMessage(chatId, "Скоро появятся подсказки...");
+    private void createWishlist(Long chatId, User user) {
+        CreateWishRequest wishRequest = new CreateWishRequest();
+        wishRequest.setDescription("ДВАЖДЫ ДВА ЧЕТЫРЕ");
+        wishRequest.setReference("ССЫЛКА");
+        wishRequest.setExpectedPrice(500L);
+        wishRequest.setName("Попа");
+        CreateWishlistRequest wishlistRequest = new CreateWishlistRequest("Мой вишлист", AccessRights.PUBLIC);
+        wishlistClient.addNewWishlist(chatId, wishlistRequest);
+        System.out.println("Ваш вишлист" + wishlistClient.showWishlistsOfUser(chatId));
     }
+
+    private void info() {
+//        // Пример для библиотеки, поддерживающей метод setMyDescription
+//        SetMyDescription request = new SetMyDescription()
+//                .setDescription("Доступные команды:\n/start — начать\n/help — помощь\n/settings — настройки");
+//// отправка запроса через ваш экземпляр TelegramClient или Api
+    }
+
 
     private void sendMyName(Long chatId, User user) {
         var text = "Привет!\n\nТебя зовут: %s\nВаш ник: @%s"

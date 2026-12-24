@@ -10,11 +10,21 @@ import ru.javabot.interaction_api.model.wishlist.dto.WishlistDto;
 
 import java.util.List;
 
-@FeignClient(name = "wishlist-service", path = "/presents/wishlist")
+@FeignClient(
+        name = "wishlist-service",
+        contextId = "wishlistClient",
+        path = "/presents/wishlist"
+)
 public interface WishlistClient {
+
     @GetMapping("/{ownerId}")
-    List<WishlistDto> showWishlistsOfUser(@PathVariable Long ownerId);
+    List<WishlistDto> showWishlistsOfUser(
+            @PathVariable("ownerId") Long ownerId
+    );
 
     @PostMapping("/{ownerId}")
-    public WishlistDto addNewWishlist(@PathVariable Long ownerId, @RequestBody CreateWishlistRequest wishlistRequest);
+    WishlistDto addNewWishlist(
+            @PathVariable("ownerId") Long ownerId,
+            @RequestBody CreateWishlistRequest wishlistRequest
+    );
 }

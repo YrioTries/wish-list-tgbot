@@ -5,15 +5,15 @@ spring:
   application:
     name: config-server
   profiles:
-    active: native
+    include: native
   cloud:
     config:
       server:
         native:
           searchLocations:
             - classpath:config/core/{application}
-            - classpath:config/stats/{application}
-            - classpath:config/stats/telemetry/{application}
+#            - classpath:config/stats/{application}
+#            - classpath:config/stats/telemetry/{application}
             - classpath:config/infra/{application}
 
 eureka:

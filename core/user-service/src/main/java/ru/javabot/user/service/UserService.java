@@ -1,12 +1,15 @@
 package ru.javabot.user.service;
 
-import ru.javabot.interaction_api.model.user.dto.UserRequest;
-import ru.javabot.interaction_api.model.user.dto.UserDto;
+import ru.javabot.interaction_api.model.user.dto.*;
 
 public interface UserService {
-    UserDto findUserByNickname(String nickname);
+    UserDto createUser(CreateUserRequest request);
 
-    UserDto addNewUser(UserRequest userRequest);
+    UserDto findUserById(Long userId);
 
-    UserDto updateNickname(UserRequest request);
+    UserDto findUserByUsername(String username);
+
+    UserDto updateUsername(Long userId, UpdateUsernameRequest request);
+
+    UserDto updateDisplayName(Long userId, UpdateDisplayNameRequest request);
 }

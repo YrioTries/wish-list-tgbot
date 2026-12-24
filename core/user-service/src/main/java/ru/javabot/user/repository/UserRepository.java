@@ -10,14 +10,10 @@ import java.util.Optional;
 public interface UserRepository
         extends JpaRepository<UserDao, Long> {
 
-    Optional<UserDao> findByTelegramChatId(Long chatId);
 
-    Optional<UserDao> findByNickname(String nickname);
+    Optional<UserDao> findByUsername(String username);
 
-    boolean existsByNickname(String nickname);
+    boolean existsByUsernameAndIdNot(String username, Long id);
 
-    boolean existsByNicknameAndIdNot(
-            String nickname,
-            Long id
-    );
+    boolean existsByUsername(String username);
 }

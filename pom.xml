@@ -26,7 +26,7 @@
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<spring.boot.version>3.3.0</spring.boot.version>
+		<spring.boot.version>3.4.4</spring.boot.version>
 
 		<!-- Core dependencies versions -->
 		<postgresql.version>42.7.3</postgresql.version>
@@ -35,7 +35,7 @@
 		<jakarta.validation.version>3.0.2</jakarta.validation.version>
 
 		<!-- Spring Cloud versions -->
-		<spring-cloud-dependencies.version>2023.0.3</spring-cloud-dependencies.version>
+		<spring-cloud-dependencies.version>2024.0.1</spring-cloud-dependencies.version>
 		<spring-cloud-starter-circuitbreaker-resilience4j.version>3.1.2</spring-cloud-starter-circuitbreaker-resilience4j.version>
 
 		<!-- Messaging & Serialization -->

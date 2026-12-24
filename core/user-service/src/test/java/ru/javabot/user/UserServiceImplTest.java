@@ -1,211 +1,133 @@
 package ru.javabot.user;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import ru.javabot.interaction_api.exeption.BadRequestException;
-import ru.javabot.interaction_api.exeption.NotFoundException;
-import ru.javabot.interaction_api.model.user.dto.UserRequest;
-import ru.javabot.interaction_api.model.user.dto.UserDto;
+import org.mapstruct.factory.Mappers;
+import ru.javabot.interaction_api.exeption.*;
+import ru.javabot.interaction_api.model.user.dto.*;
 import ru.javabot.user.dao.UserDao;
 import ru.javabot.user.dao.UserMapper;
 import ru.javabot.user.repository.UserRepository;
 import ru.javabot.user.service.UserServiceImpl;
 
-import java.util.Optional;
+import java.lang.reflect.Proxy;
+import java.util.*;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(MockitoExtension.class)
 class UserServiceImplTest {
+    private final Map<Long, UserDao> users = new HashMap<>();
 
-    @Mock
-    private UserRepository userRepository;
+    // In-memory substitute for the repository methods used by the profile service.
+    private final UserRepository repository = (UserRepository) Proxy.newProxyInstance(
+            UserRepository.class.getClassLoader(), new Class<?>[]{UserRepository.class},
+            (proxy, method, args) -> switch (method.getName()) {
+                case "save" -> {
+                    UserDao user = (UserDao) args[0];
+                    if (user.getId() == null) user.setId(users.size() + 1L);
+                    users.put(user.getId(), user);
+                    yield user;
+                }
+                case "findById" -> Optional.ofNullable(users.get(args[0]));
+                case "findByUsername" -> users.values().stream()
+                        .filter(u -> args[0].equals(u.getUsername())).findFirst();
+                case "existsByUsername", "existsByUsernameAndIdNot" -> users.values().stream()
+                        .anyMatch(u -> args[0].equals(u.getUsername())
+                                && (args.length == 1 || !args[1].equals(u.getId())));
+                default -> throw new AssertionError(method);
+            });
+    private final UserMapper userMapper = Mappers.getMapper(UserMapper.class);
+    private final UserServiceImpl service = new UserServiceImpl(repository, userMapper);
 
-    @Mock
-    private UserMapper userMapper;
-
-    @InjectMocks
-    private UserServiceImpl userService;
-
-    @Captor
-    private ArgumentCaptor<UserDao> userDaoCaptor;
-
-    @Test
-    @DisplayName("Находит пользователя по нормализованному никнейму")
-    void findUserByNickname_shouldReturnUser_whenUserExists() {
-        String nickname = "dmitriy";
-
-        UserDao userDao = UserDao.builder()
-                .id(1L)
-                .telegramChatId(100L)
-                .nickname(nickname)
-                .build();
-
-        UserDto expectedDto = new UserDto(1L, 100L, nickname);
-
-        when(userRepository.findByNickname(nickname))
-                .thenReturn(Optional.of(userDao));
-        when(userMapper.toDto(userDao)).thenReturn(expectedDto);
-
-        UserDto result = userService.findUserByNickname(nickname);
-
-        assertThat(result).isEqualTo(expectedDto);
-
-        verify(userRepository).findByNickname(nickname);
-        verify(userMapper).toDto(userDao);
-        verifyNoMoreInteractions(userRepository, userMapper);
+    private UserDto create(String name) {
+        return service.createUser(new CreateUserRequest(name, "Анна"));
     }
 
     @Test
-    @DisplayName("Бросает NotFoundException, если пользователь не найден")
-    void findUserByNickname_shouldThrowException_whenUserDoesNotExist() {
-        when(userRepository.findByNickname("unknown"))
-                .thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> userService.findUserByNickname("unknown"))
-                .isInstanceOf(NotFoundException.class)
-                .hasMessage("Пользователь с никнеймом @unknown не найден");
-
-        verify(userMapper, never()).toDto(any(UserDao.class));
+    void allowsMissingUsernameAndRepeatedDisplayName() {
+        UserDto first = create(null);
+        assertNull(first.getUsername());
+        assertNotEquals(first.getId(), create(null).getId());
     }
 
     @Test
-    @DisplayName("Создаёт пользователя, если никнейм свободен")
-    void addNewUser_shouldCreateUser_whenNicknameIsFree() {
-        UserRequest request = new UserRequest(100L, "dmitriy");
-
-        UserDao userDao = new UserDao();
-        userDao.setTelegramChatId(100L);
-
-        UserDao savedUserDao = UserDao.builder()
-                .id(1L)
-                .telegramChatId(100L)
-                .nickname("dmitriy")
-                .build();
-
-        UserDto expectedDto = new UserDto(1L, 100L, "dmitriy");
-
-        when(userRepository.existsByNickname("dmitriy")).thenReturn(false);
-        when(userMapper.toDao(request)).thenReturn(userDao);
-        when(userRepository.save(userDao)).thenReturn(savedUserDao);
-        when(userMapper.toDto(savedUserDao)).thenReturn(expectedDto);
-
-        UserDto result = userService.addNewUser(request);
-
-        assertThat(result).isEqualTo(expectedDto);
-
-        verify(userRepository).save(userDaoCaptor.capture());
-
-        assertThat(userDaoCaptor.getValue().getNickname())
-                .isEqualTo("dmitriy");
+    void normalizesOnCreateAndLookup() {
+        assertEquals("anna", create(" @Anna ").getUsername());
+        assertEquals(1L, service.findUserByUsername("@ANNA").getId());
     }
 
     @Test
-    @DisplayName("Бросает BadRequestException, если никнейм уже существует")
-    void addNewUser_shouldThrowException_whenNicknameAlreadyExists() {
-        UserRequest request = new UserRequest(100L, "dmitriy");
-
-        when(userRepository.existsByNickname("dmitriy")).thenReturn(true);
-
-        assertThatThrownBy(() -> userService.addNewUser(request))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessage("Пользователь с @dmitriy уже существует");
-
-        verify(userMapper, never()).toDao(any(UserRequest.class));
-        verify(userRepository, never()).save(any(UserDao.class));
-        verify(userMapper, never()).toDto(any(UserDao.class));
+    void duplicateUsernameIsConflict() {
+        create("anna");
+        assertThrows(ConflictException.class, () -> create("Anna"));
+        assertEquals(1, users.size());
     }
 
     @Test
-    @DisplayName("Обновляет никнейм, если новый никнейм свободен")
-    void updateNickname_shouldUpdateNickname_whenNewNicknameIsFree() {
-        UserRequest userRequest = new UserRequest(100L, "new_name");
-
-        UserDao userDao = UserDao.builder()
-                .id(1L)
-                .telegramChatId(userRequest.getTelegramChatId())
-                .nickname("old_name")
-                .build();
-
-        UserDto expectedDto = new UserDto(1L, userRequest.getTelegramChatId(), userRequest.getNickname());
-
-        when(userRepository.findByTelegramChatId(userRequest.getTelegramChatId()))
-                .thenReturn(Optional.of(userDao));
-
-        when(userRepository.existsByNicknameAndIdNot(userRequest.getNickname(), 1L))
-                .thenReturn(false);
-
-        when(userRepository.save(userDao)).thenReturn(userDao);
-        when(userMapper.toDto(userDao)).thenReturn(expectedDto);
-
-        UserDto result = userService.updateNickname(userRequest);
-
-        assertThat(result).isEqualTo(expectedDto);
-        assertThat(userDao.getNickname()).isEqualTo(userRequest.getNickname());
-
-        verify(userRepository).existsByNicknameAndIdNot(userRequest.getNickname(), 1L);
-        verify(userRepository).save(userDao);
-        verify(userMapper).toDto(userDao);
+    void missingProfileIsNotFound() {
+        assertThrows(NotFoundException.class, () -> service.findUserById(99L));
+        assertThrows(NotFoundException.class, () -> service.findUserByUsername("abc"));
     }
 
     @Test
-    @DisplayName("Бросает BadRequestException, если новый никнейм занят другим пользователем")
-    void updateNickname_shouldThrowException_whenNewNicknameIsTakenByAnotherUser() {
-        Long chatId = 100L;
-        UserRequest request = new UserRequest(chatId, "taken_name");
-
-        UserDao userDao = UserDao.builder()
-                .id(1L)
-                .telegramChatId(chatId)
-                .nickname("old_name")
-                .build();
-
-        when(userRepository.findByTelegramChatId(chatId))
-                .thenReturn(Optional.of(userDao));
-
-        when(userRepository.existsByNicknameAndIdNot("taken_name", 1L))
-                .thenReturn(true);
-
-        assertThatThrownBy(() ->
-                userService.updateNickname(request))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessage("Никнейм @taken_name уже занят");
-
-        assertThat(userDao.getNickname()).isEqualTo("old_name");
-
-        verify(userRepository, never()).save(any(UserDao.class));
-        verify(userMapper, never()).toDto(any(UserDao.class));
+    void renamePreservesDisplayName() {
+        create(null);
+        service.updateUsername(1L, new UpdateUsernameRequest("@Test"));
+        assertEquals("test", service.findUserById(1L).getUsername());
+        assertEquals("Анна", service.findUserById(1L).getDisplayName());
     }
 
     @Test
-    @DisplayName("Бросает NotFoundException, если пользователь не найден")
-    void updateNickname_shouldThrowException_whenUserDoesNotExist() {
-        UserRequest request = new UserRequest(999L, "new_name");
-        when(userRepository.findByTelegramChatId(999L))
-                .thenReturn(Optional.empty());
+    void ownUsernameIsAllowed() {
+        create("anna");
+        assertEquals("anna", service.updateUsername(1L, new UpdateUsernameRequest("ANNA")).getUsername());
+    }
 
-        assertThatThrownBy(() ->
-                userService.updateNickname(request))
-                .isInstanceOf(NotFoundException.class)
-                .hasMessage("Пользователь с chatId 999 не найден");
+    @Test
+    void conflictPreservesBothUsers() {
+        create("anna");
+        create("maria");
+        assertThrows(ConflictException.class, () -> service.updateUsername(2L, new UpdateUsernameRequest("Anna")));
+        assertEquals("anna", service.findUserById(1L).getUsername());
+        assertEquals("maria", service.findUserById(2L).getUsername());
+    }
 
-        verify(userRepository, never())
-                .existsByNicknameAndIdNot(anyString(), any());
-        verify(userRepository, never()).save(any(UserDao.class));
-        verify(userMapper, never()).toDto(any(UserDao.class));
+    @Test
+    void displayNamePreservesUsername() {
+        create("anna");
+        UserDto result = service.updateDisplayName(1L, new UpdateDisplayNameRequest(" Анна П. "));
+        assertEquals("Анна П.", result.getDisplayName());
+        assertEquals("anna", result.getUsername());
+    }
+
+    @Test
+    void rejectsInvalidUsername() {
+        for (String invalid : List.of("@", "a", "a b", "a".repeat(51), "@@abc")) {
+            assertThrows(BadRequestException.class, () -> create(invalid));
+        }
+    }
+
+    @Test
+    void rejectsBlankDisplayName() {
+        create("anna");
+        assertThrows(BadRequestException.class, () -> service.updateDisplayName(1L, new UpdateDisplayNameRequest(" ")));
+    }
+
+    @Test
+    void missingUserCannotBeUpdated() {
+        assertThrows(NotFoundException.class, () -> service.updateUsername(9L, new UpdateUsernameRequest("anna")));
+    }
+
+    @Test
+    void mapperCopiesProfileFieldsAndLeavesIdForDatabase() {
+        UserDao user = userMapper.toDao(new CreateUserRequest("anna", "Анна"));
+        assertNull(user.getId());
+        assertEquals("anna", user.getUsername());
+        assertEquals("Анна", user.getDisplayName());
+
+        user.setId(42L);
+        UserDto dto = userMapper.toDto(user);
+        assertEquals(42L, dto.getId());
+        assertEquals("anna", dto.getUsername());
+        assertEquals("Анна", dto.getDisplayName());
     }
 }

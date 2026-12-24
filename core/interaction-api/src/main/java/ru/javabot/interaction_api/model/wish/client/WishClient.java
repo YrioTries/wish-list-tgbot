@@ -9,10 +9,16 @@ import ru.javabot.interaction_api.model.wish.dto.WishDto;
 
 import java.util.List;
 
-@FeignClient(name = "wish-service", path = "/presents/wish")
+@FeignClient(
+        name = "wishlist-service",
+        contextId = "wishClient",
+        path = "/presents/wish"
+)
 public interface WishClient {
 
     @PostMapping("/wishlist/{wishlistId}")
-    List<WishDto> createNewWish(@PathVariable Long wishlistId,
-                                       @RequestBody List<CreateWishRequest> wishRequestList);
+    List<WishDto> createNewWish(
+            @PathVariable("wishlistId") Long wishlistId,
+            @RequestBody List<CreateWishRequest> wishRequestList
+    );
 }

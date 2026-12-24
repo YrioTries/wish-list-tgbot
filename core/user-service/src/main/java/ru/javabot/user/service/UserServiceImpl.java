@@ -4,162 +4,104 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.javabot.interaction_api.exeption.BadRequestException;
+import ru.javabot.interaction_api.exeption.ConflictException;
 import ru.javabot.interaction_api.exeption.NotFoundException;
-import ru.javabot.interaction_api.model.user.dto.UserRequest;
-import ru.javabot.interaction_api.model.user.dto.UserDto;
+import ru.javabot.interaction_api.model.user.dto.*;
 import ru.javabot.user.dao.UserDao;
 import ru.javabot.user.dao.UserMapper;
 import ru.javabot.user.repository.UserRepository;
 
 import java.util.Locale;
-import java.util.Objects;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
-
+    private static final Pattern USERNAME = Pattern.compile("[a-zA-Z0-9_]{3,50}");
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
     @Override
-    public UserDto findUserByNickname(String nickname) {
-        String normalizedNickname = normalizeUsername(nickname);
+    @Transactional
+    public UserDto createUser(CreateUserRequest request) {
+        String username = request.getUsername() == null
+                ? null
+                : normalize(request.getUsername());
 
-        if (normalizedNickname == null) {
-            throw new BadRequestException(
-                    "Никнейм не может быть пустым"
-            );
+        if (username != null && userRepository.existsByUsername(username)) {
+            throw taken(username);
         }
 
-        UserDao user = userRepository
-                .findByNickname(normalizedNickname)
-                .orElseThrow(() ->
-                        new NotFoundException(
-                                "Пользователь с никнеймом @" +
-                                        normalizedNickname +
-                                        " не найден"
-                        )
-                );
+        UserDao user = userMapper.toDao(request);
+        user.setUsername(username);
 
-        return userMapper.toDto(user);
+        if (request.getDisplayName() != null) {
+            user.setDisplayName(displayName(request.getDisplayName()));
+        }
+
+        return userMapper.toDto(userRepository.save(user));
+    }
+
+    @Override
+    public UserDto findUserById(Long userId) {
+        return userMapper.toDto(requireUser(userId));
+    }
+
+    @Override
+    public UserDto findUserByUsername(String username) {
+        String normalized = normalize(username);
+        return userMapper.toDto(userRepository.findByUsername(normalized)
+                .orElseThrow(() -> new NotFoundException("Пользователь @" + normalized + " не найден")));
     }
 
     @Override
     @Transactional
-    public UserDto addNewUser(UserRequest userRequest) {
-        String nickname = normalizeUsername(userRequest.getNickname());
-
-        if (nickname != null &&
-                userRepository.existsByNickname(nickname)) {
-            throw new BadRequestException(
-                    "Пользователь с @" + nickname +
-                            " уже существует"
-            );
+    public UserDto updateUsername(Long userId, UpdateUsernameRequest request) {
+        UserDao user = requireUser(userId);
+        String username = normalize(request.getUsername());
+        if (username.equals(user.getUsername())) {
+            return userMapper.toDto(user);
         }
-
-        UserDao userDao = userMapper.toDao(userRequest);
-        userDao.setNickname(nickname);
-
-        return userMapper.toDto(
-                userRepository.save(userDao)
-        );
+        if (userRepository.existsByUsernameAndIdNot(username, userId)) {
+            throw taken(username);
+        }
+        user.setUsername(username);
+        return userMapper.toDto(userRepository.save(user));
     }
 
     @Override
     @Transactional
-    public UserDto updateNickname(UserRequest request) {
-        UserDao userDao = userRepository
-                .findByTelegramChatId(request.getTelegramChatId())
-                .orElseThrow(() ->
-                        new NotFoundException(
-                                "Пользователь с chatId " +
-                                        request.getTelegramChatId() +
-                                        " не найден"
-                        )
-                );
-
-        String normalizedNickname =
-                normalizeUsername(request.getNickname());
-
-        if (normalizedNickname == null) {
-            throw new BadRequestException(
-                    "Никнейм не может быть пустым"
-            );
-        }
-
-        boolean nicknameTaken =
-                userRepository.existsByNicknameAndIdNot(
-                        normalizedNickname,
-                        userDao.getId()
-                );
-
-        if (nicknameTaken) {
-            throw new BadRequestException(
-                    "Никнейм @" + normalizedNickname +
-                            " уже занят"
-            );
-        }
-
-        userDao.setNickname(normalizedNickname);
-
-        return userMapper.toDto(
-                userRepository.save(userDao)
-        );
+    public UserDto updateDisplayName(Long userId, UpdateDisplayNameRequest request) {
+        UserDao user = requireUser(userId);
+        user.setDisplayName(displayName(request.getDisplayName()));
+        return userMapper.toDto(userRepository.save(user));
     }
 
-    @Transactional
-    public UserDto synchronizeTelegramUser(Long chatId, String telegramUsername) {
-        String newUsername =
-                normalizeUsername(telegramUsername);
-
-        UserDao currentUser = userRepository
-                .findByTelegramChatId(chatId)
-                .orElseGet(() -> {
-                    UserDao user = new UserDao();
-                    user.setTelegramChatId(chatId);
-                    return user;
-                });
-
-        if (Objects.equals(
-                currentUser.getNickname(),
-                newUsername
-        )) {
-            return userMapper.toDto(currentUser);
-        }
-
-        if (newUsername != null) {
-            userRepository.findByNickname(newUsername)
-                    .filter(existingUser ->
-                            !Objects.equals(
-                                    existingUser.getTelegramChatId(),
-                                    chatId
-                            )
-                    )
-                    .ifPresent(existingUser -> {
-                        existingUser.setNickname(null);
-                        userRepository.saveAndFlush(existingUser);
-                    });
-        }
-
-        currentUser.setNickname(newUsername);
-
-        return userMapper.toDto(
-                userRepository.save(currentUser)
-        );
+    private UserDao requireUser(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Пользователь с ID " + id + " не найден"));
     }
 
-    private String normalizeUsername(String username) {
-        if (username == null || username.isBlank()) {
-            return null;
+    private String normalize(String value) {
+        String name = value == null ? "" : value.strip();
+        if (name.startsWith("@")) {
+            name = name.substring(1);
         }
-
-        String normalized = username.trim();
-
-        if (normalized.startsWith("@")) {
-            normalized = normalized.substring(1);
+        if (!USERNAME.matcher(name).matches()) {
+            throw new BadRequestException("Username должен содержать от 3 до 50 латинских букв, цифр или знаков _");
         }
+        return name.toLowerCase(Locale.ROOT);
+    }
 
-        return normalized.toLowerCase(Locale.ROOT);
+    private String displayName(String value) {
+        if (value == null || value.isBlank() || value.length() > 100) {
+            throw new BadRequestException("Отображаемое имя должно содержать от 1 до 100 символов");
+        }
+        return value.strip();
+    }
+
+    private ConflictException taken(String name) {
+        return new ConflictException("Имя @" + name + " уже занято");
     }
 }

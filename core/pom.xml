@@ -19,7 +19,6 @@
     </properties>
 
     <modules>
-        <module>wish-service</module>
         <module>telegram-bot</module>
         <module>wishlist-service</module>
         <module>interaction-api</module>

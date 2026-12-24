@@ -9,7 +9,7 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserDto {
-    Long id;
-    Long telegramChatId;
-    String nickname;
+    private Long id;
+    private String username;
+    private String displayName;
 }

@@ -2,14 +2,14 @@ package ru.javabot.telegrambot;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
 
+@EnableFeignClients(basePackages = "ru.javabot.interaction_api")
 @SpringBootApplication
 public class TelegramBotApplication {
 	public static void main(String[] args) {
-		System.setProperty("http.proxyHost", "157.20.121.43");
-		System.setProperty("http.proxyPort", "1080");
-		System.setProperty("https.proxyHost", "157.20.121.43");
-		System.setProperty("https.proxyPort", "1080");
+		System.setProperty("http.proxyHost", "206.189.130.35");
+		System.setProperty("http.proxyPort", "3128");
 
 		SpringApplication.run(TelegramBotApplication.class, args);
 	}
