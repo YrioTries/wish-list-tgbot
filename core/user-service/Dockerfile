@@ -1,9 +1,8 @@
-FROM eclipse-temurin:21-jre-alpine
+ARG JAVA_IMAGE
+FROM ${JAVA_IMAGE}
 
 WORKDIR /app
-
 COPY target/user-service-*.jar app.jar
 
 USER 10001:10001
-
 ENTRYPOINT ["java", "-jar", "app.jar"]

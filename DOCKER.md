@@ -1,10 +1,12 @@
 # Wishly · Запуск через Docker Compose
 
-Java 21 и Maven собирают JAR на компьютере разработчика. Docker упаковывает каждый готовый JAR в отдельный образ с Eclipse Temurin 21 JRE Alpine. Для interaction-api отдельный контейнер не нужен.
+Java 24 и Maven собирают JAR на компьютере разработчика. Docker упаковывает каждый готовый JAR в отдельный образ с Eclipse Temurin 24 JRE Alpine. Для interaction-api отдельный контейнер не нужен.
 
 ## 1. Обновление проекта
 
-Используйте проект Wishly Identity с POM и конфигурациями из предыдущего Docker-комплекта. Поместите docker-compose.yml и DOCKER.md рядом с корневым pom.xml. Если в Dockerfile ещё встречается FROM maven или COPY core/, замените все шесть Dockerfile версиями из архива. В архиве сохранены пути модулей. Для существующих файлов deployment и .env.example приложены копии. Рабочий .env не перезаписывайте.
+В корне располагаются pom.xml, docker-compose.yml и каталог deployment. Каждый модуль собирается из собственной директории. Перед запуском убедитесь, что `mvn -version` показывает Java 24. При переходе со старой версии сохраните локальный .env.
+
+Все шесть Dockerfile получают аргумент JAVA_IMAGE из одного блока x-java-build в Compose. Используется eclipse-temurin:24.0.2_12-jre-alpine-3.22. Вручную из корня можно собрать шлюз командой `docker build --build-arg JAVA_IMAGE=eclipse-temurin:24.0.2_12-jre-alpine-3.22 -t wishly-gateway ./infra/gateway-server`.
 
 - В каждом Java-приложении должен быть spring-boot-starter-actuator.
 - Для получения адреса Eureka клиенты используют EUREKA_URL. Config Server должен содержать настройки user-service, wishlist-service и gateway-server.
@@ -13,7 +15,7 @@ Java 21 и Maven собирают JAR на компьютере разработ
 
 ## 2. Первый запуск
 
-Нужны JDK 21, Maven, Docker Desktop с Linux containers и Docker Compose v2. Выполняйте команды в PowerShell из корня проекта.
+Нужны JDK 24, Maven, Docker Desktop с Linux containers и Docker Compose v2. Выполняйте команды в PowerShell из корня проекта.
 
 Если .env уже настроен, пропустите создание файла. Иначе создайте его один раз.
 
@@ -31,7 +33,7 @@ docker compose up -d --build --wait --wait-timeout 420
 docker compose ps
 ```
 
-Убедитесь, что Maven использует Java 21 и завершился с BUILD SUCCESS. При ошибке сборки остановитесь до запуска Compose. Docker ожидает по одному исполняемому JAR с именем модуля в каждом target. Первый запуск без Telegram поднимает PostgreSQL и пять Java-приложений.
+Убедитесь, что Maven использует Java 24 и завершился с BUILD SUCCESS. При ошибке сборки остановитесь до запуска Compose. Docker ожидает по одному исполняемому JAR с именем модуля в каждом target. Первый запуск без Telegram поднимает PostgreSQL и пять Java-приложений.
 
 Для запуска бота заполните TELEGRAM_BOT_TOKEN в .env и остановите другие процессы с тем же токеном.
 

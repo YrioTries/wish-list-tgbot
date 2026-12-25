@@ -1,5 +1,9 @@
 name: wishly
 
+x-java-build: &java-build
+  args:
+    JAVA_IMAGE: eclipse-temurin:24.0.2_12-jre-alpine-3.22
+
 x-java: &java
   restart: on-failure:5
   stop_grace_period: 30s
@@ -58,7 +62,9 @@ services:
 
   discovery-server:
     <<: *java
-    build: ./infra/discovery-server
+    build:
+      <<: *java-build
+      context: ./infra/discovery-server
     environment:
       <<: *runtime
       SERVER_PORT: "8761"
@@ -70,7 +76,9 @@ services:
 
   config-server:
     <<: *java
-    build: ./infra/config-server
+    build:
+      <<: *java-build
+      context: ./infra/config-server
     environment:
       <<: *runtime
       SPRING_PROFILES_ACTIVE: native
@@ -84,7 +92,9 @@ services:
 
   user-service:
     <<: *java
-    build: ./core/user-service
+    build:
+      <<: *java-build
+      context: ./core/user-service
     environment:
       <<: *runtime
       DB_URL: jdbc:postgresql://main-service-db:5432/user_db
@@ -97,7 +107,9 @@ services:
 
   wishlist-service:
     <<: *java
-    build: ./core/wishlist-service
+    build:
+      <<: *java-build
+      context: ./core/wishlist-service
     environment:
       <<: *runtime
       DB_URL: jdbc:postgresql://main-service-db:5432/wishlist_db
@@ -109,7 +121,9 @@ services:
 
   gateway-server:
     <<: *java
-    build: ./infra/gateway-server
+    build:
+      <<: *java-build
+      context: ./infra/gateway-server
     environment:
       <<: *runtime
       SERVER_PORT: "8080"
@@ -121,7 +135,9 @@ services:
   telegram-bot:
     <<: *java
     profiles: [telegram]
-    build: ./core/telegram-bot
+    build:
+      <<: *java-build
+      context: ./core/telegram-bot
     environment:
       <<: *runtime
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
