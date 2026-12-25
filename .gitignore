@@ -1,10 +1,4 @@
-README.md
 target/
-.env
-.env.*
-!.env.example
-allure-results/
-
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
@@ -18,11 +12,31 @@ allure-results/
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
+front/node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# ==============================
+# Allure
+# ==============================
+allure-results*/
+allure-report*/
+# ==============================
+# IntelliJ IDEA
+# ==============================
 .idea
 *.iws
 *.iml
 *.ipr
+
+# ==============================
+# Environment
+# ==============================
+.env
+.env.*
+.env.local
+!.env.example
 
 ### NetBeans ###
 /nbproject/private/
