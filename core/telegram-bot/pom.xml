@@ -63,6 +63,11 @@
             <artifactId>interaction-api</artifactId>
             <scope>compile</scope>
         </dependency>
+
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-java11</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

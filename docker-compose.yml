@@ -116,6 +116,11 @@ services:
       DB_USER: wishlist_service
       DB_PASSWORD: ${WISHLIST_DB_PASSWORD:?Set WISHLIST_DB_PASSWORD in .env}
       WISHLY_DDL: ${WISHLY_DDL:-update}
+      JAVA_TOOL_OPTIONS: >-
+        -XX:MaxRAMPercentage=70.0
+        -Dhttp.proxyHost=${TELEGRAM_PROXY_HOST:?Set TELEGRAM_PROXY_HOST in .env}
+        -Dhttp.proxyPort=${TELEGRAM_PROXY_PORT:?Set TELEGRAM_PROXY_PORT in .env}
+        -Dhttp.nonProxyHosts=${TELEGRAM_NON_PROXY_HOSTS:?Set TELEGRAM_NON_PROXY_HOSTS in .env}
     depends_on: *backend-deps
     healthcheck: *probe
 

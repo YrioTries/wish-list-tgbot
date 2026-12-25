@@ -1,6 +1,15 @@
 spring:
   application:
     name: telegram-bot
+  cloud:
+    openfeign:
+      http2client:
+        enabled: true
+      httpclient:
+        hc5:
+          enabled: false
+        http2:
+          version: HTTP_1_1
 
 server:
   port: 0

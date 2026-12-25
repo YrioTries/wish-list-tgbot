@@ -44,7 +44,7 @@ public class UpdateConsumer implements LongPollingSingleThreadUpdateConsumer {
         try {
             process(update);
         } catch (feign.FeignException ex) {
-            log.warn("Wishly request failed, status {}", ex.status());
+            log.warn("Wishly request failed, status {}", ex.status(), ex);
             if (update.hasMessage()) {
                 sendMessage(update.getMessage().getChatId(), "Не удалось подтвердить результат операции.");
             } else if (update.hasCallbackQuery() && update.getCallbackQuery().getMessage() != null) {
