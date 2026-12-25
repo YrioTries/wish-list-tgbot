@@ -1,9 +1,11 @@
-FROM eclipse-temurin:21-jdk-alpine
+FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
-COPY target/gateway-server-0.0.1-SNAPSHOT.jar app.jar
+COPY target/gateway-server-*.jar app.jar
 
 EXPOSE 8080
+
+USER 10001:10001
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

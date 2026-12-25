@@ -1,5 +1,10 @@
 README.md
 target/
+.env
+.env.*
+!.env.example
+allure-results/
+
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/

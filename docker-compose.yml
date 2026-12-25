@@ -1,0 +1,137 @@
+name: wishly
+
+x-java: &java
+  restart: on-failure:5
+  stop_grace_period: 30s
+  networks: [wishly]
+
+x-runtime: &runtime
+  EUREKA_URL: http://discovery-server:8761/eureka/
+  SERVER_PORT: "0"
+  MANAGEMENT_SERVER_PORT: "9090"
+  MANAGEMENT_SERVER_ADDRESS: "127.0.0.1"
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health
+  MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70.0"
+
+x-probe: &probe
+  test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:9090/actuator/health/readiness"]
+  interval: 10s
+  timeout: 10s
+  start_period: 90s
+  retries: 12
+
+x-backend-deps: &backend-deps
+  main-service-db:
+    condition: service_healthy
+  config-server:
+    condition: service_healthy
+
+x-api-deps: &api-deps
+  user-service:
+    condition: service_healthy
+  wishlist-service:
+    condition: service_healthy
+
+services:
+  main-service-db:
+    image: postgres:17
+    restart: unless-stopped
+    networks: [wishly]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:?Set USER_DB_PASSWORD in .env}
+      WISHLIST_DB_PASSWORD: ${WISHLIST_DB_PASSWORD:?Set WISHLIST_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deployment/init.sql:/docker-entrypoint-initdb.d/10-wishly.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$USER_DB_PASSWORD\" psql -h 127.0.0.1 -U user_service -d user_db -c 'SELECT 1' && PGPASSWORD=\"$$WISHLIST_DB_PASSWORD\" psql -h 127.0.0.1 -U wishlist_service -d wishlist_db -c 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  discovery-server:
+    <<: *java
+    build: ./infra/discovery-server
+    environment:
+      <<: *runtime
+      SERVER_PORT: "8761"
+      EUREKA_INSTANCE_HOSTNAME: discovery-server
+      EUREKA_SERVER_USEREADONLYRESPONSECACHE: "false"
+    ports:
+      - "127.0.0.1:${EUREKA_HOST_PORT:-8761}:8761"
+    healthcheck: *probe
+
+  config-server:
+    <<: *java
+    build: ./infra/config-server
+    environment:
+      <<: *runtime
+      SPRING_PROFILES_ACTIVE: native
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    healthcheck:
+      <<: *probe
+      # Config clients discover this service via Eureka during startup.
+      test: ["CMD-SHELL", "wget -q -T 3 -O /dev/null http://127.0.0.1:9090/actuator/health/readiness && wget -q -T 3 -O /dev/null http://discovery-server:8761/eureka/apps/CONFIG-SERVER"]
+
+  user-service:
+    <<: *java
+    build: ./core/user-service
+    environment:
+      <<: *runtime
+      DB_URL: jdbc:postgresql://main-service-db:5432/user_db
+      DB_USER: user_service
+      DB_PASSWORD: ${USER_DB_PASSWORD:?Set USER_DB_PASSWORD in .env}
+      WISHLY_DDL: ${WISHLY_DDL:-update}
+      WISHLY_BOT_KEY: ${WISHLY_BOT_KEY:?Set WISHLY_BOT_KEY in .env}
+    depends_on: *backend-deps
+    healthcheck: *probe
+
+  wishlist-service:
+    <<: *java
+    build: ./core/wishlist-service
+    environment:
+      <<: *runtime
+      DB_URL: jdbc:postgresql://main-service-db:5432/wishlist_db
+      DB_USER: wishlist_service
+      DB_PASSWORD: ${WISHLIST_DB_PASSWORD:?Set WISHLIST_DB_PASSWORD in .env}
+      WISHLY_DDL: ${WISHLY_DDL:-update}
+    depends_on: *backend-deps
+    healthcheck: *probe
+
+  gateway-server:
+    <<: *java
+    build: ./infra/gateway-server
+    environment:
+      <<: *runtime
+      SERVER_PORT: "8080"
+    ports:
+      - "127.0.0.1:${GATEWAY_HOST_PORT:-8080}:8080"
+    depends_on: *api-deps
+    healthcheck: *probe
+
+  telegram-bot:
+    <<: *java
+    profiles: [telegram]
+    build: ./core/telegram-bot
+    environment:
+      <<: *runtime
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      WISHLY_BOT_KEY: ${WISHLY_BOT_KEY:?Set WISHLY_BOT_KEY in .env}
+    depends_on: *api-deps
+    healthcheck: *probe
+
+networks:
+  wishly:
+    driver: bridge
+
+volumes:
+  pgdata:

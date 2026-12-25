@@ -1,12 +1,18 @@
 spring:
   application:
     name: telegram-bot
+
 server:
   port: 0
+
 telegram:
   bot:
     token: ${TELEGRAM_BOT_TOKEN}
+
 eureka:
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${random.uuid}
   client:
     serviceUrl:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
