@@ -1,0 +1,102 @@
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+
+    min-height: 78px;
+    padding: 14px 0;
+
+    background: var(--color-bg);
+}
+
+/* Search */
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    flex: 1;
+    min-width: 0;
+
+    height: 48px;
+    padding: 0 18px;
+
+    background: var(--color-card);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+}
+
+.search:focus-within {
+    border-color: var(--color-primary);
+}
+
+.searchButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 4px;
+
+    border: none;
+    background: transparent;
+    color: var(--color-text);
+}
+
+.input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 0;
+
+    border: none;
+    background: transparent;
+    color: var(--color-text);
+}
+
+.input:focus-visible {
+    outline: none;
+}
+
+.input::placeholder {
+    color: var(--color-text-secondary);
+}
+
+/* Add wish */
+
+.create {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    flex-shrink: 0;
+
+    min-height: 48px;
+    padding: 12px 20px;
+
+    border-radius: var(--radius-md);
+
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+
+    font-weight: 600;
+    white-space: nowrap;
+
+    transition: background var(--transition-fast);
+}
+
+.create:hover {
+    background: var(--color-primary-hover);
+}
+
+@media (max-width: 1200px) {
+    .toolbar {
+        gap: 10px;
+    }
+
+    .create {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}

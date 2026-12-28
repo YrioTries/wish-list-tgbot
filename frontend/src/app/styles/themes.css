@@ -1,0 +1,97 @@
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    /* Background */
+    --color-bg: var(--brand-thorn-crown);
+    --color-surface: #391731;
+    --color-card: #47203f;
+    --color-navigation: #351331;
+
+    /* Thematic surfaces */
+    --color-lavender: #765087;
+    --color-peach: #b97865;
+    --color-pink: #793b5d;
+    --color-violet: #60477e;
+
+    /* Primary */
+    --color-primary: var(--brand-fae-fruit);
+    --color-primary-hover: #ed8c68;
+    --color-on-primary: var(--brand-thorn-crown);
+
+    /* Secondary */
+    --color-secondary: var(--brand-opal);
+    --color-secondary-hover: #8065c3;
+    --color-on-secondary: #ffffff;
+
+    /* Accent */
+    --color-accent: var(--brand-fae-fruit);
+    --color-on-accent: var(--brand-thorn-crown);
+
+    /* Text */
+    --color-text: #fbe9e1;
+    --color-text-secondary: #c5a6bb;
+    --color-text-muted: #b49aaf;
+
+    /* Borders */
+    --color-border: #603454;
+
+    /* System */
+    --color-success: #8bc6a5;
+    --color-warning: #dfb477;
+    --color-error: #ee929e;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgb(0 0 0 / 15%);
+    --shadow-md: 0 6px 24px rgb(0 0 0 / 25%);
+    --shadow-lg: 0 12px 40px rgb(0 0 0 / 35%);
+}
+
+/* Twilight theme */
+
+[data-theme='twilight'] {
+    color-scheme: dark;
+
+    /* Background */
+    --color-bg: #281d31;
+    --color-surface: #30253a;
+    --color-card: #382b42;
+    --color-navigation: #2b2034;
+
+    /* Thematic surfaces */
+    --color-lavender: #554262;
+    --color-peach: #e5b29d;
+    --color-pink: #573950;
+    --color-violet: #483b61;
+
+    /* Primary */
+    --color-primary: #f6cdb8;
+    --color-primary-hover: #f9dac9;
+    --color-on-primary: #2d1036;
+
+    /* Secondary */
+    --color-secondary: #6850ad;
+    --color-secondary-hover: #59429b;
+    --color-on-secondary: #ffffff;
+
+    /* Accent */
+    --color-accent: #d99a86;
+    --color-on-accent: #2d1036;
+
+    /* Text */
+    --color-text: #f7e5db;
+    --color-text-secondary: #c5a5bb;
+    --color-text-muted: #bca1b8;
+
+    /* Borders */
+    --color-border: #59435f;
+
+    /* System */
+    --color-success: #9ac4a8;
+    --color-warning: #e6bd8b;
+    --color-error: #e99ba6;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgb(0 0 0 / 15%);
+    --shadow-md: 0 6px 24px rgb(0 0 0 / 25%);
+    --shadow-lg: 0 12px 40px rgb(0 0 0 / 35%);
+}

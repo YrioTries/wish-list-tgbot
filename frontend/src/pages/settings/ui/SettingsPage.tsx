@@ -1,0 +1,52 @@
+import { Moon, Sparkles, Sun } from 'lucide-react'
+import { useSocial } from '@/features/social/store'
+import { setWishlyTheme, useWishlyTheme, type WishlyTheme } from '@/shared/lib/wishlyTheme'
+import styles from './SettingsPage.module.css'
+
+const themes = [
+    { id: 'light', label: 'Светлая', Icon: Sun },
+    { id: 'dark', label: 'Ночная', Icon: Moon },
+    { id: 'twilight', label: 'Сумерки', Icon: Sparkles },
+] as const satisfies readonly { id: WishlyTheme; label: string; Icon: typeof Sun }[]
+
+export function SettingsPage() {
+    const theme = useWishlyTheme()
+    const { guest, patch } = useSocial()
+
+    return (
+        <section className={styles.page}>
+            <h1 className={styles.title}>Настройки</h1>
+            <section className={styles.panel} aria-labelledby="appearance-heading">
+                <h2 id="appearance-heading" className={styles.heading}>
+                    Оформление
+                </h2>
+                <div className={styles.themes} role="group" aria-labelledby="appearance-heading">
+                    {themes.map(({ id, label, Icon }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            className={styles.themeButton}
+                            aria-pressed={theme === id}
+                            onClick={() => setWishlyTheme(id)}
+                        >
+                            <Icon size={20} aria-hidden="true" />
+                            <span>{label}</span>
+                        </button>
+                    ))}
+                </div>
+            </section>
+            <section className={styles.panel} aria-labelledby="demo-heading">
+                <h2 id="demo-heading" className={styles.heading}>
+                    Локальная демонстрация
+                </h2>
+                <p className={styles.description}>
+                    Чтобы проверить бронь, откройте доступ к списку для друзей и переключитесь на роль друга.
+                    Обе роли используют этот браузер.
+                </p>
+                <button type="button" className={styles.demoButton} onClick={() => patch({ guest: !guest })}>
+                    {guest ? 'Вернуться к владельцу' : 'Посмотреть как друг'}
+                </button>
+            </section>
+        </section>
+    )
+}

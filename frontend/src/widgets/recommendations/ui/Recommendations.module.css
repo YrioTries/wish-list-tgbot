@@ -1,0 +1,124 @@
+.section {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.heading h2 {
+    font-size: clamp(23px, 2.2vw, 32px);
+}
+
+.all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.all:hover {
+    text-decoration: underline;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.card {
+    display: grid;
+    grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+    min-height: 152px;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.image {
+    width: 100%;
+    height: 100%;
+    min-height: 152px;
+    object-fit: cover;
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 16px 18px;
+}
+
+.category {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.title {
+    font-size: clamp(17px, 1.8vw, 27px);
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+    .section {
+        gap: 10px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .card {
+        min-height: 124px;
+        grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+        border-radius: var(--radius-md);
+    }
+
+    .image {
+        min-height: 124px;
+    }
+
+    .info {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 850px) {
+    :global([data-mini-app='true']) .heading h2 {
+        font-size: 22px;
+    }
+    :global([data-mini-app='true']) .all {
+        font-size: 13px;
+    }
+    :global([data-mini-app='true']) .grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+    :global([data-mini-app='true']) .card {
+        grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+        min-height: 100px;
+    }
+    :global([data-mini-app='true']) .image {
+        min-height: 100px;
+    }
+    :global([data-mini-app='true']) .title {
+        font-size: 17px;
+    }
+}

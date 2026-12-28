@@ -1,0 +1,35 @@
+.card {
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-lg);
+}
+
+.default {
+    background: var(--color-card);
+}
+
+.surface {
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.outline {
+    background: transparent;
+    border-color: var(--color-border);
+}
+
+.none {
+    padding: 0;
+}
+
+.sm {
+    padding: var(--space-sm);
+}
+
+.md {
+    padding: var(--space-md);
+}
+
+.lg {
+    padding: var(--space-lg);
+}

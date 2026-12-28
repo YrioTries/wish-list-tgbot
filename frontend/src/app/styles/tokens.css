@@ -1,0 +1,81 @@
+:root {
+    color-scheme: light;
+
+    /* Brand palette */
+    --brand-fae-fruit: #d97752;
+    --brand-opal: #6850ad;
+    --brand-blood-bargain: #6b0733;
+    --brand-thorn-crown: #2d1036;
+
+    /* Background */
+    --color-bg: #fbe9e1;
+    --color-surface: #fff1e9;
+    --color-card: #f5dcd4;
+    --color-navigation: #fbe9e1;
+
+    /* Pastel surfaces */
+    --color-lavender: #dcc8e5;
+    --color-peach: #f5c4a5;
+    --color-pink: #f0c3cd;
+    --color-violet: #cdc5e3;
+
+    /* Primary */
+    --color-primary: var(--brand-blood-bargain);
+    --color-primary-hover: #850d43;
+    --color-on-primary: #fff1e9;
+
+    /* Secondary */
+    --color-secondary: var(--brand-opal);
+    --color-secondary-hover: #59429b;
+    --color-on-secondary: #ffffff;
+
+    /* Accent */
+    --color-accent: var(--brand-fae-fruit);
+    --color-on-accent: var(--brand-thorn-crown);
+
+    /* Text */
+    --color-text: var(--brand-thorn-crown);
+    --color-text-secondary: #806477;
+    --color-text-muted: #806477;
+
+    /* Borders */
+    --color-border: #ead1cb;
+
+    /* System */
+    --color-success: #477b61;
+    --color-warning: #9c652c;
+    --color-error: #b94d5c;
+
+    /* Border radius */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-full: 999px;
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgb(45 16 54 / 6%);
+    --shadow-md: 0 6px 24px rgb(45 16 54 / 10%);
+    --shadow-lg: 0 12px 40px rgb(45 16 54 / 15%);
+
+    /* Typography */
+    --font-family: 'Manrope Variable', sans-serif;
+    --font-heading: 'Lora Variable', serif;
+
+    /* Animation */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+
+    /* Layout */
+    --header-height: 64px;
+    --navigation-height: 72px;
+    --content-max-width: 1280px;
+}

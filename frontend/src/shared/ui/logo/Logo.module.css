@@ -1,0 +1,25 @@
+.logo {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 2px;
+
+    font-family: var(--font-heading);
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -1.5px;
+    line-height: 1.2;
+
+    color: var(--color-text);
+}
+
+:global([data-theme='light']) .logo {
+    color: var(--brand-blood-bargain);
+}
+
+.star {
+    width: 15px;
+    height: 15px;
+    margin-top: 2px;
+
+    color: var(--brand-fae-fruit);
+}
