@@ -25,6 +25,8 @@ import { TopAppBar } from './TopAppBar'
 import { resolveMiniScreen } from './topAppBarModel'
 import { isMiniAppMode, syncTelegramColors, bindTelegramBack } from '@/shared/lib/telegram'
 import { useDesktopViewport } from '@/shared/lib/responsive/useDesktopViewport'
+import { SearchBar } from '@/shared/ui/search-bar/SearchBar'
+import { hasLayoutSearch, searchDestination } from '@/shared/lib/search/searchModel'
 import { useWishlyTheme, initializeTheme, getWishlyTheme } from '@/shared/lib/wishlyTheme'
 import {
     applyAppDecorations,
@@ -47,7 +49,7 @@ const routes = [
 initializeTheme()
 applyAppDecorations(getWishlyTheme())
 export function AppLayout() {
-    const { pathname, search } = useLocation()
+    const { pathname, search, hash } = useLocation()
     const navigate = useNavigate()
     const miniApp = isMiniAppMode()
     const desktop = useDesktopViewport()
@@ -79,7 +81,8 @@ export function AppLayout() {
         return bindTelegramBack(screen.backTo ? goBack : undefined, setNativeBack)
     }, [miniApp, pathname, currentList, screen.backTo, goBack])
     const profilePage = /^\/profile\/?$/i.test(pathname)
-    const compactHeader = /^\/(create|profile)\/?$/i.test(pathname)
+    const layoutSearch = hasLayoutSearch(pathname, desktop, guest)
+    const dedicatedSearch = /^\/(catalog|search)\/?$/.test(pathname)
     const [desktopOpen, setDesktopOpen] = useState(() => {
         try {
             return localStorage.getItem('sidebar') !== 'off'
@@ -92,7 +95,13 @@ export function AppLayout() {
     useEffect(() => {
         window.scrollTo(0, 0)
         show(false)
-    }, [pathname, currentList, guest])
+        if (!hash) return
+        const frame = requestAnimationFrame(() => {
+            const target = document.getElementById(hash.slice(1))
+            target?.scrollIntoView({ block: 'start' })
+        })
+        return () => cancelAnimationFrame(frame)
+    }, [pathname, currentList, guest, hash])
     const toggle = () => {
         if (!desktop) return
         const next = !desktopOpen
@@ -173,27 +182,14 @@ export function AppLayout() {
                 </aside>
             )}
             <main className={profilePage ? 'fullProfileMain' : undefined}>
-                <header className="top">
+                <header className={'top' + (!guest && (layoutSearch || dedicatedSearch) ? ' searchHeader' : '')}>
                     <Link className="mobileBrand" to="/wishlists">
                         Wishly ✦
                     </Link>
-                    {guest ? (
-                        <button onClick={() => patch({ guest: false })}>Режим друга · Выйти</button>
-                    ) : (
-                        !compactHeader && (
-                            <Link className="search" to="/search">
-                                <Search size={19} /> Поиск по Wishly
-                            </Link>
-                        )
-                    )}
+                    {guest && <button onClick={() => patch({ guest: false })}>Режим друга · Выйти</button>}
                     <div className="spacer" />
                     {!desktop && !miniApp && !guest && (
                         <>
-                            {!compactHeader && pathname !== '/search' && (
-                                <Link className="mobileHeaderAction" to="/search" aria-label="Поиск">
-                                    <Search size={22} strokeWidth={1.8} aria-hidden="true" />
-                                </Link>
-                            )}
                             {pathname !== '/settings' && !/^\/create\/?$/i.test(pathname) && (
                                 <Link className="mobileHeaderAction" to="/settings" aria-label="Настройки">
                                     <Settings size={22} strokeWidth={1.8} aria-hidden="true" />
@@ -234,6 +230,13 @@ export function AppLayout() {
                         notices={notices}
                         onClearNotices={() => patch({ notices: [] })}
                     />
+                )}
+                {allowed && layoutSearch && (
+                    <div className="layoutSearch">
+                        <SearchBar key={pathname} onSearch={(query) => {
+                            if (query) navigate(searchDestination('global', query))
+                        }} />
+                    </div>
                 )}
                 {allowed ? <Outlet /> : <Navigate replace to="/wishlists" />}
             </main>

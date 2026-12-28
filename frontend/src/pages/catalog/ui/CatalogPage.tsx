@@ -3,10 +3,12 @@ import { TopicChip, TopicRail } from "@/shared/ui/topic-chip/TopicChip";
 import { InterestFilter } from "@/shared/ui/interest-picker/InterestPicker";
 import { quickInterests } from "@/shared/lib/interests/interestModel";
 import { series } from "@/features/social/series";
-import { ArrowRight, ArrowLeft, Search, Plus } from "lucide-react";
+import { ArrowRight, ArrowLeft, Plus } from "lucide-react";
 import { useRef } from "react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { SearchBar } from "@/shared/ui/search-bar/SearchBar";
+import { searchParamsWithQuery } from "@/shared/lib/search/searchModel";
 import { catalogObjects, findCatalog, interestTags } from "@/entities/catalog";
 import {
   DEFAULT_WISHLIST_ID,
@@ -219,17 +221,12 @@ export function CatalogPage() {
           </div>
         </form>
       )}
-      <div className="catalogSearch">
-        <Search size={19} />
-        <input
-          aria-label="Поиск по каталогу"
-          placeholder="Название, жанр или интерес"
-          type="search"
-          value={query}
-          onChange={(e) => updateFilter("q", e.target.value)}
-        />
-      </div>
-      <div className="chips">
+      <SearchBar
+        initialQuery={query}
+        scope="catalog"
+        onSearch={(value) => setParams((previous) => searchParamsWithQuery(previous, value))}
+      />
+      <div className="chips catalogCategories">
         {["", ...new Set(catalogObjects.map((o) => o.category))].map((k) => (
           <button key={k} aria-pressed={kind === k} onClick={() => choose(k)}>
             {k || "Все"}

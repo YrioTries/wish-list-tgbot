@@ -19,7 +19,7 @@ function EventCard({ event }: { event: EventDefinition }) {
     const [feedback, setFeedback] = useState('')
     const match = eventMatch(event, profile.interests, activities)
     return (
-        <article className={s.card}>
+        <article className={s.card} id={event.id}>
             <img className={s.image} src={event.image} alt="" loading="lazy" />
             <div className={s.content}>
                 <h3>{event.title}</h3>
