@@ -11,7 +11,7 @@
 .sectionHeader h2 {
   min-width: 0;
 }
-.viewAll {
+.proposalLink {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -22,11 +22,11 @@
   font-size: 13px;
   background: transparent;
 }
-.viewAll:hover {
+.proposalLink:hover {
   background: transparent;
   color: var(--color-primary);
 }
-.viewAll:focus-visible {
+.proposalLink:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -186,7 +186,7 @@
   .next {
     right: -8px;
   }
-  .viewAll {
+  .proposalLink {
     font-size: 12px;
   }
 }

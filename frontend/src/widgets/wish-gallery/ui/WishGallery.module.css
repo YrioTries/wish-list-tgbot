@@ -15,20 +15,6 @@
     font-size: clamp(23px, 2.2vw, 32px);
 }
 
-.all {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    color: var(--color-primary);
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.all:hover {
-    text-decoration: underline;
-}
-
 .grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { SecondaryNavigationLink } from '@/shared/ui/secondary-navigation/SecondaryNavigation'
 import { Link } from 'react-router-dom'
 
 import styles from './Recommendations.module.css'
@@ -23,9 +23,7 @@ export function Recommendations({ items }: RecommendationsProps) {
             <div className={styles.heading}>
                 <h2 id="home-recommendations-title">Рекомендуем</h2>
 
-                <Link className={styles.all} to="/events">
-                    Все события <ArrowRight size={18} aria-hidden="true" />
-                </Link>
+                <SecondaryNavigationLink to="/events">Все события</SecondaryNavigationLink>
             </div>
 
             <div className={styles.grid}>

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { SecondaryNavigationLink } from '@/shared/ui/secondary-navigation/SecondaryNavigation'
 import { Link } from 'react-router-dom'
 import { WishImage } from '@/entities/wish'
 
@@ -22,9 +22,9 @@ export function WishGallery({ wishes }: WishGalleryProps) {
             <div className={styles.heading}>
                 <h2 id="home-wishes-title">Мои желания</h2>
 
-                <Link className={styles.all} to="/wishlists">
-                    Все <ArrowRight size={18} aria-hidden="true" />
-                </Link>
+                <SecondaryNavigationLink to="/wishlists" aria-label="Все желания">
+                    Все
+                </SecondaryNavigationLink>
             </div>
 
             {wishes.length === 0 ? (

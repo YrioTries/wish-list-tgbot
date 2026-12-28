@@ -407,7 +407,7 @@ export function CatalogPage() {
                 <div className={styles.grid}>{objects.map(tile)}</div>
                 {!!query.trim() && (
                   <button
-                    className={styles.viewAll}
+                    className={styles.proposalLink}
                     type="button"
                     onClick={openProposal}
                   >

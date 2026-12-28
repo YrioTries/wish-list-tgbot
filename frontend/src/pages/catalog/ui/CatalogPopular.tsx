@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { SecondaryNavigationButton } from '@/shared/ui/secondary-navigation/SecondaryNavigation'
 import { nextPopularBatch, POPULAR_BATCH_SIZE, popularPreviewLimit } from '../model/catalogLayoutModel'
 import s from '@/shared/ui/discovery/Discovery.module.css'
 import styles from './CatalogPage.module.css'
@@ -37,13 +37,13 @@ export function CatalogPopular<T>({ items, render }: { items: readonly T[]; rend
             <div className={styles.sectionHeader}>
                 <h2 ref={header} tabIndex={-1}>Популярное</h2>
                 {(canExpand || full) && (
-                    <button className={styles.viewAll} type="button" aria-expanded={full} onClick={() => {
+                    <SecondaryNavigationButton direction={full ? 'up' : 'right'} aria-expanded={full} onClick={() => {
                         setFull(!full)
                         setLimit(POPULAR_BATCH_SIZE)
                         if (full) header.current?.scrollIntoView({ block: 'nearest' })
                     }}>
-                        {full ? 'Свернуть' : 'Смотреть все'} {!full && <ArrowRight size={16} aria-hidden="true" />}
-                    </button>
+                        {full ? 'Свернуть' : 'Смотреть все'}
+                    </SecondaryNavigationButton>
                 )}
             </div>
             <div className={styles.grid} ref={grid}>

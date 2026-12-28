@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { SecondaryNavigationButton } from '@/shared/ui/secondary-navigation/SecondaryNavigation'
 import { nextSearchBatch, SEARCH_BATCH_SIZE, searchPreviewCount } from '@/shared/lib/search/searchModel'
 import s from '@/shared/ui/discovery/Discovery.module.css'
 import styles from './SearchPage.module.css'
@@ -48,10 +48,9 @@ export function SearchResultsSection<T>({ title, items, preview, onShowAll, rend
         <section className={styles.resultSection}>
             <div className={styles.sectionHeader}>
                 <h2>{title}</h2>
-                {preview && <button type="button" className={styles.showAll}
-                    aria-label={`Все результаты: ${title}`} onClick={onShowAll}>
-                    Все результаты <ArrowRight size={16} aria-hidden="true" />
-                </button>}
+                {preview && <SecondaryNavigationButton aria-label={`Все результаты: ${title}`} onClick={onShowAll}>
+                    Все результаты
+                </SecondaryNavigationButton>}
             </div>
             <div className={styles.grid} ref={grid}>
                 {items.slice(0, preview ? columns : limit).map(render)}

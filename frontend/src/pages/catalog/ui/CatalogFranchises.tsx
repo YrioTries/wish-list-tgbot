@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
-import { ChevronRight, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
+import { SecondaryNavigationButton } from '@/shared/ui/secondary-navigation/SecondaryNavigation'
 import { TopicChip, TopicRail } from '@/shared/ui/topic-chip/TopicChip'
 import { searchInterests } from '@/shared/lib/interests/interestModel'
 import { franchisePreview } from '../model/catalogLayoutModel'
@@ -28,11 +29,10 @@ export function CatalogFranchises({ items, selected, onSelect }: {
         <section className="stack">
             <div className={styles.sectionHeader}>
                 <h2>Франшизы</h2>
-                {initial.length < items.length && <button type="button" className={styles.viewAll}
-                    aria-haspopup="dialog" aria-expanded={opened}
+                {initial.length < items.length && <SecondaryNavigationButton aria-haspopup="dialog" aria-expanded={opened}
                     onClick={() => { setQuery(''); setOpened(true); dialog.current?.showModal() }}>
-                    Все франшизы <ChevronRight size={16} aria-hidden="true" />
-                </button>}
+                    Все франшизы
+                </SecondaryNavigationButton>}
             </div>
             <TopicRail label="Фильтр по франшизам" wrap>
                 {initial.map(chip)}
