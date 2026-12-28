@@ -44,7 +44,7 @@ export function SearchPage() {
                 key={JSON.stringify([q, filter, 'wishes'])}
                 title="Мои желания" items={wishes} preview={preview} onShowAll={() => selectFilter('wishes')}
                 render={(wish) => (
-                    <Link className={s.card} key={wish.id} to={`/wishlists/wishes/${wish.id}`}>
+                    <Link className={s.card} data-hover-card key={wish.id} to={`/wishlists/wishes/${wish.id}`}>
                         <WishImage className={s.image} image={wish.image} customImageUrl={wish.customImageUrl} />
                         <div className={s.content}><h3>{wish.title}</h3><p className={s.muted}>{wish.category}</p></div>
                     </Link>
@@ -53,7 +53,7 @@ export function SearchPage() {
                 key={JSON.stringify([q, filter, 'catalog'])}
                 title="Каталог" items={objects} preview={preview} onShowAll={() => selectFilter('catalog')}
                 render={(object) => (
-                    <Link key={object.id} className={s.card} to={searchDestination('catalog', object.title)}>
+                    <Link key={object.id} className={s.card} data-hover-card to={searchDestination('catalog', object.title)}>
                         <img src={object.image} className={s.image} alt="" loading="lazy" decoding="async" />
                         <div className={s.content}><h3>{object.title}</h3><p className={s.muted}>{object.category}</p></div>
                     </Link>

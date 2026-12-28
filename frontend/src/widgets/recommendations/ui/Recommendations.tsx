@@ -30,7 +30,7 @@ export function Recommendations({ items }: RecommendationsProps) {
 
             <div className={styles.grid}>
                 {items.map((item) => (
-                    <article key={item.id} className={styles.card}>
+                    <Link key={item.id} className={styles.card} data-hover-card to={`/events#${item.id}`}>
                         <img
                             className={styles.image}
                             src={item.image}
@@ -43,7 +43,7 @@ export function Recommendations({ items }: RecommendationsProps) {
                             <p className={styles.category}>Ивент</p>
                             <h3 className={styles.title}>{item.title}</h3>
                         </div>
-                    </article>
+                    </Link>
                 ))}
             </div>
         </section>

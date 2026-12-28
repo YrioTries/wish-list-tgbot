@@ -123,9 +123,6 @@
     color: var(--color-text);
     text-decoration: none;
 }
-.card:hover .title {
-    text-decoration: underline;
-}
 
 @media (max-width: 850px) {
     :global([data-mini-app='true']) .grid {
@@ -153,5 +150,22 @@
     }
     :global([data-mini-app='true']) .heading h2 {
         font-size: 22px;
+    }
+}
+
+/* Keep the card rail horizontally scrollable without cropping its hover effect. */
+@media (max-width: 767px) and (any-hover: hover) and (any-pointer: fine) {
+    .grid {
+        padding: 18px 14px 26px;
+        margin: -18px -14px;
+        scroll-padding-inline: 14px;
+        scrollbar-width: none;
+    }
+}
+@media (max-width: 850px) and (any-hover: hover) and (any-pointer: fine) {
+    :global([data-mini-app='true']) .grid {
+        padding: 18px 14px 22px;
+        margin: -18px -14px;
+        scroll-padding-inline: 14px;
     }
 }

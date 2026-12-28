@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { observeCardMotion } from '@/shared/lib/card-interactions'
 import { Ellipsis } from 'lucide-react'
 import { useWishStore, preferredWishlist, visibilityLabels } from '@/entities/wish'
 import type { Wishlist, WishlistVisibility } from '@/entities/wish'
@@ -36,17 +38,20 @@ export function WishlistActions({
                 ) + 'px'
         }
         position()
+        const stopMotion = observeCardMotion(anchor.current, position)
         window.addEventListener('resize', position)
         window.addEventListener('scroll', position, true)
         return () => {
+            stopMotion()
             window.removeEventListener('resize', position)
             window.removeEventListener('scroll', position, true)
         }
     }, [open, message])
     useEffect(() => {
         if (!open) return
+        popup.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true })
         const close = (e: PointerEvent) => {
-            if (!anchor.current?.contains(e.target as Node)) setOpen(false)
+            if (!anchor.current?.contains(e.target as Node) && !popup.current?.contains(e.target as Node)) setOpen(false)
         }
         const escape = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
@@ -94,8 +99,8 @@ export function WishlistActions({
             >
                 <Ellipsis size={24} />
             </button>
-            {open && (
-                <div ref={popup} className="pop">
+            {open && createPortal(
+                <div ref={popup} className="pop cardActionsPopup">
                     <button type="button" onClick={share}>
                         Поделиться
                     </button>
@@ -114,7 +119,8 @@ export function WishlistActions({
                             {message}
                         </small>
                     )}
-                </div>
+                </div>,
+                document.body,
             )}
         </div>
     )

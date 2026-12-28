@@ -43,7 +43,7 @@ function Finder() {
             ) : (
                 <div className={s.grid}>
                     {ranked.map(({ object, direct, indirect }) => (
-                        <article className={s.card} key={object.id}>
+                        <article className={s.card} key={object.id} data-hover-card>
                             <img className={s.image} src={object.image} alt="" loading="lazy" />
                             <div className={s.content}>
                                 <h3>{object.title}</h3>
@@ -110,7 +110,7 @@ function ReservationDemo() {
                     const reservation = reservations.find((item) => item.giftId === gift.id)
                     if (!object) return null
                     return (
-                        <article key={gift.id} className={s.card}>
+                        <article key={gift.id} className={s.card} data-hover-card>
                             <img src={object.image} alt="" className={s.image} />
                             <div className={s.content}>
                                 <span className={s.muted}>Желание: {gift.owner} (демо)</span>

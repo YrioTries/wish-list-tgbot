@@ -52,11 +52,11 @@ button {
     gap: 6px;
     border-radius: 12px;
 }
-button:hover,
-a:hover {
+button:hover:where(:not([data-hover-card], [data-card-title])),
+a:hover:where(:not([data-hover-card], [data-card-title])) {
     color: var(--color-primary);
 }
-button:hover {
+button:hover:where(:not([data-hover-card], [data-card-title])) {
     background: var(--color-lavender);
 }
 svg {
@@ -275,10 +275,6 @@ dialog {
     position: absolute;
     inset: 0;
     border-radius: 16px;
-}
-.stretch:hover:after,
-.object:hover {
-    outline: 2px solid var(--color-accent);
 }
 .caption .line {
     justify-content: space-between;
@@ -845,6 +841,7 @@ main > section > * {
     position: absolute;
     inset: -9px 0;
 }
+.cardActionsPopup.pop,
 .actions .pop,
 .line > .spacer + .actions .pop,
 .tiles:not(.rows) .tile:nth-child(odd) .pop {

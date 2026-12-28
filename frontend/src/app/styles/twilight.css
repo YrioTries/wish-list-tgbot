@@ -31,6 +31,7 @@
     --color-error: #f4a1ac;
 
     --shadow-sm: 0 2px 8px rgb(13 7 22 / 22%);
+    --shadow-card-hover: 0 3px 12px rgb(13 7 22 / 46%), 0 1px 5px rgb(13 7 22 / 20%);
     --shadow-md: 0 6px 24px rgb(13 7 22 / 30%);
     --shadow-lg: 0 12px 40px rgb(13 7 22 / 36%);
 }

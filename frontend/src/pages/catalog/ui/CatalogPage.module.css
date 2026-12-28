@@ -525,3 +525,23 @@
     transition: none;
   }
 }
+
+/* The scrollport needs physical room for transformed edge cards and their shadows.
+   Negative margins cancel the extra padding, preserving the original card geometry. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  .track {
+    --carousel-hover-gutter: 19px;
+    max-width: none;
+    padding: var(--carousel-hover-gutter);
+    margin: calc(3px - var(--carousel-hover-gutter));
+    scroll-padding-inline: var(--carousel-hover-gutter);
+  }
+  .arrow {
+    z-index: 2;
+  }
+}
+@media (max-width: 850px) and (any-hover: hover) and (any-pointer: fine) {
+  .track {
+    --carousel-hover-gutter: 15px;
+  }
+}

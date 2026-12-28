@@ -305,7 +305,7 @@ export function CollectionsPage() {
             {collections.length > 0 && (
                 <div className={s.grid}>
                     {collections.map((item) => (
-                        <article className={s.panel} key={item.id} id={item.id}>
+                        <article className={s.panel} key={item.id} id={item.id} data-hover-card>
                             <h3>{item.title}</h3>
                             <span className={s.muted}>
                                 {item.kind === 'bundle' ? 'Подборка' : 'Тирлист'} · {item.items.length}{' '}

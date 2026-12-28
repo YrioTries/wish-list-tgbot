@@ -73,9 +73,11 @@ function WishlistOverview({
             ).length;
             const cosmetic = resolveWishlistCard(appearance, l.id);
             return (
-              <article key={l.id} className={styles.listCard}>
+              <article key={l.id} className={styles.listCard} data-hover-card>
                 <Link
                   className={"listRow " + styles.listLink}
+                  data-card-title
+                  data-card-focus
                   data-cosmetic-card={cosmetic}
                   data-cosmetic-frame={frameTone("card", cosmetic)}
                   to={"?list=" + encodeURIComponent(l.id)}

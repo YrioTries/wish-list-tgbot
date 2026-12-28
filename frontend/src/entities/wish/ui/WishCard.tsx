@@ -16,10 +16,12 @@ export function WishCard({ wish, view, onToggleStatus, onToggleFavorite }: WishC
     const purchased = wish.status === 'purchased'
 
     return (
-        <article className={[styles.card, view === 'list' && styles.list].filter(Boolean).join(' ')}>
+        <article data-hover-card className={[styles.card, view === 'list' && styles.list].filter(Boolean).join(' ')}>
             <div className={styles.media}>
                 <Link
                     className={styles.imageLink}
+                    data-card-title
+                    data-card-focus
                     to={`/wishlists/wishes/${wish.id}`}
                     aria-label={`Открыть желание: ${wish.title}`}
                 >
@@ -46,7 +48,7 @@ export function WishCard({ wish, view, onToggleStatus, onToggleFavorite }: WishC
             <div className={styles.info}>
                 <div className={styles.description}>
                     <h3 className={styles.title}>
-                        <Link to={`/wishlists/wishes/${wish.id}`}>{wish.title}</Link>
+                        <Link data-card-title data-card-focus to={`/wishlists/wishes/${wish.id}`}>{wish.title}</Link>
                     </h3>
                     <p className={styles.category}>{wish.category}</p>
                 </div>

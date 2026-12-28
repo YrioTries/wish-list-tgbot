@@ -35,7 +35,7 @@ export function WishGallery({ wishes }: WishGalleryProps) {
             ) : (
                 <div className={styles.grid}>
                     {wishes.map((wish) => (
-                        <Link key={wish.id} className={styles.card} to={`/wishlists/wishes/${wish.id}`}>
+                        <Link key={wish.id} className={styles.card} data-hover-card to={`/wishlists/wishes/${wish.id}`}>
                             <WishImage
                                 className={styles.image}
                                 image={wish.image}

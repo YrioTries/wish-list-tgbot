@@ -34,9 +34,11 @@ export function CatalogRecommendations({ children, count }: { children: ReactNod
     function move(direction: -1 | 1) {
         const element = track.current
         const first = element?.firstElementChild
-        if (!element || !first) return
-        const gap = parseFloat(getComputedStyle(element).columnGap) || 0
-        const step = carouselStep(element.clientWidth, first.getBoundingClientRect().width, gap)
+        if (!element || !(first instanceof HTMLElement)) return
+        const style = getComputedStyle(element)
+        const gap = parseFloat(style.columnGap) || 0
+        const width = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        const step = carouselStep(width, first.offsetWidth, gap)
         element.scrollBy({ left: direction * step, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     }
 

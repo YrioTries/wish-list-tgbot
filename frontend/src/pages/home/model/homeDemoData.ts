@@ -12,12 +12,12 @@ export const demoEvent = {
 
 export const demoRecommendations: EventPreview[] = [
     {
-        id: 'demo-event-1',
+        id: 'event-chess',
         title: 'Турнир драконьих шахмат',
         image: chessDragon,
     },
     {
-        id: 'demo-event-2',
+        id: 'event-reading',
         title: 'Клуб вечерних читателей',
         image: romanticBook,
     },

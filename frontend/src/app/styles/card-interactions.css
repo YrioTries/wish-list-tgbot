@@ -1,0 +1,33 @@
+/* One card interaction contract, independent of decorative styling and palette. */
+[data-hover-card] {
+    position: relative;
+    cursor: pointer;
+    transform-origin: center;
+    transition: transform 190ms ease, box-shadow 190ms ease;
+}
+
+/* Mouse modality prevents sticky hover after a tap, including hybrid devices. */
+@media (any-hover: hover) and (any-pointer: fine) {
+    html[data-card-pointer='mouse'] [data-hover-card]:hover {
+        transform: scale(1.025);
+        box-shadow: var(--shadow-card-hover);
+        z-index: 1;
+    }
+}
+
+/* The outline is keyboard-only, independent of hover and the original border. */
+[data-hover-card]:focus-visible,
+[data-hover-card]:has([data-card-focus]:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+    z-index: 1;
+}
+[data-hover-card] [data-card-focus]:focus-visible {
+    outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-hover-card] {
+        transition-duration: 0ms;
+    }
+}

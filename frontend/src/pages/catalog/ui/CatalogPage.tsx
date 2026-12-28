@@ -170,6 +170,7 @@ export function CatalogPage() {
     return (
       <button
         className="object"
+        data-hover-card
         key={o.id}
         onClick={() => {
           open(o.id);

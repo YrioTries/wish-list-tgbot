@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { observeCardMotion } from '@/shared/lib/card-interactions'
 import { Link, useNavigate } from 'react-router-dom'
 import { Bookmark, Ellipsis, LockKeyhole } from 'lucide-react'
 import { WishImage, type Wish } from '@/entities/wish'
@@ -63,14 +65,16 @@ export function Actions({ w, detail = false }: { w: Wish; detail?: boolean }) {
         [message, say] = useState(''),
         [anon, anonymous] = useState(false)
     const ref = useRef<HTMLDivElement>(null),
+        popupRef = useRef<HTMLDivElement>(null),
+        buttonRef = useRef<HTMLButtonElement>(null),
         dialog = useRef<HTMLDialogElement>(null)
     const nav = useNavigate()
     useLayoutEffect(() => {
-        const popup = ref.current?.querySelector<HTMLElement>('.pop')
+        const popup = popupRef.current
         if (!open || !popup) return
         function position() {
             if (!popup || !ref.current) return
-            const pos = ref.current.getBoundingClientRect()
+            const pos = (buttonRef.current ?? ref.current).getBoundingClientRect()
             const bottom = window.innerHeight - (window.innerWidth <= 850 ? 80 : 8)
             const top =
                 pos.bottom + popup.offsetHeight + 6 < bottom
@@ -84,9 +88,11 @@ export function Actions({ w, detail = false }: { w: Wish; detail?: boolean }) {
                 ) + 'px'
         }
         position()
+        const stopMotion = observeCardMotion(ref.current, position)
         window.addEventListener('resize', position)
         window.addEventListener('scroll', position, true)
         return () => {
+            stopMotion()
             window.removeEventListener('scroll', position, true)
             window.removeEventListener('resize', position)
         }
@@ -94,8 +100,9 @@ export function Actions({ w, detail = false }: { w: Wish; detail?: boolean }) {
     const booking = guest ? bookings[w.id] : undefined
     useEffect(() => {
         if (!open) return
+        popupRef.current?.querySelector<HTMLElement>('button, a')?.focus({ preventScroll: true })
         function close(e: Event) {
-            if (!ref.current?.contains(e.target as Node)) set(false)
+            if (!ref.current?.contains(e.target as Node) && !popupRef.current?.contains(e.target as Node)) set(false)
         }
         document.addEventListener('pointerdown', close)
         return () => document.removeEventListener('pointerdown', close)
@@ -105,10 +112,14 @@ export function Actions({ w, detail = false }: { w: Wish; detail?: boolean }) {
             className="actions"
             ref={ref}
             onKeyDown={(e) => {
-                if (e.key === 'Escape') set(false)
+                if (e.key === 'Escape' && open) {
+                    set(false)
+                    buttonRef.current?.focus({ preventScroll: true })
+                }
             }}
         >
             <button
+                ref={buttonRef}
                 aria-label="Действия"
                 aria-expanded={open}
                 onClick={() => {
@@ -118,8 +129,8 @@ export function Actions({ w, detail = false }: { w: Wish; detail?: boolean }) {
             >
                 <Ellipsis />
             </button>
-            {open && (
-                <div className="pop">
+            {open && createPortal(
+                <div ref={popupRef} className="pop cardActionsPopup">
                     <button
                         onClick={async () => {
                             const url = location.origin + '/wishlists/wishes/' + w.id
@@ -183,7 +194,8 @@ export function Actions({ w, detail = false }: { w: Wish; detail?: boolean }) {
                         </>
                     )}
                     {message && <small role="status">{message}</small>}
-                </div>
+                </div>,
+                document.body,
             )}
             {detail && !guest && (
                 <dialog ref={dialog}>
@@ -208,11 +220,11 @@ export function Actions({ w, detail = false }: { w: Wish; detail?: boolean }) {
 }
 export function Card({ w }: { w: Wish }) {
     return (
-        <article className="tile">
+        <article className="tile" data-hover-card>
             <Art w={w} />
             <div className="caption">
                 <small>{w.category}</small>
-                <Link className="stretch" to={'/wishlists/wishes/' + w.id}>
+                <Link className="stretch" data-card-title data-card-focus to={'/wishlists/wishes/' + w.id}>
                     {w.title}
                 </Link>
                 <div className="line">
