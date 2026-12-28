@@ -1,0 +1,100 @@
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+  padding: 2px 2px 4px;
+}
+.rail[data-wrap="true"] {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.chip {
+  --topic-color: var(--color-lavender);
+  --topic-ink: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: var(--topic-color);
+  color: var(--topic-ink);
+  font: 600 13px/1.3 var(--font-family);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.chip[data-tone="peach"] {
+  --topic-color: var(--color-peach);
+  --topic-ink: var(--brand-thorn-crown);
+}
+.chip[data-tone="violet"] {
+  --topic-color: var(--color-violet);
+}
+.chip[data-tone="pink"] {
+  --topic-color: var(--color-pink);
+}
+.chip:is(button, a):hover {
+  color: var(--topic-ink);
+  background: var(--topic-color);
+  box-shadow: inset 0 0 0 1px var(--topic-ink);
+}
+.chip[data-tone="neutral"] {
+  --topic-color: var(--color-navigation);
+  border-color: var(--color-border);
+}
+.chip[aria-pressed="true"],
+.chip[data-remove="true"] {
+  border-color: var(--topic-ink);
+  box-shadow: inset 0 0 0 1px var(--topic-ink);
+  background: var(--topic-color);
+  color: var(--topic-ink);
+}
+.marker {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+.marker[data-visible="false"] {
+  visibility: hidden;
+}
+.chip:disabled {
+  cursor: default;
+}
+.chip:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+:global(.profile) .chip {
+  background: color-mix(in srgb, var(--topic-color) 30%, var(--color-card));
+  color: var(--color-text);
+}
+:global(.profile) .chip:is(button, a):hover {
+  background: color-mix(in srgb, var(--topic-color) 40%, var(--color-card));
+  color: var(--color-text);
+}
+@media (max-width: 480px) {
+  .chip {
+    min-height: 36px;
+    padding: 7px 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+
+.chip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip svg {
+  flex-shrink: 0;
+}

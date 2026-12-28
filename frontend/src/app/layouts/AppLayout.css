@@ -1,0 +1,387 @@
+/* One toggle stays in the same viewport position, even when the sidebar is hidden. */
+.shell > .menuToggle {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    width: 44px;
+    height: 44px;
+    z-index: 22;
+    background: var(--nav-bg);
+    color: var(--nav-muted);
+    border-radius: 10px;
+}
+.shell > .menuToggle:hover {
+    background: var(--nav-selected);
+    color: var(--nav-text);
+}
+.shell > aside > .brand {
+    position: sticky;
+    top: 0;
+    height: 70px;
+    padding-left: 46px;
+    background: var(--nav-bg);
+    z-index: 1;
+    white-space: nowrap;
+}
+
+/* The wallpaper fills the whole content area. Keep the text panels comfortably aligned. */
+.shell.profileShell > main.fullProfileMain {
+    position: relative;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+.fullProfileMain > .top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 2;
+    padding: 0 clamp(20px, 3vw, 48px);
+    color: #fff1e9;
+}
+.shell.profileShell:not(.opened) > .fullProfileMain > .top {
+    padding-left: max(64px, calc(env(safe-area-inset-left) + 60px));
+}
+.fullProfileMain > .top > .pop {
+    color: var(--color-text);
+}
+.shell.profileShell:not(.opened) > .menuToggle {
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    border: 1px solid var(--nav-border);
+}
+.shell.profileShell:not(.opened) > .menuToggle:hover {
+    background: var(--nav-selected);
+}
+.fullProfileMain > .profile {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 82px clamp(24px, 4vw, 72px) 48px;
+    border-radius: 0;
+    background-size: cover;
+    background-position: center;
+}
+.fullProfileMain > .profile > header,
+.fullProfileMain > .profile > .columns {
+    max-width: 1440px;
+    width: 100%;
+    margin-inline: auto;
+}
+@media (max-width: 850px) {
+    /* Desktop navigation is not mounted here. CSS also guards the breakpoint during resize. */
+    .shell > .menuToggle,
+    .shell > aside {
+        display: none;
+    }
+    .shell.profileShell:not(.opened) > .fullProfileMain > .top {
+        padding-left: max(15px, env(safe-area-inset-left));
+        padding-right: max(15px, env(safe-area-inset-right));
+    }
+    .mobileHeaderAction {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        place-items: center;
+        border-radius: 12px;
+        color: inherit;
+    }
+    .mobileHeaderAction:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
+    }
+    .fullProfileMain > .profile {
+        padding: 64px 18px calc(105px + env(safe-area-inset-bottom));
+    }
+}
+@media (max-width: 620px) {
+    .fullProfileMain > .profile {
+        padding-inline: 14px;
+    }
+}
+
+/* Keep a permanent desktop gutter for the sidebar on every route. */
+.shell.profileShell.opened {
+    padding-left: 0;
+}
+@media (min-width: 851px) {
+    .shell {
+        --page-side-space: 264px;
+        --page-end-space: 264px;
+    }
+    .shell:not(.profileShell) {
+        padding-left: var(--page-side-space);
+        padding-right: var(--page-end-space);
+    }
+    .shell:not(.profileShell) > main {
+        padding-inline: 0;
+    }
+    .fullProfileMain > .profile {
+        padding-left: var(--page-side-space);
+        padding-right: var(--page-end-space);
+    }
+    .shell.profileShell > .fullProfileMain > .top,
+    .shell.profileShell:not(.opened) > .fullProfileMain > .top {
+        padding-left: var(--page-side-space);
+        padding-right: var(--page-end-space);
+    }
+}
+/* At intermediate desktop widths retain the left gutter without squeezing the profile
+   into a narrow central strip. Both menu states still use these exact same dimensions. */
+@media (min-width: 851px) and (max-width: 1200px) {
+    .shell {
+        --page-end-space: 24px;
+    }
+}
+@media (min-width: 851px) and (max-width: 980px) {
+    .fullProfileMain > .profile > .columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Navigation palette is local to the shell. Global theme tokens and page layout are unchanged. */
+.shell {
+    --nav-bg: var(--color-navigation);
+    --nav-selected: var(--color-lavender);
+    --nav-text: var(--color-text);
+    --nav-muted: var(--color-text-secondary);
+    --nav-accent: var(--color-primary);
+    --nav-brand: var(--color-text-secondary);
+    --nav-border: var(--color-border);
+}
+
+/* Profile presets: opaque surfaces, a subtle divider and readable navigation. */
+.shell[data-profile-palette='ruins'] {
+    --nav-bg: #251b30;
+    --nav-selected: #493451;
+    --nav-text: #f9e3d6;
+    --nav-muted: #ba9eb6;
+    --nav-accent: #ffcfb7;
+    --nav-brand: var(--nav-accent);
+    --nav-border: #765f79;
+}
+.shell[data-profile-palette='cottage'] {
+    --nav-bg: #281e1b;
+    --nav-selected: #564039;
+    --nav-text: #f4ded0;
+    --nav-muted: #b9a092;
+    --nav-accent: #e5b391;
+    --nav-brand: var(--nav-accent);
+    --nav-border: #705249;
+}
+.shell[data-profile-palette='book'] {
+    --nav-bg: #351c2d;
+    --nav-selected: #64334c;
+    --nav-text: #f6dedf;
+    --nav-muted: #c6a0ad;
+    --nav-accent: #eea5b4;
+    --nav-brand: var(--nav-accent);
+    --nav-border: #825068;
+}
+.shell > aside,
+.shell > .dock {
+    background-color: var(--nav-bg);
+    color: var(--nav-text);
+    border-color: var(--nav-border);
+}
+.shell > aside > .brand {
+    color: var(--nav-text);
+}
+.shell > aside > .brand span {
+    color: var(--nav-brand);
+}
+.shell > aside a {
+    color: var(--nav-text);
+}
+.shell > aside a svg {
+    color: var(--nav-muted);
+}
+.shell > aside a.active,
+.shell > aside a:hover {
+    background-color: var(--nav-selected);
+    color: var(--nav-text);
+}
+.shell > aside a.active svg {
+    color: var(--nav-accent);
+    fill: none;
+}
+.shell > aside a:nth-of-type(8) {
+    border-color: var(--nav-border);
+}
+.shell > .dock a {
+    color: var(--nav-muted);
+}
+.shell > .dock a.active,
+.shell > .dock a:hover {
+    color: var(--nav-accent);
+}
+.shell > .dock a.active svg {
+    fill: none;
+}
+.shell > .menuToggle:focus-visible,
+.shell > aside a:focus-visible,
+.shell > .dock a:focus-visible {
+    outline: 2px solid var(--nav-accent);
+    outline-offset: -2px;
+}
+/* Global panel decorations are suppressed on the full-profile view. */
+[data-panel-decoration='panels-branches'] .shell.profileShell > aside::after {
+    display: none;
+}
+.shell > aside,
+.shell > aside > .brand,
+.shell > aside a,
+.shell > aside a svg,
+.shell > aside > .brand span,
+.shell > .menuToggle,
+.shell > .dock,
+.shell > .dock a {
+    transition:
+        background-color 250ms ease,
+        color 250ms ease,
+        border-color 250ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .shell > aside,
+    .shell > aside > .brand,
+    .shell > aside a,
+    .shell > aside a svg,
+    .shell > aside > .brand span,
+    .shell > .menuToggle,
+    .shell > .dock,
+    .shell > .dock a {
+        transition: none;
+    }
+}
+
+/* Solid navigation icons use a mask for transparent details. */
+.shell > aside a.active svg.navIconSolid,
+.shell > .dock a.active svg.navIconSolid {
+    color: var(--nav-accent);
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.navIconSolid .navIconDetail {
+    fill: none;
+    stroke: #000;
+    stroke-width: 1.8;
+}
+.navIconSolid .navIconHole,
+.navIconSolid .navIconHole * {
+    fill: #000;
+    stroke: none;
+}
+.navIconSolid .navIconOpen {
+    fill: none;
+}
+
+
+[data-theme='dark'] .shell:not(.profileShell) > aside {
+    --nav-border: #805078;
+    --nav-muted: #eed3db;
+    --nav-brand: #ffb391;
+}
+
+/* The compact Telegram experience is separate from the desktop site. */
+[data-mini-app='true'] {
+    --mini-safe-top: max(
+        env(safe-area-inset-top, 0px),
+        calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))
+    );
+    --mini-safe-bottom: max(
+        env(safe-area-inset-bottom, 0px),
+        calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px))
+    );
+    --mini-safe-left: max(
+        env(safe-area-inset-left, 0px),
+        calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px))
+    );
+    --mini-safe-right: max(
+        env(safe-area-inset-right, 0px),
+        calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px))
+    );
+}
+@media (max-width: 850px) {
+    .miniApp {
+        min-height: 100dvh;
+    }
+    .miniApp > main:not(.fullProfileMain) {
+        padding: var(--mini-safe-top) max(16px, var(--mini-safe-right)) calc(90px + var(--mini-safe-bottom))
+            max(16px, var(--mini-safe-left));
+    }
+    .miniApp > .dock {
+        display: grid;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        align-items: start;
+        padding: 7px max(6px, var(--mini-safe-right)) calc(7px + var(--mini-safe-bottom))
+            max(6px, var(--mini-safe-left));
+        min-height: calc(66px + var(--mini-safe-bottom));
+        box-shadow: 0 -3px 20px rgb(34 15 37 / 7%);
+    }
+    .miniApp > .dock a {
+        min-height: 52px;
+        gap: 3px;
+        align-content: center;
+        justify-items: center;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .miniApp > .dock a.miniAdd {
+        padding: 0;
+        gap: 1px;
+    }
+    .miniApp > .dock a.miniAdd svg {
+        width: 43px;
+        height: 37px;
+        padding: 7px 10px;
+        border-radius: 13px;
+        background: var(--color-lavender);
+        color: var(--nav-text);
+    }
+    .miniApp > .dock a.miniAdd.active svg {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        fill: none;
+    }
+    .miniApp.profileShell > .fullProfileMain > .profile {
+        padding-bottom: calc(90px + var(--mini-safe-bottom));
+    }
+    .miniApp.wishDetailShell > main > .top,
+    .miniApp.wishDetailShell > .dock {
+        display: none;
+    }
+    .miniApp.wishDetailShell > main {
+        padding-bottom: calc(96px + var(--mini-safe-bottom));
+    }
+    .miniApp input:not([type='checkbox'], [type='range']),
+    .miniApp textarea,
+    .miniApp select {
+        font-size: 16px;
+    }
+}
+@media (max-width: 850px) {
+    html[data-mini-app='true'] {
+        scroll-padding-bottom: calc(86px + var(--mini-safe-bottom));
+    }
+}
+
+/* The global search follows the same content width as every page, independent of the menu. */
+.shell > main > .layoutSearch {
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 20px;
+}
+@media (min-width: 851px) {
+    .shell > main > .top.searchHeader { height: 24px; }
+}
+@media (max-width: 850px) {
+    .shell > main > .layoutSearch { margin-bottom: 16px; }
+}

@@ -1,0 +1,315 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: clamp(180px, 20vw, 260px);
+  border-radius: var(--radius-lg);
+  background: var(--color-card);
+  color: #fff1e9;
+}
+.picture {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.picture img {
+  object-position: center 50%;
+}
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(33, 18, 42, 0.94),
+    rgba(33, 18, 42, 0.68) 34%,
+    rgba(33, 18, 42, 0.15) 70%,
+    transparent
+  );
+}
+.content {
+  display: grid;
+  gap: 10px;
+  max-width: 62%;
+  padding: clamp(24px, 4vw, 48px);
+  overflow-wrap: anywhere;
+}
+.content h1 {
+  color: inherit;
+  text-shadow: 0 1px 5px #21122a;
+}
+.content p {
+  color: #f7ded2;
+  font: 500 19px var(--font-heading);
+}
+@media (max-width: 620px) {
+  .banner {
+    min-height: 210px;
+    align-items: end;
+  }
+  .banner::before {
+    background: linear-gradient(
+      0deg,
+      rgba(33, 18, 42, 0.96),
+      rgba(33, 18, 42, 0.56) 42%,
+      transparent 85%
+    );
+  }
+  .content {
+    max-width: 100%;
+    padding: 18px;
+  }
+  .content p {
+    font-size: 15px;
+  }
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+.addButton {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.addButton:hover {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+/* The overview is independent of the sidebar's visibility.
+   Leave the second cell empty when the number of wishlists is odd. */
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+  align-items: stretch;
+}
+.listCard {
+  position: relative;
+  min-width: 0;
+}
+.listLink:global(.listRow) {
+  grid-template-columns: 145px minmax(0, 1fr);
+  padding-right: 60px;
+}
+.listLink:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.listLink h2 {
+  overflow-wrap: anywhere;
+}
+.listCard .listActions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.iconButton {
+  width: 44px;
+  height: 44px;
+}
+.shareMessage {
+  overflow-wrap: anywhere;
+  padding: 5px 9px;
+}
+.dialog {
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.dialog::backdrop {
+  background: rgba(25, 16, 29, 0.38);
+  backdrop-filter: blur(4px);
+}
+.fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.fields label {
+  display: grid;
+  gap: 7px;
+}
+.fields .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dialogButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.dialogButtons button {
+  min-height: 42px;
+}
+.dialogButtons button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+@media (min-width: 851px) {
+  .overviewGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overviewGrid .listLink:global(.listRow) {
+    height: 100%;
+    grid-template-columns: clamp(72px, 30%, 145px) minmax(0, 1fr);
+    gap: clamp(10px, 1vw, 18px);
+    padding-right: 52px;
+  }
+  .overviewGrid .listLink > div:nth-child(2) {
+    min-width: 0;
+    padding-block: 12px;
+  }
+  .overviewGrid .listLink h2 {
+    font-size: clamp(18px, 1.65vw, 26px);
+  }
+  .overviewGrid .listLink small {
+    display: block;
+  }
+}
+@media (max-width: 620px) {
+  .listLink:global(.listRow) {
+    grid-template-columns: 100px minmax(0, 1fr);
+    padding-right: 46px;
+  }
+  .listCard .listActions {
+    top: 4px;
+    right: 3px;
+  }
+}
+
+/* Dark wishlist overview: preserve the illustration's cottage and lantern.
+   The main artwork uses a shallower crop than a conventional full-bleed banner.
+   A blended left margin keeps the frame calm on particularly wide screens. */
+:global([data-background-decoration="background-evening"]) .overviewHero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 2.45;
+  min-height: 230px;
+  max-height: 420px;
+  background: radial-gradient(
+    ellipse at 44% 64%,
+    #68385e 0%,
+    #46234e 54%,
+    #351a40 100%
+  );
+  color: #fff1e0;
+  text-shadow: 0 2px 6px rgb(35 13 43 / 65%);
+}
+
+:global([data-background-decoration="background-evening"]) .overviewHero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  right: 0;
+  top: -4.5%;
+  height: 132%;
+  aspect-ratio: 16 / 9;
+  background: url("../../../shared/assets/dark/wishlists-banner.webp") center /
+    100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 19%);
+}
+
+:global([data-background-decoration="background-evening"]) .overviewHero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(35 13 43 / 54%),
+    rgb(35 13 43 / 22%) 43%,
+    transparent 72%
+  );
+}
+
+:global([data-background-decoration="background-evening"]) .overviewHero h1 {
+  max-width: 65%;
+  color: inherit;
+}
+
+.overviewCount,
+.addLabel {
+  display: none;
+}
+
+:global([data-theme="dark"]) .toolbar {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+:global([data-theme="dark"]) .overviewCount {
+  display: block;
+  font-size: clamp(20px, 2vw, 27px);
+}
+
+:global([data-theme="dark"]) .addButton {
+  width: auto;
+  gap: 8px;
+  min-width: 44px;
+  padding: 0 18px;
+  border-radius: 15px;
+  font-weight: 650;
+}
+
+:global([data-theme="dark"]) .addLabel {
+  display: inline;
+  white-space: nowrap;
+}
+
+:global([data-theme="dark"]) .listLink:global(.listRow) {
+  border-color: var(--color-border);
+  background: linear-gradient(110deg, #804973, #76416c 70%);
+}
+
+@media (max-width: 620px) {
+  :global([data-background-decoration="background-evening"]) .overviewHero {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    max-height: none;
+    padding: 20px 4%;
+    background: #45294f;
+  }
+
+  :global([data-background-decoration="background-evening"]) .overviewHero::before {
+    inset: 0;
+    height: auto;
+    aspect-ratio: auto;
+    background-size: contain;
+    mask-image: none;
+  }
+
+  :global([data-background-decoration="background-evening"]) .overviewHero::after {
+    background: linear-gradient(
+      90deg,
+      rgb(35 13 43 / 72%),
+      rgb(35 13 43 / 28%) 66%,
+      transparent
+    );
+  }
+
+  :global([data-background-decoration="background-evening"]) .overviewHero h1,
+  :global([data-background-decoration="background-evening"]) .overviewHero p {
+    max-width: 100%;
+  }
+
+  :global([data-theme="dark"]) .addButton {
+    padding: 0 10px;
+  }
+
+  :global([data-theme="dark"]) .addLabel {
+    display: none;
+  }
+}

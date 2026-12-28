@@ -1,7 +1,5 @@
 import { useSocial } from "@/features/social/store";
 import { TopicChip, TopicRail } from "@/shared/ui/topic-chip/TopicChip";
-import { InterestFilter } from "@/shared/ui/interest-picker/InterestPicker";
-import { quickInterests } from "@/shared/lib/interests/interestModel";
 import { series } from "@/features/social/series";
 import { useEffect } from "react";
 import { useRef } from "react";
@@ -12,7 +10,6 @@ import { searchParamsWithQuery } from "@/shared/lib/search/searchModel";
 import {
   catalogObjects,
   findCatalog,
-  interestTags,
   catalogCategories,
   normalize,
 } from "@/entities/catalog";
@@ -119,8 +116,6 @@ export function CatalogPage() {
     ? listId
     : (preferredWishlist(lists)?.id ?? DEFAULT_WISHLIST_ID);
   const interests = useActivityStore((s) => s.profile.interests);
-  const pinned = useActivityStore((s) => s.pinnedInterests);
-  const togglePin = useActivityStore((s) => s.toggleInterestPin);
   const favorites = useSocial((s) => s.franchises);
   const objects = filterCatalogObjects(
     findCatalog(catalogObjects, query),
@@ -149,7 +144,10 @@ export function CatalogPage() {
           liked.filter((x) => x.tags.includes(t)).length,
         0,
       ) +
-      wishes.filter((w) => w.category === o.category).length
+      wishes.filter(
+        (w) =>
+          (w.category === "Игры" ? "Видеоигры" : w.category) === o.category,
+      ).length
     );
   }
   const recommended = objects
@@ -210,7 +208,7 @@ export function CatalogPage() {
                 category,
                 description,
                 genres: proposalFilters.genre,
-                interests: proposalFilters.interest,
+                themes: proposalFilters.theme,
                 franchises: proposalFilters.franchise,
               })
             ) {
@@ -251,14 +249,14 @@ export function CatalogPage() {
               />
             </label>
             <label className={s.field}>
-              Категория
+              Тип объекта
               <select
                 required
-                aria-label="Категория"
+                aria-label="Тип объекта"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
               >
-                <option value="">Выбрать категорию</option>
+                <option value="">Выбрать тип объекта</option>
                 {catalogCategories.map((item) => (
                   <option key={item}>{item}</option>
                 ))}
@@ -272,7 +270,7 @@ export function CatalogPage() {
             </div>
           )}
           <div className={styles.proposalTaxonomy}>
-            {(["genre", "interest", "franchise"] as const).map((group) => (
+            {(["genre", "theme", "franchise"] as const).map((group) => (
               <section key={group} className={styles.filterGroup}>
                 <h3>{groupLabels[group]}</h3>
                 <FilterGroupControl
@@ -346,17 +344,6 @@ export function CatalogPage() {
       {message && <p role="status">{message}</p>}
       {browse ? (
         <>
-          <section className="stack">
-            <h2>Интересы</h2>
-            <InterestFilter
-              items={interestTags}
-              quick={quickInterests(interestTags, pinned)}
-              selected=""
-              pinned={pinned}
-              onPin={togglePin}
-              onSelect={(value) => toggleFilter("interest", value)}
-            />
-          </section>
           {recommended.length > 0 && (
             <CatalogRecommendations count={recommended.length}>
               {recommended.map(tile)}
@@ -469,21 +456,40 @@ export function CatalogPage() {
                 <span className={s.muted}>{object.category}</span>
                 <h3>{object.title}</h3>
                 <p>{object.description}</p>
-                <TopicRail label="Интересы карточки" wrap>
-                  {object.tags.map((item) => (
-                    <TopicChip
-                      key={item}
-                      label={item}
-                      onClick={() => {
-                        modal.current?.close();
-                        applyFilters({
-                          ...filters,
-                          interest: [...new Set([...filters.interest, item])],
-                        });
-                      }}
-                    />
-                  ))}
-                </TopicRail>
+                {(
+                  [
+                    ["genre", object.genres ?? []],
+                    ["theme", object.themes ?? []],
+                    [
+                      "franchise",
+                      series
+                        .filter((item) => item.ids.includes(object.id))
+                        .map((item) => item.name),
+                    ],
+                  ] as const
+                ).map(
+                  ([group, values]) =>
+                    values.length > 0 && (
+                      <TopicRail key={group} label={groupLabels[group]} wrap>
+                        {values.map((item) => (
+                          <TopicChip
+                            key={item}
+                            kind={group}
+                            label={item}
+                            onClick={() => {
+                              modal.current?.close();
+                              applyFilters({
+                                ...filters,
+                                [group]: [
+                                  ...new Set([...filters[group], item]),
+                                ],
+                              });
+                            }}
+                          />
+                        ))}
+                      </TopicRail>
+                    ),
+                )}
                 {existing ? (
                   <Link
                     className={s.button}

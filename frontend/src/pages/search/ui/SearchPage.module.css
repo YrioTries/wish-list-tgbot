@@ -1,0 +1,82 @@
+.page { gap: 20px; }
+.visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+.controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.filters button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    background: var(--color-navigation);
+    color: var(--color-text);
+    font: 600 13px/1.3 var(--font-family);
+    white-space: nowrap;
+}
+.filters button:hover:not([aria-pressed='true']) { background: var(--color-lavender); }
+.filters button[aria-pressed='true'] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+.filters button:focus-visible, .showAll:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.resultSection { display: grid; min-width: 0; gap: 12px; }
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.sectionHeader h2 { min-width: 0; font-size: clamp(20px, 2.4vw, 27px); }
+.showAll {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    padding: 7px 0 7px 8px;
+    gap: 5px;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    background: transparent;
+}
+.showAll:hover { color: var(--color-primary); background: transparent; }
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+    gap: 14px;
+    min-width: 0;
+}
+.loadMore {
+    justify-self: center;
+}
+@media (max-width: 620px) {
+    .page { gap: 16px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr)); gap: 10px; }
+    .filters { gap: 6px; }
+    .filters button { padding: 7px 10px; }
+    .showAll { font-size: 12px; gap: 3px; }
+}

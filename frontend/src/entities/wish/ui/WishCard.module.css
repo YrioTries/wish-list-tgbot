@@ -1,0 +1,215 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-sm);
+}
+
+.media {
+    position: relative;
+    aspect-ratio: 1.48;
+    overflow: hidden;
+    background: var(--color-lavender);
+}
+
+.image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.favorite {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid rgb(255 241 233 / 26%);
+    border-radius: var(--radius-full);
+    background: rgb(45 16 54 / 77%);
+    color: #fff1e9;
+}
+
+.favoriteActive {
+    color: #f6cdb8;
+}
+
+.favorite:focus-visible {
+    outline-color: #fff1e9;
+    outline-offset: -3px;
+}
+
+.info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+}
+
+.description {
+    flex: 1;
+    min-width: 0;
+}
+
+.title {
+    font-family: var(--font-family);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.category {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
+    transition: background var(--transition-fast);
+}
+
+.status:hover {
+    background: var(--color-lavender);
+}
+
+.purchased {
+    color: var(--color-success);
+    border-color: var(--color-success);
+}
+
+.list {
+    flex-direction: row;
+}
+
+.list .media {
+    flex: 0 0 clamp(112px, 22%, 220px);
+    aspect-ratio: auto;
+    min-height: 120px;
+}
+
+.list .info {
+    flex-direction: row;
+    align-items: center;
+    padding: 16px 20px;
+}
+
+.list .title {
+    font-size: 17px;
+}
+
+@media (max-width: 600px) {
+    .card {
+        border-radius: var(--radius-md);
+    }
+
+    .info {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .title {
+        font-size: 13px;
+    }
+
+    .favorite {
+        top: 5px;
+        right: 5px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .list .info {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px;
+    }
+
+    .list .title {
+        font-size: 14px;
+    }
+}
+
+.imageLink {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.title a {
+    color: inherit;
+    text-decoration: none;
+}
+.title a:hover {
+    text-decoration: underline;
+}
+
+/* Twilight card framing and heart; real image/status behavior is unchanged. */
+:global([data-theme='twilight']) .card {
+    border-color: #5a4160;
+    border-radius: 16px;
+    background: #35273f;
+    box-shadow: 0 3px 10px rgb(16 8 24 / 22%);
+}
+:global([data-theme='twilight']) .favorite {
+    border: 0;
+    background: rgb(37 25 48 / 38%);
+    color: #e0adbf;
+}
+:global([data-theme='twilight']) .favoriteActive {
+    color: #ffceb7;
+}
+:global([data-theme='twilight']) .info {
+    gap: 8px;
+    padding: 11px 13px;
+}
+:global([data-theme='twilight']) .title {
+    color: #fae4da;
+    font-weight: 650;
+}
+:global([data-theme='twilight']) .category {
+    color: var(--color-text-secondary);
+}
+:global([data-theme='twilight']) .status {
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 11px;
+}
+@media (max-width: 600px) {
+    :global([data-theme='twilight']) .card {
+        border-radius: 12px;
+    }
+    :global([data-theme='twilight']) .info {
+        padding: 9px 10px;
+        gap: 6px;
+    }
+    :global([data-theme='twilight']) .status {
+        min-height: 40px;
+    }
+    :global([data-theme='twilight']) .favorite {
+        width: 40px;
+        height: 40px;
+    }
+}

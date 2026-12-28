@@ -1,0 +1,95 @@
+/* Decorative artwork, independent of data-theme (palette). All assets are bundled.
+   Existing automatic presets keep the previous appearance; explicit base activates no artwork. */
+[data-panel-decoration='panels-branches'] aside:after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(0px, 100vh - 650px, 260px);
+    background: url(../../shared/assets/twilight/sidebar-branches.webp) no-repeat bottom left/contain;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+[data-background-decoration='background-twilight'] .hero {
+    background: #21162c url(../../shared/assets/twilight/wishlist-banner.webp) center 63% / cover;
+    color: #f9e3d6;
+    min-height: clamp(205px, 19vw, 300px);
+    text-shadow: 0 2px 6px #180e21;
+}
+
+@media (max-width: 620px) {
+    [data-background-decoration='background-twilight'] .hero {
+        background-size: auto 100%;
+        background-position: 68% center;
+        min-height: 210px;
+    }
+}
+
+/* The evening illustration is a panel decoration; wallpaper-specific
+   profile palettes remain unchanged. Hide it on shorter screens to keep links clear. */
+@media (min-height: 790px) {
+    [data-panel-decoration='panels-lantern'] .shell:not(.profileShell) > aside::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: clamp(100px, calc(100dvh - 680px), 250px);
+        pointer-events: none;
+        background: url('../../shared/assets/dark/sidebar-lantern.webp') no-repeat bottom 8px center / auto
+            96%;
+        mask-image: radial-gradient(ellipse at 50% 62%, #000 39%, rgb(0 0 0 / 80%) 60%, transparent 78%);
+        opacity: 0.93;
+    }
+}
+
+/* Evening atmosphere. Default in Dark; can be selected independently. */
+[data-background-decoration='background-evening'] body {
+    min-height: 100vh;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 14% 12%, var(--scenery-glow-near) 0%, transparent 64%),
+        radial-gradient(ellipse at 84% 78%, var(--scenery-glow-far) 0%, transparent 60%), var(--color-bg);
+    background-attachment: fixed;
+}
+
+[data-background-decoration='background-evening'] body::before {
+    content: '';
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    width: min(60vw, 820px);
+    aspect-ratio: 640 / 215;
+    z-index: -1;
+    pointer-events: none;
+    /* Only the scenery below the content of the supplied reference is visible. */
+    background: url(../../shared/assets/dark/landscape-reference.webp) no-repeat right bottom / 245% auto;
+    mask-image:
+        linear-gradient(90deg, transparent 0%, #000 65%), linear-gradient(180deg, transparent 0%, #000 60%);
+    mask-composite: intersect;
+    opacity: 0.6;
+}
+
+@media (max-width: 850px) {
+    [data-background-decoration='background-evening'] body::before {
+        width: min(100vw, 580px);
+        bottom: 50px;
+        opacity: 0.45;
+    }
+}
+
+/* Only registered card/avatar frames can enable this layer.
+   Inset paint only, no layout dimensions, no text/image filters, no hit testing. */
+[data-cosmetic-frame='border'] { --cosmetic-frame-ink: var(--color-border); }
+[data-cosmetic-frame='primary'] { --cosmetic-frame-ink: var(--color-primary); }
+[data-cosmetic-frame='accent'] { --cosmetic-frame-ink: var(--color-accent); }
+[data-cosmetic-frame] {
+    position: relative;
+}
+[data-cosmetic-frame]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--cosmetic-frame-ink);
+    pointer-events: none;
+    z-index: 1;
+}

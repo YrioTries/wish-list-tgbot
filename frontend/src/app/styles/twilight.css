@@ -1,0 +1,36 @@
+/* Only the explicitly selected Twilight theme.
+   Import after the existing global styles. */
+[data-theme='twilight'] {
+    color-scheme: dark;
+
+    --color-bg: #291d34;
+    --color-surface: #30243c;
+    --color-card: #35273f;
+    --color-navigation: #281c33;
+
+    --color-lavender: #4e3658;
+    --color-peach: #b87885;
+    --color-pink: #753b57;
+    --color-violet: #503c68;
+
+    --color-primary: #ffcfb7;
+    --color-primary-hover: #ffdecb;
+    --color-on-primary: #382035;
+    --color-secondary: #9c7ab2;
+    --color-secondary-hover: #b494c6;
+    --color-on-secondary: #24182f;
+    --color-accent: #d78a9c;
+    --color-on-accent: #291d34;
+
+    --color-text: #f9e3d6;
+    --color-text-secondary: #d3aabf;
+    --color-text-muted: #ba9eb6;
+    --color-border: #59405e;
+    --color-success: #a9d2b2;
+    --color-warning: #efc08b;
+    --color-error: #f4a1ac;
+
+    --shadow-sm: 0 2px 8px rgb(13 7 22 / 22%);
+    --shadow-md: 0 6px 24px rgb(13 7 22 / 30%);
+    --shadow-lg: 0 12px 40px rgb(13 7 22 / 36%);
+}

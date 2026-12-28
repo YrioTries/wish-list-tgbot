@@ -1,0 +1,206 @@
+.container {
+    min-width: 0;
+    container: wishlist-filters / inline-size;
+}
+
+/* Adapt to the width of the actual page, not the visibility of the sidebar. */
+.toolbar {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas:
+        'search search'
+        'fields actions';
+    align-items: start;
+    gap: 8px;
+    min-width: 0;
+}
+.toolbar[data-guest='true'] {
+    grid-template-areas: 'fields actions';
+}
+.search {
+    grid-area: search;
+    width: 100%;
+    min-height: 44px;
+    background: var(--color-navigation);
+}
+.fields {
+    grid-area: fields;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+}
+.category {
+    position: relative;
+    flex: 0 1 176px;
+    min-width: 0;
+}
+.categorySelect,
+.priceSummary {
+    min-height: 44px;
+    border-radius: 13px;
+    background: var(--color-navigation);
+    color: var(--color-text);
+    font-size: 14px;
+}
+.categorySelect {
+    display: block;
+    appearance: none;
+    width: 100%;
+    padding: 9px 29px 9px 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+.selectArrow {
+    position: absolute;
+    top: 50%;
+    right: 9px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+.price {
+    position: static;
+    flex: 0 1 auto;
+    min-width: 86px;
+    max-width: min(230px, 52%);
+}
+.priceSummary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    list-style: none;
+    white-space: nowrap;
+}
+.priceSummary::-webkit-details-marker {
+    display: none;
+}
+.priceSummary > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+.priceArrow {
+    display: block;
+    flex: 0 0 16px;
+    transition: transform 150ms ease;
+}
+.price[open] .priceArrow {
+    transform: rotate(180deg);
+}
+.pricePopup:global(.pop) {
+    position: absolute;
+    width: min(280px, 100%);
+    top: calc(100% + 6px);
+    left: 0;
+    right: auto;
+    bottom: auto;
+    background: var(--color-navigation);
+    z-index: 12;
+}
+.pricePopup :global(.line) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.pricePopup input {
+    width: 100%;
+}
+.pricePopup input[type='number'] {
+    background: var(--color-navigation);
+    padding-inline: 8px;
+}
+.actions {
+    grid-area: actions;
+    justify-self: end;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.viewButton {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+}
+.addButton:global(.cta) {
+    min-height: 44px;
+    padding: 9px 14px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+.search:focus-visible,
+.categorySelect:focus-visible,
+.priceSummary:focus-visible,
+.viewButton:focus-visible,
+.addButton:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+
+@container wishlist-filters (min-width: 760px) {
+    .price {
+        position: relative;
+    }
+    .pricePopup:global(.pop) {
+        width: 280px;
+        left: 0;
+        right: auto;
+    }
+}
+@container wishlist-filters (max-width: 460px) {
+    .categorySelect,
+    :global(.miniApp) .categorySelect,
+    .priceSummary {
+        font-size: 13px;
+        min-height: 44px;
+    }
+    .categorySelect {
+        padding-left: 9px;
+        padding-right: 25px;
+    }
+    .selectArrow {
+        right: 6px;
+    }
+    .price {
+        min-width: 72px;
+    }
+    .priceSummary {
+        padding-inline: 8px;
+        gap: 4px;
+    }
+    .viewButton {
+        width: 40px;
+        flex-basis: 40px;
+    }
+    .actions {
+        gap: 4px;
+    }
+    .addButton:global(.cta) {
+        font-size: 13px;
+        padding-inline: 10px;
+        gap: 4px;
+    }
+}
+/* At very narrow widths keep every action readable instead of forcing an overflow. */
+@container wishlist-filters (max-width: 345px) {
+    .toolbar:not([data-guest='true']) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            'search'
+            'fields'
+            'actions';
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .priceArrow {
+        transition: none;
+    }
+}

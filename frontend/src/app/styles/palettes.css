@@ -1,0 +1,60 @@
+/* Semantic palette tokens only. Decorative artwork is defined separately. */
+:root {
+    --color-bg: #fbe9e1;
+    --color-card: var(--color-navigation);
+    --color-surface: #fff7f2;
+    --color-navigation: #f9e3dc;
+    --color-lavender: #dcc8e5;
+    --color-peach: #f5c4a5;
+    --color-pink: #f0c3cd;
+    --color-violet: #cdc5e3;
+    --color-primary: #6b0733;
+    --color-primary-hover: #850d43;
+    --color-on-primary: #fff1e9;
+    --color-secondary: #6850ad;
+    --color-text: #2d1036;
+    --color-text-secondary: #78586c;
+    --color-text-muted: #806477;
+    --color-border: #ead1cb;
+    --color-success: #477b61;
+    --color-error: #b94d5c;
+    --color-accent: #d97752;
+    --brand-thorn-crown: #2d1036;
+    --radius-full: 999px;
+    --radius-lg: 18px;
+    --radius-xl: 26px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --space-lg: 24px;
+    --font-family: 'Manrope Variable', sans-serif;
+    --font-heading: 'Lora Variable', serif;
+    --transition-fast: 150ms ease;
+    --shadow-sm: 0 4px 12px #29182c10;
+    --scenery-glow-near: color-mix(in srgb, var(--color-bg) 80%, var(--color-lavender));
+    --scenery-glow-far: color-mix(in srgb, var(--color-bg) 82%, var(--color-violet));
+}
+[data-theme='dark'] {
+    color-scheme: dark;
+    --color-bg: #5d4580;
+    --color-surface: #67476f;
+    --color-card: #79436f;
+    --color-navigation: #4b1f4b;
+    --color-primary: #ffa583;
+    --color-primary-hover: #ffba9c;
+    --color-on-primary: #321b3b;
+    --color-text: #fbeddf;
+    --color-text-secondary: #e8cddd;
+    --color-text-muted: #e0bdd2;
+    --color-border: #a76d98;
+    --color-lavender: #87558d;
+    --color-peach: #b97885;
+    --color-pink: #925577;
+    --color-violet: #6d518b;
+    --color-secondary: #d3b0e8;
+    --color-accent: #ffa583;
+    --color-success: #bfe7c8;
+    --color-error: #ffc0c6;
+    --shadow-sm: 0 3px 12px rgb(46 22 62 / 14%);
+    --scenery-glow-near: #563b75;
+    --scenery-glow-far: #684b88;
+}

@@ -164,7 +164,7 @@ export function ProfilePage() {
                   />
                 ))}
               </TopicRail>
-              <h2>Интересы</h2>
+              <h2>Мои интересы</h2>
               <InterestPicker
                 title="Выбрать интересы"
                 mode="edit"
@@ -200,7 +200,7 @@ export function ProfilePage() {
               {!franchises.length && "Пока не выбраны"}
             </TopicRail>
             <div className="line">
-              <h2>Интересы</h2>
+              <h2>Мои интересы</h2>
               <div className="spacer" />
               <small>{profile.interests.length}</small>
             </div>

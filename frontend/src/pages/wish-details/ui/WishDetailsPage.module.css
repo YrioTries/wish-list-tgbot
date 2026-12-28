@@ -1,0 +1,272 @@
+.visual {
+    position: relative;
+    min-width: 0;
+}
+.back {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgb(33 21 46 / 90%);
+    color: #fff1e9;
+    box-shadow: var(--shadow-sm);
+}
+.back:hover {
+    background: #231630;
+    color: #fff1e9;
+}
+.rightColumn,
+.conversation,
+.note,
+.discussion,
+.comments,
+.commentForm {
+    display: grid;
+    min-width: 0;
+    gap: 16px;
+    align-content: start;
+}
+/* The old mobile detail layout pulled its single card over the photo.
+   Keep the two new panels separated instead. */
+:global(.detail) .rightColumn > :global(.box) {
+    margin-top: 0;
+}
+:global(.detail) .visual :global(.lock),
+:global(.detail) .visual :global(.hint) {
+    bottom: 12px;
+}
+.heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+.heading h1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+}
+.actions > button,
+.actions > :global(.actions) > button {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+}
+.listLink {
+    justify-self: start;
+}
+.conversation {
+    gap: 18px;
+}
+.note,
+.discussion {
+    gap: 10px;
+}
+.note h2,
+.discussion h2 {
+    font: 600 18px/1.3 var(--font-heading);
+}
+.note p,
+.comment p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.discussion {
+    border-top: 1px solid var(--color-border);
+    padding-top: 18px;
+}
+.muted {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+}
+.comments {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 10px;
+}
+.comment {
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 10px;
+}
+.comment strong {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+.comment p {
+    margin-top: 5px;
+}
+.commentForm {
+    gap: 8px;
+}
+.commentForm textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 64px;
+}
+.commentForm button {
+    justify-self: end;
+    min-height: 40px;
+}
+.commentForm button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+@media (max-width: 420px) {
+    .actions > button,
+    .actions > :global(.actions) > button {
+        width: 36px;
+        height: 36px;
+        padding: 5px;
+    }
+}
+
+.metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.statusChip::before {
+    content: '· ';
+}
+.receiveBar {
+    display: grid;
+}
+.receiveIcon,
+.noteEdit,
+.commentCount {
+    display: none;
+}
+@media (max-width: 850px) {
+    :global([data-mini-app='true']) :global(.detail) {
+        position: relative;
+        gap: 0;
+    }
+    :global([data-mini-app='true']) .visual {
+        margin-inline: calc(-1 * max(16px, var(--mini-safe-left)))
+            calc(-1 * max(16px, var(--mini-safe-right)));
+    }
+    :global([data-mini-app='true']) :global(.detail) .visual :global(.art) > div {
+        border-radius: 0;
+        aspect-ratio: 1.03;
+        height: auto;
+    }
+    :global([data-mini-app='true']) .back {
+        top: 12px;
+        left: max(14px, var(--mini-safe-left));
+        background: var(--color-card);
+        color: var(--color-text);
+    }
+    :global([data-mini-app='true']) .rightColumn {
+        gap: 12px;
+        margin-top: -22px;
+    }
+    :global([data-mini-app='true']) :global(.detail) .rightColumn > .conversation {
+        z-index: auto;
+    }
+    :global([data-mini-app='true']) .commentForm > * {
+        scroll-margin-bottom: calc(86px + var(--mini-safe-bottom));
+    }
+
+    :global([data-mini-app='true']) :global(.detail) .rightColumn > .infoPanel {
+        border-radius: 22px;
+        padding: 20px 16px 16px;
+        gap: 14px;
+        background: var(--color-bg);
+        box-shadow: none;
+        border-color: transparent;
+    }
+    :global([data-mini-app='true']) .heading h1 {
+        font-size: clamp(25px, 6.5vw, 34px);
+        line-height: 1.18;
+    }
+    :global([data-mini-app='true']) .actions > button {
+        border-radius: 13px;
+        width: 42px;
+        height: 42px;
+        background: var(--color-lavender);
+        color: var(--color-text);
+    }
+    :global([data-mini-app='true']) .actions > button[aria-pressed='true'] {
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+    }
+    :global([data-mini-app='true']) .actions > :global(.actions) {
+        position: absolute;
+        top: 12px;
+        right: 0;
+        z-index: 4;
+    }
+    :global([data-mini-app='true']) .actions > :global(.actions) > button {
+        width: 44px;
+        height: 44px;
+        background: var(--color-card);
+        color: var(--color-text);
+        border-radius: 12px;
+    }
+    :global([data-mini-app='true']) :global(.detail) .visual :global(.lock),
+    :global([data-mini-app='true']) :global(.detail) .visual :global(.hint) {
+        bottom: 36px;
+    }
+    :global([data-mini-app='true']) .metadata {
+        gap: 7px;
+    }
+    :global([data-mini-app='true']) .categoryChip,
+    :global([data-mini-app='true']) .statusChip,
+    :global([data-mini-app='true']) .commentCount {
+        display: inline-flex;
+        padding: 5px 10px;
+        border-radius: var(--radius-full);
+        background: var(--color-lavender);
+        color: var(--color-text);
+        font-size: 12px;
+        font-family: var(--font-family);
+    }
+    :global([data-mini-app='true']) .statusChip::before {
+        content: none;
+    }
+    :global([data-mini-app='true']) .receiveBar {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 16;
+        padding: 10px max(16px, var(--mini-safe-right)) calc(10px + var(--mini-safe-bottom))
+            max(16px, var(--mini-safe-left));
+        background: var(--color-bg);
+        border-top: 1px solid var(--color-border);
+    }
+    :global([data-mini-app='true']) .receiveBar > button {
+        min-height: 48px;
+        border-radius: 15px;
+    }
+    :global([data-mini-app='true']) .receiveIcon {
+        display: block;
+    }
+    :global([data-mini-app='true']) .noteHeading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+    :global([data-mini-app='true']) .noteEdit {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 34px;
+        color: var(--color-text-secondary);
+    }
+    :global([data-mini-app='true']) .conversation {
+        padding: 16px;
+    }
+}

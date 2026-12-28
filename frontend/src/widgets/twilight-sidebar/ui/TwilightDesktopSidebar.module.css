@@ -1,0 +1,123 @@
+.sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    height: 100vh;
+    height: 100dvh;
+    padding: 38px 12px 18px;
+    overflow: hidden;
+    border-right: 1px solid var(--color-border);
+    background: linear-gradient(165deg, #281c33 0%, #31213c 100%);
+    color: var(--color-text-secondary);
+}
+
+.branches {
+    position: absolute;
+    z-index: -1;
+    left: -9%;
+    bottom: -3%;
+    width: 94%;
+    max-height: 34%;
+    object-fit: contain;
+    object-position: bottom left;
+    opacity: .43;
+    pointer-events: none;
+    user-select: none;
+}
+
+.brand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 58px;
+    margin: 0 0 35px;
+    color: #f9dfcc;
+    text-decoration: none;
+    font-family: var(--font-heading);
+    font-size: clamp(24px, 2.4vw, 33px);
+    font-weight: 600;
+}
+
+.brand svg {
+    flex-shrink: 0;
+    color: #b080a3;
+}
+
+.navigation {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 0 2px 6px;
+}
+
+.link,
+.active {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 47px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    color: #d3aabf;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 550;
+    line-height: 1.25;
+    flex-shrink: 0;
+}
+
+.link svg,
+.active svg {
+    flex: 0 0 auto;
+}
+
+.link:hover {
+    background: #49304e;
+    color: #f9dfcc;
+}
+
+.active,
+.active:hover {
+    background: #4b354f;
+    color: #ffddc6;
+    font-weight: 650;
+}
+
+.active svg { color: #f9cbb4; }
+
+.link:focus-visible,
+.active:focus-visible,
+.brand:focus-visible {
+    outline: 2px solid #ffcdb9;
+    outline-offset: -2px;
+}
+
+.divider {
+    height: 1px;
+    margin: 12px 13px;
+    flex: 0 0 auto;
+    background: #65465f;
+}
+
+@media (max-height: 800px) {
+    .sidebar { padding-top: 20px; }
+    .brand { margin-bottom: 18px; }
+    .link, .active { min-height: 42px; }
+    .branches { max-height: 25%; opacity: .26; }
+}
+
+@media (max-width: 1023px) {
+    .sidebar { display: none; }
+}

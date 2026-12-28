@@ -1,0 +1,150 @@
+/* Only the Telegram presentation uses this bar. Desktop and mobile web stay independent. */
+.topAppBar {
+    display: none;
+}
+
+@media (max-width: 850px) {
+    .miniApp > main > .top {
+        display: none;
+    }
+    .miniApp:not(.wishDetailShell) > main:not(.fullProfileMain) {
+        padding-top: 0;
+    }
+    .miniApp.profileShell > .fullProfileMain > .profile {
+        padding-top: 24px;
+        min-height: calc(100dvh - var(--mini-safe-top) - 52px);
+    }
+
+    /* The sticky slot keeps its original flow height. Only its visible surface
+       changes size, so the scroll position and content never jump. */
+    .miniApp > main > .topAppBar {
+        --bar-height: 52px;
+        --bar-expanded-height: 80px;
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 18;
+        height: calc(var(--mini-safe-top) + var(--bar-height));
+        margin-inline: calc(-1 * max(16px, var(--mini-safe-left)))
+            calc(-1 * max(16px, var(--mini-safe-right)));
+        pointer-events: none;
+    }
+    .miniApp > main > .topAppBar[data-mode='collapsible'] {
+        height: calc(var(--mini-safe-top) + var(--bar-expanded-height));
+    }
+    .miniApp > .fullProfileMain > .topAppBar {
+        margin-inline: 0;
+    }
+    .miniApp:not(.profileShell) > main > .topAppBar[data-mode='compact'] {
+        margin-bottom: 12px;
+    }
+    .topAppBarSurface {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: calc(var(--mini-safe-top) + var(--bar-height));
+        padding: var(--mini-safe-top) max(10px, var(--mini-safe-right)) 0 max(10px, var(--mini-safe-left));
+        color: var(--color-text);
+        background: var(--color-bg);
+        pointer-events: auto;
+        transition:
+            height 180ms ease,
+            box-shadow 180ms ease;
+    }
+    .topAppBar[data-compact='false'] .topAppBarSurface {
+        height: calc(var(--mini-safe-top) + var(--bar-expanded-height));
+    }
+    .topAppBar[data-compact='true'] .topAppBarSurface {
+        box-shadow: 0 1px 0 var(--color-border);
+    }
+    .profileShell .topAppBarSurface {
+        background: var(--nav-bg);
+        color: var(--nav-text);
+    }
+    .topAppBarTitle {
+        flex: 1;
+        overflow: hidden;
+        min-width: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: 600 20px/1.2 var(--font-heading);
+        padding-inline: 4px;
+        transition: font-size 180ms ease;
+    }
+    .topAppBar[data-compact='false'] .topAppBarTitle {
+        font-size: 25px;
+    }
+    .topAppBarAction {
+        position: relative;
+        display: grid;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        place-items: center;
+        color: inherit;
+        border-radius: 12px;
+        text-decoration: none;
+    }
+    .topAppBarAction:hover {
+        color: var(--color-primary);
+        background: var(--color-lavender);
+    }
+    .topAppBarAction:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
+    }
+    .topAppBarNotifications {
+        display: flex;
+        flex: 0 0 auto;
+    }
+    .topAppBarDot {
+        position: absolute;
+        top: 8px;
+        right: 7px;
+        width: 8px;
+        height: 8px;
+        border-radius: 100%;
+        background: var(--color-accent);
+    }
+    .topAppBarSurface > .topAppBarNotifications > .topAppBarNotice {
+        top: calc(var(--mini-safe-top) + var(--bar-height));
+        bottom: auto;
+        right: max(10px, var(--mini-safe-right));
+        color: var(--color-text);
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+    .topAppBar[data-compact='false'] .topAppBarNotice {
+        top: calc(var(--mini-safe-top) + var(--bar-expanded-height));
+    }
+
+    /* Preserve semantic page headings without repeating the title visually. */
+    .miniApp[data-mini-replace-heading='true'] > main > section > h1,
+    .miniApp[data-mini-replace-heading='true'] > main > section > header h1,
+    .miniApp[data-mini-replace-heading='true'] > main > section > header:has(> h1:only-child) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .miniApp > main [data-mini-app-back] {
+        display: none;
+    }
+    .miniApp[data-native-back='true'] > main .detail [data-native-back-fallback] {
+        display: none;
+    }
+    html[data-mini-app='true'] {
+        scroll-padding-top: calc(var(--mini-safe-top) + 52px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .topAppBarSurface,
+    .topAppBarTitle {
+        transition: none;
+    }
+}

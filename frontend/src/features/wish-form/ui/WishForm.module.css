@@ -1,0 +1,256 @@
+.form {
+    display: grid;
+    gap: 20px;
+    min-width: 0;
+    padding: clamp(16px, 3vw, 32px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-sm);
+}
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 0.7fr);
+    gap: 16px;
+}
+.field {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+.field label {
+    font-weight: 650;
+    font-size: 14px;
+}
+.field input,
+.field select,
+.field textarea {
+    min-width: 0;
+    width: 100%;
+    padding: 12px 14px;
+    min-height: 46px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--control-surface, var(--color-surface));
+    color: var(--color-text);
+    font: inherit;
+}
+.field textarea {
+    resize: vertical;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+    color: var(--color-text-muted);
+}
+.field [aria-invalid='true'] {
+    border-color: var(--color-error);
+}
+.field small {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+.counter {
+    justify-self: end;
+}
+.error {
+    color: var(--color-error);
+    font-size: 13px;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+.submit,
+.cancel {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 46px;
+    padding: 10px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+.submit {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    border-color: transparent;
+}
+.submit:hover {
+    background: var(--color-primary-hover);
+}
+.cancel {
+    color: var(--color-text);
+    background: var(--color-surface);
+}
+@media (max-width: 560px) {
+    .row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .actions > * {
+        flex: 1 1 140px;
+    }
+}
+.results {
+    max-height: 230px;
+    overflow: auto;
+}
+.match {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 12px;
+    padding: 8px;
+    width: 100%;
+    justify-content: flex-start;
+}
+.match span {
+    flex: 1;
+    min-width: 0;
+}
+.match small {
+    display: block;
+}
+.match img {
+    border-radius: 8px;
+    object-fit: cover;
+}
+.propose {
+    justify-self: start;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 650;
+}
+.propose:hover {
+    text-decoration: underline;
+}
+
+/* Mobile creation only: editing and the desktop form retain their original layout. */
+.form.compact {
+    gap: 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.compact .field {
+    gap: 6px;
+}
+.compact .field:is(label),
+.compact .field > label {
+    font-size: 14px;
+    font-weight: 650;
+}
+.compact .field input:not([type='file']),
+.compact .field select,
+.compact .field textarea {
+    min-height: 44px;
+    padding: 10px 15px;
+    background: var(--control-surface, var(--color-bg));
+    font-size: 16px;
+    font-weight: 500;
+}
+.compact .field input:not([type='file']),
+.compact .field select {
+    border-radius: var(--radius-full);
+}
+.compact .field textarea {
+    border-radius: var(--radius-md);
+}
+.compact .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+}
+.compact .photoUpload {
+    position: relative;
+    display: flex;
+    min-height: 94px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 12px;
+    text-align: center;
+    color: var(--color-text-secondary);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-weight: 550;
+    cursor: pointer;
+}
+.compact .photoUpload:focus-within,
+.compact .additional > summary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+.compact .photoUpload > .photoInput {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.compact .photoPreview {
+    display: block;
+    width: min(100%, 220px);
+    height: 110px;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+}
+.compact .removePhoto {
+    justify-self: end;
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+}
+.additional {
+    min-width: 0;
+}
+.additional > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    padding: 12px 14px;
+    color: var(--color-text);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 650;
+}
+.additional > summary::-webkit-details-marker {
+    display: none;
+}
+.additional[open] > summary svg {
+    transform: rotate(180deg);
+}
+.additionalFields {
+    display: grid;
+    min-width: 0;
+    gap: 14px;
+    margin-top: 14px;
+}
+.compact .propose {
+    font-size: 13px;
+    font-weight: 550;
+}
+.compact .actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    gap: 8px;
+}
+.compact .actions > * {
+    font-size: 14px;
+    padding-inline: 8px;
+    text-align: center;
+}
