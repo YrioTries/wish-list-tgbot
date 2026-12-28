@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useState, useRef } from "react";
-import { ArrowLeft, Plus, LayoutGrid, List } from "lucide-react";
+import { ArrowLeft, Plus, LayoutGrid, List, ChevronDown } from "lucide-react";
 import {
   WishImage,
   visibilityLabels,
@@ -16,6 +16,12 @@ import { useVisible } from "@/features/social/store";
 import { Card, money } from "@/features/social/Cards";
 import cover from "@/shared/assets/home/cottage.png";
 import styles from "./WishlistCover.module.css";
+import filters from "./WishlistFilters.module.css";
+import {
+  usePersonalization,
+  resolveWishlistCard,
+  frameTone,
+} from "@/shared/lib/personalization";
 
 function getWishlistImage(wishes: Wish[], id: string) {
   const first = wishes.find(
@@ -37,6 +43,7 @@ function WishlistOverview({
   wishes: Wish[];
 }) {
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const appearance = usePersonalization();
   return (
     <section className="stack">
       <div className={guest ? "hero" : "hero " + styles.overviewHero}>
@@ -64,10 +71,13 @@ function WishlistOverview({
             const count = wishes.filter(
               (w) => w.wishlistId === l.id && w.status === "wanted",
             ).length;
+            const cosmetic = resolveWishlistCard(appearance, l.id);
             return (
               <article key={l.id} className={styles.listCard}>
                 <Link
                   className={"listRow " + styles.listLink}
+                  data-cosmetic-card={cosmetic}
+                  data-cosmetic-frame={frameTone("card", cosmetic)}
                   to={"?list=" + encodeURIComponent(l.id)}
                 >
                   <WishImage {...getWishlistImage(wishes, l.id)} />
@@ -103,7 +113,7 @@ export function WishlistsPage() {
     return <WishlistOverview guest={guest} lists={lists} wishes={wishes} />;
   return (
     <section className="stack">
-      <Link className="line" to="/wishlists">
+      <Link className="line" to="/wishlists" data-mini-app-back>
         <ArrowLeft size={18} /> Все вишлисты
       </Link>
       <div className={styles.banner}>
@@ -136,6 +146,8 @@ function Grid({ all, guest, id }: { all: Wish[]; guest: boolean; id: string }) {
   const [low, setLow] = useState(0),
     [high, setHigh] = useState<number | null>(null);
   const upper = high ?? max;
+  const priceLabel =
+    low || high != null ? money(low) + " – " + money(upper) : "Цена";
   const subset = active.filter(
     (w) =>
       (!category || w.category === category) &&
@@ -162,124 +174,163 @@ function Grid({ all, guest, id }: { all: Wish[]; guest: boolean; id: string }) {
   }
   return (
     <>
-      <div className="tools">
-        {!guest && (
-          <input
-            type="search"
-            placeholder="Поиск по списку"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
-        )}
-        <select
-          aria-label="Категория"
-          value={category}
-          onChange={(e) => setCat(e.target.value)}
-        >
-          <option value="">Все категории</option>
-          {[...new Set(active.map((w) => w.category))].map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <details className="price">
-          <summary>
-            {low || high != null ? money(low) + " – " + money(upper) : "Цена"} ⌄
-          </summary>
-          <div className="pop">
-            {max > 0 ? (
-              <>
-                <div className="line">
-                  {[low, upper].map((n, i) => (
-                    <label key={i}>
-                      {i ? "До" : "От"} ₽
-                      <input
-                        type="number"
-                        min={0}
-                        max={max}
-                        key={n}
-                        defaultValue={n}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") e.currentTarget.blur();
-                        }}
-                        onBlur={(e) => {
-                          const val = e.target.value
-                            ? Math.round(+e.target.value)
-                            : i
-                              ? max
-                              : 0;
-                          update(i, val);
-                          e.target.value = String(
-                            i
-                              ? Math.min(max, Math.max(low, val))
-                              : Math.min(upper, Math.max(0, val)),
+      <div className={filters.container}>
+        <div className={filters.toolbar} data-guest={guest}>
+          {!guest && (
+            <input
+              className={filters.search}
+              type="search"
+              aria-label="Поиск по списку"
+              placeholder="Поиск по списку"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+          )}
+          <div className={filters.fields}>
+            <div className={filters.category}>
+              <select
+                className={filters.categorySelect}
+                aria-label="Категория"
+                value={category}
+                onChange={(e) => setCat(e.target.value)}
+              >
+                <option value="">Все категории</option>
+                {[...new Set(active.map((w) => w.category))].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+              <ChevronDown
+                className={filters.selectArrow}
+                size={16}
+                aria-hidden="true"
+              />
+            </div>
+            <details className={filters.price}>
+              <summary
+                className={filters.priceSummary}
+                title={priceLabel}
+                aria-label={
+                  priceLabel === "Цена" ? "Цена" : "Цена: " + priceLabel
+                }
+              >
+                <span>{priceLabel}</span>
+                <ChevronDown
+                  className={filters.priceArrow}
+                  size={16}
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className={"pop " + filters.pricePopup}>
+                {max > 0 ? (
+                  <>
+                    <div className="line">
+                      {[low, upper].map((n, i) => (
+                        <label key={i}>
+                          {i ? "До" : "От"} ₽
+                          <input
+                            type="number"
+                            min={0}
+                            max={max}
+                            key={n}
+                            defaultValue={n}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") e.currentTarget.blur();
+                            }}
+                            onBlur={(e) => {
+                              const val = e.target.value
+                                ? Math.round(+e.target.value)
+                                : i
+                                  ? max
+                                  : 0;
+                              update(i, val);
+                              e.target.value = String(
+                                i
+                                  ? Math.min(max, Math.max(low, val))
+                                  : Math.min(upper, Math.max(0, val)),
+                              );
+                            }}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    <div className="range">
+                      <div
+                        title="Перетащите диапазон"
+                        onPointerDown={(event) => {
+                          event.currentTarget.setPointerCapture(
+                            event.pointerId,
                           );
+                          dragging.current = {
+                            x: event.clientX,
+                            lo: low,
+                            hi: upper,
+                            width:
+                              event.currentTarget.parentElement!.clientWidth,
+                          };
+                        }}
+                        onLostPointerCapture={() => (dragging.current = null)}
+                        onPointerMove={(event) => {
+                          const d = dragging.current;
+                          if (!d) return;
+                          const delta = Math.max(
+                            -d.lo,
+                            Math.min(
+                              max - d.hi,
+                              Math.round(
+                                ((event.clientX - d.x) * max) / d.width,
+                              ),
+                            ),
+                          );
+                          setLow(d.lo + delta);
+                          setHigh(d.hi + delta === max ? null : d.hi + delta);
+                        }}
+                        style={{
+                          left: (low / max) * 100 + "%",
+                          right: 100 - (upper / max) * 100 + "%",
                         }}
                       />
-                    </label>
-                  ))}
-                </div>
-                <div className="range">
-                  <div
-                    title="Перетащите диапазон"
-                    onPointerDown={(event) => {
-                      event.currentTarget.setPointerCapture(event.pointerId);
-                      dragging.current = {
-                        x: event.clientX,
-                        lo: low,
-                        hi: upper,
-                        width: event.currentTarget.parentElement!.clientWidth,
-                      };
-                    }}
-                    onLostPointerCapture={() => (dragging.current = null)}
-                    onPointerMove={(event) => {
-                      const d = dragging.current;
-                      if (!d) return;
-                      const delta = Math.max(
-                        -d.lo,
-                        Math.min(
-                          max - d.hi,
-                          Math.round(((event.clientX - d.x) * max) / d.width),
-                        ),
-                      );
-                      setLow(d.lo + delta);
-                      setHigh(d.hi + delta === max ? null : d.hi + delta);
-                    }}
-                    style={{
-                      left: (low / max) * 100 + "%",
-                      right: 100 - (upper / max) * 100 + "%",
-                    }}
-                  />
-                  {[low, upper].map((n, i) => (
-                    <input
-                      key={i}
-                      style={{
-                        zIndex: !i && upper === max && low === max ? 2 : 1,
-                      }}
-                      aria-label={i ? "Верхняя граница" : "Нижняя граница"}
-                      type="range"
-                      min={0}
-                      max={max}
-                      value={n}
-                      onChange={(e) => update(i, +e.target.value)}
-                    />
-                  ))}
-                </div>
-                <button onClick={reset}>Сбросить цену</button>
-              </>
-            ) : (
-              <p>Нет цен для фильтрации</p>
+                      {[low, upper].map((n, i) => (
+                        <input
+                          key={i}
+                          style={{
+                            zIndex: !i && upper === max && low === max ? 2 : 1,
+                          }}
+                          aria-label={i ? "Верхняя граница" : "Нижняя граница"}
+                          type="range"
+                          min={0}
+                          max={max}
+                          value={n}
+                          onChange={(e) => update(i, +e.target.value)}
+                        />
+                      ))}
+                    </div>
+                    <button onClick={reset}>Сбросить цену</button>
+                  </>
+                ) : (
+                  <p>Нет цен для фильтрации</p>
+                )}
+              </div>
+            </details>
+          </div>
+          <div className={filters.actions}>
+            <button
+              type="button"
+              className={filters.viewButton}
+              aria-label="Сменить вид"
+              onClick={() => view(!rows)}
+            >
+              {rows ? <LayoutGrid /> : <List />}
+            </button>
+            {!guest && (
+              <Link
+                className={"cta " + filters.addButton}
+                to={"/create?list=" + encodeURIComponent(id)}
+              >
+                <Plus size={18} /> Добавить
+              </Link>
             )}
           </div>
-        </details>
-        <div className="spacer" />
-        <button aria-label="Сменить вид" onClick={() => view(!rows)}>
-          {rows ? <LayoutGrid /> : <List />}
-        </button>
-        {!guest && (
-          <Link className="cta" to={"/create?list=" + id}>
-            <Plus size={18} /> Добавить
-          </Link>
-        )}
+        </div>
       </div>
       {!filtered.length && <p>По этим условиям желаний нет.</p>}
       {!filtered.length && category && subset.length > 0 && (

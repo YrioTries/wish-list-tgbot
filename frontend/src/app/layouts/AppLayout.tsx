@@ -16,13 +16,21 @@ import {
     Search,
     Plus,
 } from 'lucide-react'
-import { useState, useEffect } from 'react'
-import { useSocial } from '@/features/social/store'
+import { useState, useEffect, useCallback, useLayoutEffect } from 'react'
+import { useSocial, useVisible } from '@/features/social/store'
+import { wishlistIdOf } from '@/entities/wish'
 import './AppLayout.css'
 import { FilledNavIcon } from './FilledNavIcon'
-import { useActivityStore } from '@/entities/activity'
+import { TopAppBar } from './TopAppBar'
+import { resolveMiniScreen } from './topAppBarModel'
 import { isMiniAppMode, syncTelegramColors, bindTelegramBack } from '@/shared/lib/telegram'
-import { useWishlyTheme, initializeTheme } from '@/shared/lib/wishlyTheme'
+import { useDesktopViewport } from '@/shared/lib/responsive/useDesktopViewport'
+import { useWishlyTheme, initializeTheme, getWishlyTheme } from '@/shared/lib/wishlyTheme'
+import {
+    applyAppDecorations,
+    usePersonalization,
+    resolveProfileWallpaper,
+} from '@/shared/lib/personalization'
 const routes = [
     ['/', 'Главная', House],
     ['/wishlists', 'Вишлисты', Star],
@@ -37,46 +45,63 @@ const routes = [
     ['/settings', 'Настройки', Settings],
 ] as const
 initializeTheme()
+applyAppDecorations(getWishlyTheme())
 export function AppLayout() {
     const { pathname, search } = useLocation()
     const navigate = useNavigate()
     const miniApp = isMiniAppMode()
+    const desktop = useDesktopViewport()
     const theme = useWishlyTheme()
-    const detailPage = /^\/wishlists\/wishes\/[^/]+$/.test(pathname)
+    const appearance = usePersonalization()
+    useLayoutEffect(() => applyAppDecorations(theme, appearance), [theme, appearance])
     const currentList = new URLSearchParams(search).get('list')
-    const nestedPage =
-        detailPage ||
-        pathname.endsWith('/edit') ||
-        pathname === '/create' ||
-        (pathname === '/wishlists' && Boolean(currentList))
+    const { guest, patch, notices, wallpaper } = useSocial()
+    const { lists, wishes } = useVisible()
+    const wish = wishes.find((item) => pathname.replace(/\/$/, '') === '/wishlists/wishes/' + item.id)
+    const screen = resolveMiniScreen({
+        pathname,
+        list: lists.find((item) => item.id === currentList),
+        wishListId: wish ? wishlistIdOf(wish) : undefined,
+        guest,
+    })
+    const detailPage = screen.mode === 'hidden'
+    const [nativeBack, setNativeBack] = useState(false)
+    const goBack = useCallback(() => {
+        if (window.history.state?.idx > 0) navigate(-1)
+        else navigate(screen.backTo ?? (guest ? '/wishlists' : '/'), { replace: true })
+    }, [navigate, screen.backTo, guest])
     useEffect(() => {
         if (miniApp) void syncTelegramColors()
     }, [miniApp, theme])
     useEffect(() => {
+        setNativeBack(false)
         if (!miniApp) return
-        return bindTelegramBack(
-            nestedPage
-                ? () => {
-                      if (window.history.state?.idx > 0) navigate(-1)
-                      else navigate('/wishlists', { replace: true })
-                  }
-                : undefined,
-        )
-    }, [miniApp, nestedPage, pathname, currentList, navigate])
+        return bindTelegramBack(screen.backTo ? goBack : undefined, setNativeBack)
+    }, [miniApp, pathname, currentList, screen.backTo, goBack])
     const profilePage = /^\/profile\/?$/i.test(pathname)
     const compactHeader = /^\/(create|profile)\/?$/i.test(pathname)
-    const { guest, patch, notices, wallpaper, avatar } = useSocial()
-    const profileName = useActivityStore((state) => state.profile.name)
-    const [open, set] = useState(() => innerWidth > 850 && localStorage.getItem('sidebar') !== 'off')
+    const [desktopOpen, setDesktopOpen] = useState(() => {
+        try {
+            return localStorage.getItem('sidebar') !== 'off'
+        } catch {
+            return true
+        }
+    })
+    const open = desktop && desktopOpen
     const [bell, show] = useState(false)
     useEffect(() => {
         window.scrollTo(0, 0)
-        if (innerWidth <= 850) set(false)
         show(false)
-    }, [pathname, guest])
+    }, [pathname, currentList, guest])
     const toggle = () => {
-        set(!open)
-        if (innerWidth > 850) localStorage.setItem('sidebar', open ? 'off' : 'on')
+        if (!desktop) return
+        const next = !desktopOpen
+        setDesktopOpen(next)
+        try {
+            localStorage.setItem('sidebar', next ? 'on' : 'off')
+        } catch {
+            // The desktop menu is still usable without persistent storage.
+        }
     }
     const links = routes.filter(
         ([path]) => !guest || ['/wishlists', '/settings', '/saved', '/profile'].includes(path),
@@ -110,51 +135,46 @@ export function AppLayout() {
             ]
                 .filter(Boolean)
                 .join(' ')}
-            data-profile-palette={profilePage ? wallpaper : undefined}
+            data-profile-palette={profilePage ? resolveProfileWallpaper(appearance, wallpaper) : undefined}
+            data-native-back={miniApp && nativeBack ? 'true' : undefined}
+            data-mini-replace-heading={miniApp && screen.replaceHeading ? 'true' : undefined}
         >
-            <button
-                type="button"
-                className="menuToggle"
-                aria-label={open ? 'Скрыть меню' : 'Открыть меню'}
-                aria-expanded={open}
-                aria-controls={open ? 'wishly-sidebar' : undefined}
-                onClick={toggle}
-            >
-                <Menu size={24} strokeWidth={1.8} />
-            </button>
+            {desktop && (
+                <button
+                    type="button"
+                    className="menuToggle"
+                    aria-label={open ? 'Скрыть меню' : 'Открыть меню'}
+                    aria-expanded={open}
+                    aria-controls={open ? 'wishly-sidebar' : undefined}
+                    onClick={toggle}
+                >
+                    <Menu size={24} strokeWidth={1.8} />
+                </button>
+            )}
             {open && (
-                <>
-                    <button className="veil" aria-label="Закрыть" onClick={toggle} />
-                    <aside id="wishly-sidebar">
-                        <div className="brand">
-                            Wishly <span>✦</span>
-                        </div>
-                        {links.map(([path, label, Icon]) => (
-                            <NavLink
-                                key={path}
-                                to={path}
-                                onClick={() => {
-                                    if (innerWidth <= 850) set(false)
-                                }}
-                            >
-                                {({ isActive }) => (
-                                    <>
-                                        {isActive ? (
-                                            <FilledNavIcon path={path} />
-                                        ) : (
-                                            <Icon size={21} aria-hidden="true" />
-                                        )}
-                                        {label}
-                                    </>
-                                )}
-                            </NavLink>
-                        ))}
-                    </aside>
-                </>
+                <aside id="wishly-sidebar">
+                    <div className="brand">
+                        Wishly <span>✦</span>
+                    </div>
+                    {links.map(([path, label, Icon]) => (
+                        <NavLink key={path} to={path}>
+                            {({ isActive }) => (
+                                <>
+                                    {isActive ? (
+                                        <FilledNavIcon path={path} />
+                                    ) : (
+                                        <Icon size={21} aria-hidden="true" />
+                                    )}
+                                    {label}
+                                </>
+                            )}
+                        </NavLink>
+                    ))}
+                </aside>
             )}
             <main className={profilePage ? 'fullProfileMain' : undefined}>
                 <header className="top">
-                    <Link className="mobileBrand" to={miniApp && !guest ? '/' : '/wishlists'}>
+                    <Link className="mobileBrand" to="/wishlists">
                         Wishly ✦
                     </Link>
                     {guest ? (
@@ -167,15 +187,19 @@ export function AppLayout() {
                         )
                     )}
                     <div className="spacer" />
-                    {!guest && miniApp && (
-                        <div className="miniHeaderActions">
-                            <button aria-label="Уведомления" aria-expanded={bell} onClick={() => show(!bell)}>
-                                <Bell size={22} />
-                            </button>
-                            <Link className="miniAvatar" to="/profile" aria-label="Открыть профиль">
-                                {avatar ? <img src={avatar} alt="" /> : profileName.charAt(0)}
-                            </Link>
-                        </div>
+                    {!desktop && !miniApp && !guest && (
+                        <>
+                            {!compactHeader && pathname !== '/search' && (
+                                <Link className="mobileHeaderAction" to="/search" aria-label="Поиск">
+                                    <Search size={22} strokeWidth={1.8} aria-hidden="true" />
+                                </Link>
+                            )}
+                            {pathname !== '/settings' && !/^\/create\/?$/i.test(pathname) && (
+                                <Link className="mobileHeaderAction" to="/settings" aria-label="Настройки">
+                                    <Settings size={22} strokeWidth={1.8} aria-hidden="true" />
+                                </Link>
+                            )}
+                        </>
                     )}
                     {guest && (
                         <button aria-label="Уведомления" onClick={() => show(!bell)}>
@@ -183,7 +207,7 @@ export function AppLayout() {
                             {notices.length || ''}
                         </button>
                     )}
-                    {bell && (guest || miniApp) && (
+                    {bell && guest && (
                         <div className="pop">
                             {guest && notices.length
                                 ? notices.map((n, i) => <p key={i}>{n}</p>)
@@ -199,6 +223,18 @@ export function AppLayout() {
                         </div>
                     )}
                 </header>
+                {miniApp && allowed && (
+                    <TopAppBar
+                        key={pathname + ':' + (currentList ?? '') + ':' + guest}
+                        screen={screen}
+                        nativeBack={nativeBack}
+                        onBack={goBack}
+                        guest={guest}
+                        onExitGuest={() => patch({ guest: false })}
+                        notices={notices}
+                        onClearNotices={() => patch({ notices: [] })}
+                    />
+                )}
                 {allowed ? <Outlet /> : <Navigate replace to="/wishlists" />}
             </main>
             <nav className="dock" aria-label="Нижняя навигация">
