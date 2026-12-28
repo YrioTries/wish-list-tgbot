@@ -82,7 +82,8 @@ export function AppLayout() {
     }, [miniApp, pathname, currentList, screen.backTo, goBack])
     const profilePage = /^\/profile\/?$/i.test(pathname)
     const layoutSearch = hasLayoutSearch(pathname, desktop, guest)
-    const dedicatedSearch = /^\/(catalog|search)\/?$/.test(pathname)
+    const searchPage = /^\/search\/?$/.test(pathname)
+    const dedicatedSearch = searchPage || /^\/catalog\/?$/.test(pathname)
     const [desktopOpen, setDesktopOpen] = useState(() => {
         try {
             return localStorage.getItem('sidebar') !== 'off'
@@ -183,9 +184,13 @@ export function AppLayout() {
             )}
             <main className={profilePage ? 'fullProfileMain' : undefined}>
                 <header className={'top' + (!guest && (layoutSearch || dedicatedSearch) ? ' searchHeader' : '')}>
-                    <Link className="mobileBrand" to="/wishlists">
-                        Wishly ✦
-                    </Link>
+                    {!desktop && !miniApp && !guest && searchPage ? (
+                        <span className="mobileBrand" aria-hidden="true">{screen.title}</span>
+                    ) : (
+                        <Link className="mobileBrand" to="/wishlists">
+                            Wishly ✦
+                        </Link>
+                    )}
                     {guest && <button onClick={() => patch({ guest: false })}>Режим друга · Выйти</button>}
                     <div className="spacer" />
                     {!desktop && !miniApp && !guest && (
