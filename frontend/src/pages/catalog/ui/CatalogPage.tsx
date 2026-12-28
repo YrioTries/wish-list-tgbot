@@ -3,13 +3,19 @@ import { TopicChip, TopicRail } from "@/shared/ui/topic-chip/TopicChip";
 import { InterestFilter } from "@/shared/ui/interest-picker/InterestPicker";
 import { quickInterests } from "@/shared/lib/interests/interestModel";
 import { series } from "@/features/social/series";
-import { ArrowRight, ArrowLeft, Plus } from "lucide-react";
+import { useEffect } from "react";
 import { useRef } from "react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SearchBar } from "@/shared/ui/search-bar/SearchBar";
 import { searchParamsWithQuery } from "@/shared/lib/search/searchModel";
-import { catalogObjects, findCatalog, interestTags } from "@/entities/catalog";
+import {
+  catalogObjects,
+  findCatalog,
+  interestTags,
+  catalogCategories,
+  normalize,
+} from "@/entities/catalog";
 import {
   DEFAULT_WISHLIST_ID,
   preferredWishlist,
@@ -20,6 +26,27 @@ import {
 } from "@/entities/wish";
 import { useActivityStore } from "@/entities/activity";
 import s from "@/shared/ui/discovery/Discovery.module.css";
+import styles from "./CatalogPage.module.css";
+import { CatalogRecommendations } from "./CatalogRecommendations";
+import { CatalogFranchises } from "./CatalogFranchises";
+import { CatalogPopular } from "./CatalogPopular";
+import {
+  ActiveCatalogFilters,
+  CatalogFiltersButton,
+  FilterGroupControl,
+} from "./CatalogFilterControls";
+import { filterOptions, groupLabels } from "../model/catalogFilterConfig";
+import {
+  catalogFilterCount,
+  catalogFilterParams,
+  emptyCatalogFilters,
+  filterCatalogObjects,
+  normalizeCatalogFilters,
+  readCatalogFilters,
+  toggleCatalogFilter,
+  type CatalogFilters,
+  type FilterGroup,
+} from "@/entities/catalog/model/catalogFilterModel";
 
 // Fixture order until the catalog API provides popularity statistics.
 const popularity = [
@@ -37,20 +64,24 @@ const popularity = [
 export function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
-  const tag =
-    interestTags.find((interest) => interest === params.get("interest")) ?? "";
-  const franchise =
-    series.find((item) => item.name === params.get("franchise"))?.name ?? "";
-  function updateFilter(key: string, value: string) {
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        return next;
-      },
-      { replace: true },
+  const filters = readCatalogFilters(params, filterOptions, series);
+  const filterCount = catalogFilterCount(filters);
+  const filterPanel = useRef<(() => void) | null>(null);
+  function applyFilters(next: CatalogFilters) {
+    setParams((previous) =>
+      catalogFilterParams(
+        previous,
+        normalizeCatalogFilters(next, filterOptions, series),
+      ),
     );
+  }
+  function toggleFilter(group: FilterGroup, item: string) {
+    applyFilters(toggleCatalogFilter(filters, group, item));
+  }
+  function openProposal() {
+    setTitle(query);
+    setProposalError("");
+    setProposalOpen(true);
   }
   const [listId, setListId] = useState(
     () => params.get("list") ?? DEFAULT_WISHLIST_ID,
@@ -60,6 +91,21 @@ export function CatalogPage() {
   const [title, setTitle] = useState(params.get("propose") ?? "");
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
+  const [proposalFilters, setProposalFilters] = useState(emptyCatalogFilters);
+  const proposalForm = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (proposalOpen)
+      proposalForm.current?.scrollIntoView({
+        block: "nearest",
+        behavior: "instant",
+      });
+  }, [proposalOpen]);
+  useEffect(() => {
+    if (params.has("propose")) {
+      setTitle(params.get("propose") ?? "");
+      setProposalOpen(true);
+    }
+  }, [params.get("propose")]);
   const [proposalError, setProposalError] = useState("");
   const lists = useWishStore((state) => state.lists);
   const addWish = useWishStore((state) => state.addWish);
@@ -72,18 +118,21 @@ export function CatalogPage() {
   const selected = lists.some((item) => item.id === listId)
     ? listId
     : (preferredWishlist(lists)?.id ?? DEFAULT_WISHLIST_ID);
-  const [kind, choose] = useState("");
   const interests = useActivityStore((s) => s.profile.interests);
   const pinned = useActivityStore((s) => s.pinnedInterests);
   const togglePin = useActivityStore((s) => s.toggleInterestPin);
   const favorites = useSocial((s) => s.franchises);
-  const rail = useRef<HTMLDivElement>(null);
-  const objects = findCatalog(catalogObjects, query, tag).filter(
-    (o) =>
-      (!kind || o.category === kind) &&
-      (!franchise ||
-        series.some((f) => f.name === franchise && f.ids.includes(o.id))),
+  const objects = filterCatalogObjects(
+    findCatalog(catalogObjects, query),
+    filters,
+    series,
   );
+  const possibleDuplicates =
+    title.trim().length >= 3
+      ? [...catalogObjects, ...proposals]
+          .filter((item) => normalize(item.title).includes(normalize(title)))
+          .slice(0, 3)
+      : [];
   const owned = new Set(wishes.map((w) => w.catalogId));
   const liked = catalogObjects.filter(
     (o) => owned.has(o.id) || activities.some((a) => a.catalogId === o.id),
@@ -112,7 +161,7 @@ export function CatalogPage() {
     )
     .sort((a, b) => score(b) - score(a))
     .slice(0, 6);
-  const browse = !query && !tag && !franchise && !kind;
+  const browse = !query.trim() && !filterCount;
   const popular = objects
     .filter((o) => !recommended.includes(o))
     .sort((a, b) => popularity.indexOf(a.id) - popularity.indexOf(b.id));
@@ -129,7 +178,7 @@ export function CatalogPage() {
           modal.current?.showModal();
         }}
       >
-        <img src={o.image} alt="" />
+        <img src={o.image} alt="" loading="lazy" decoding="async" />
         <span>
           <small>{o.category}</small>
           <b>{o.title}</b>
@@ -138,25 +187,33 @@ export function CatalogPage() {
     );
   }
   return (
-    <section className={s.page}>
+    <section className={s.page + " " + styles.page}>
       <header className={s.heading}>
         <div>
           <h1>Каталог</h1>
         </div>
-        <button
-          className={s.primary}
-          type="button"
-          onClick={() => setProposalOpen(!proposalOpen)}
-        >
-          <Plus size={16} /> Предложить
-        </button>
+        <CatalogFiltersButton
+          filters={filters}
+          onApply={applyFilters}
+          openRef={filterPanel}
+        />
       </header>
       {proposalOpen && (
         <form
+          ref={proposalForm}
           className={s.panel}
           onSubmit={(event) => {
             event.preventDefault();
-            if (!propose({ title, category, description })) {
+            if (
+              !propose({
+                title,
+                category,
+                description,
+                genres: proposalFilters.genre,
+                interests: proposalFilters.interest,
+                franchises: proposalFilters.franchise,
+              })
+            ) {
               setProposalError(
                 "Проверь поля: название должно быть уникальным.",
               );
@@ -165,8 +222,18 @@ export function CatalogPage() {
             setTitle("");
             setCategory("");
             setDescription("");
+            setProposalFilters(emptyCatalogFilters());
             setProposalError("");
             setProposalOpen(false);
+            if (params.has("propose"))
+              setParams(
+                (previous) => {
+                  const next = new URLSearchParams(previous);
+                  next.delete("propose");
+                  return next;
+                },
+                { replace: true },
+              );
             setMessage(
               "Предложение сохранено локально. На сервер модерации ещё не отправлено.",
             );
@@ -185,13 +252,45 @@ export function CatalogPage() {
             </label>
             <label className={s.field}>
               Категория
-              <input
+              <select
+                required
+                aria-label="Категория"
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
-                required
-                maxLength={60}
-              />
+              >
+                <option value="">Выбрать категорию</option>
+                {catalogCategories.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
             </label>
+          </div>
+          {!!possibleDuplicates.length && (
+            <div className={s.muted} role="status">
+              Возможные совпадения:{" "}
+              {possibleDuplicates.map((item) => item.title).join(" · ")}
+            </div>
+          )}
+          <div className={styles.proposalTaxonomy}>
+            {(["genre", "interest", "franchise"] as const).map((group) => (
+              <section key={group} className={styles.filterGroup}>
+                <h3>{groupLabels[group]}</h3>
+                <FilterGroupControl
+                  group={group}
+                  filters={proposalFilters}
+                  all={false}
+                  onChange={(kind, value) =>
+                    setProposalFilters((current) =>
+                      normalizeCatalogFilters(
+                        toggleCatalogFilter(current, kind, value),
+                        filterOptions,
+                        series,
+                      ),
+                    )
+                  }
+                />
+              </section>
+            ))}
           </div>
           <label className={s.field}>
             Описание
@@ -214,7 +313,18 @@ export function CatalogPage() {
             <button
               type="button"
               className={s.button}
-              onClick={() => setProposalOpen(false)}
+              onClick={() => {
+                setProposalOpen(false);
+                if (params.has("propose"))
+                  setParams(
+                    (previous) => {
+                      const next = new URLSearchParams(previous);
+                      next.delete("propose");
+                      return next;
+                    },
+                    { replace: true },
+                  );
+              }}
             >
               Отмена
             </button>
@@ -224,80 +334,102 @@ export function CatalogPage() {
       <SearchBar
         initialQuery={query}
         scope="catalog"
-        onSearch={(value) => setParams((previous) => searchParamsWithQuery(previous, value))}
+        onSearch={(value) =>
+          setParams((previous) => searchParamsWithQuery(previous, value))
+        }
       />
-      <div className="chips catalogCategories">
-        {["", ...new Set(catalogObjects.map((o) => o.category))].map((k) => (
-          <button key={k} aria-pressed={kind === k} onClick={() => choose(k)}>
-            {k || "Все"}
-          </button>
-        ))}
-      </div>
-      <section className="stack">
-        <h2>Интересы</h2>
-        <InterestFilter
-          items={interestTags}
-          quick={quickInterests(interestTags, pinned)}
-          selected={tag}
-          pinned={pinned}
-          onPin={togglePin}
-          onSelect={(value) => updateFilter("interest", value)}
-        />
-      </section>
+      <FilterGroupControl
+        group="category"
+        filters={filters}
+        onChange={toggleFilter}
+      />
       {message && <p role="status">{message}</p>}
-      {browse && recommended.length > 0 && (
-        <div className="stack">
-          <div className="line">
-            <h2>Может вам понравиться</h2>
-            <div className="spacer" />
-            {[-1, 1].map((n) => (
-              <button
-                key={n}
-                className="step"
-                aria-label={n === 1 ? "Дальше" : "Назад"}
-                onClick={() =>
-                  rail.current?.scrollBy({
-                    left: n * rail.current.clientWidth * 0.8,
-                    behavior: "smooth",
-                  })
-                }
-              >
-                {n === 1 ? <ArrowRight /> : <ArrowLeft />}
-              </button>
-            ))}
-          </div>
-          <div className="rail" ref={rail}>
-            {recommended.map(tile)}
-          </div>
-        </div>
-      )}
-      <section className="stack">
-        <h2>Франшизы</h2>
-        <TopicRail label="Фильтр по франшизам">
-          {series.map((f) => (
-            <TopicChip
-              key={f.name}
-              kind="franchise"
-              label={f.name}
-              pressed={franchise === f.name}
-              onClick={() =>
-                updateFilter("franchise", franchise === f.name ? "" : f.name)
-              }
+      {browse ? (
+        <>
+          <section className="stack">
+            <h2>Интересы</h2>
+            <InterestFilter
+              items={interestTags}
+              quick={quickInterests(interestTags, pinned)}
+              selected=""
+              pinned={pinned}
+              onPin={togglePin}
+              onSelect={(value) => toggleFilter("interest", value)}
             />
-          ))}
-        </TopicRail>
-      </section>
-      {(!browse || popular.length > 0 || !objects.length) && (
-        <section className="stack">
-          <h2>{browse && objects.length ? "Популярное" : "Результаты"}</h2>
-          {!objects.length ? (
-            <p role="status">Ничего не найдено</p>
-          ) : (
-            <div className="tiles">
-              {(browse ? popular : objects).map(tile)}
-            </div>
+          </section>
+          {recommended.length > 0 && (
+            <CatalogRecommendations count={recommended.length}>
+              {recommended.map(tile)}
+            </CatalogRecommendations>
           )}
-        </section>
+          <CatalogFranchises
+            items={series.map((item) => item.name)}
+            selected=""
+            onSelect={(value) => toggleFilter("franchise", value)}
+          />
+          {popular.length > 0 && (
+            <CatalogPopular items={popular} render={tile} />
+          )}
+        </>
+      ) : (
+        <>
+          <ActiveCatalogFilters
+            filters={filters}
+            onRemove={toggleFilter}
+            onReset={() => applyFilters(emptyCatalogFilters())}
+            onOpen={() => filterPanel.current?.()}
+          />
+          <section className="stack" aria-label="Результаты поиска">
+            <p className={styles.resultCount} role="status">
+              Найдено объектов: {objects.length}
+            </p>
+            {!objects.length ? (
+              <div className={styles.emptyResults}>
+                <h2>Объект не найден</h2>
+                {!!filterCount && (
+                  <>
+                    <p>Попробуйте изменить или сбросить фильтры.</p>
+                    <button
+                      type="button"
+                      className={s.button}
+                      onClick={() => filterPanel.current?.()}
+                    >
+                      Изменить фильтры
+                    </button>
+                  </>
+                )}
+                {!!query.trim() && (
+                  <>
+                    <p>
+                      Если нужного объекта нет в каталоге, предложите добавить
+                      его.
+                    </p>
+                    <button
+                      className={s.primary}
+                      type="button"
+                      onClick={openProposal}
+                    >
+                      Предложить объект
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className={styles.grid}>{objects.map(tile)}</div>
+                {!!query.trim() && (
+                  <button
+                    className={styles.viewAll}
+                    type="button"
+                    onClick={openProposal}
+                  >
+                    Не нашли нужный объект?
+                  </button>
+                )}
+              </>
+            )}
+          </section>
+        </>
       )}
       <dialog className="catalogModal" ref={modal}>
         <button onClick={() => modal.current?.close()}>Закрыть ×</button>
@@ -344,7 +476,10 @@ export function CatalogPage() {
                       label={item}
                       onClick={() => {
                         modal.current?.close();
-                        updateFilter("interest", item);
+                        applyFilters({
+                          ...filters,
+                          interest: [...new Set([...filters.interest, item])],
+                        });
                       }}
                     />
                   ))}
@@ -393,7 +528,7 @@ export function CatalogPage() {
           );
         })}
       </dialog>
-      {proposals.length > 0 && (
+      {proposals.length > 0 && (browse || proposalOpen) && (
         <section className={s.panel}>
           <h2>Мои предложения</h2>
           <ul className={s.list}>
