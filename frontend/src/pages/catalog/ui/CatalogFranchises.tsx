@@ -51,7 +51,7 @@ export function CatalogFranchises({ items, selected, onSelect }: {
                             <X size={20} aria-hidden="true" />
                         </button>
                     </div>
-                    <label className={styles.dialogSearch}>
+                    <label className={styles.dialogSearch} data-search-surface>
                         <Search size={18} aria-hidden="true" />
                         <input type="search" aria-label="Поиск франшиз" placeholder="Поиск франшиз…" value={query} onChange={(event) => setQuery(event.target.value)} />
                     </label>

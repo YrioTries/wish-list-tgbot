@@ -144,7 +144,7 @@ export function InterestPicker({
               <X size={20} />
             </button>
           </div>
-          <label className={s.search}>
+          <label className={s.search} data-search-surface>
             <Search size={17} aria-hidden="true" />
             <input
               type="search"

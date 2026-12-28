@@ -132,9 +132,7 @@
   align-items: center;
   gap: 7px;
   padding-inline: 10px;
-  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--color-navigation);
   color: var(--color-text-secondary);
 }
 .dialogSearch input[type="search"] {
@@ -145,9 +143,6 @@
   background: transparent;
   padding: 10px 0;
   color: var(--color-text);
-}
-.dialogSearch:focus-within {
-  outline: 2px solid var(--color-primary);
 }
 .franchiseList {
   overflow-y: auto;
@@ -482,13 +477,8 @@
   min-width: 0;
   min-height: 40px;
   padding-inline: 10px 6px;
-  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: var(--color-card);
   color: var(--color-text-secondary);
-}
-.sectionSearch:focus-within {
-  border-color: var(--color-text-secondary);
 }
 .sectionSearch input[type="search"] {
   flex: 1;

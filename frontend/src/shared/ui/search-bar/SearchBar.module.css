@@ -4,28 +4,10 @@
   width: 100%;
   min-width: 0;
   height: 50px;
-  background: transparent;
   color: var(--color-text-secondary);
-  /* Reserve the border in all states so focus never changes layout. */
-  border: 1px solid transparent;
   border-radius: 13px;
   padding: 2px 6px;
   cursor: text;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-}
-@media (hover: hover) {
-  .bar:hover:not(:focus-within) {
-    background: color-mix(in srgb, var(--color-navigation) 36%, transparent);
-    border-color: color-mix(in srgb, var(--color-border) 35%, transparent);
-  }
-}
-.bar:focus-within {
-  background: color-mix(in srgb, var(--color-navigation) 58%, transparent);
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px var(--color-primary);
 }
 .bar .input[type="search"] {
   flex: 1 1 0;
@@ -70,7 +52,7 @@
 }
 .action:focus-visible,
 .clear:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 1px solid var(--search-focus-border);
   outline-offset: -2px;
 }
 @media (max-width: 850px) {
@@ -91,48 +73,5 @@
     width: 34px;
     height: 42px;
     flex-basis: 34px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bar {
-    transition: none;
-  }
-}
-
-/* Catalog: stable 1px border, stronger hover and a calmer keyboard focus. */
-.bar[data-scope="catalog"] {
-  --search-hover-border: color-mix(
-    in srgb,
-    var(--color-text-secondary) 88%,
-    var(--color-border)
-  );
-  --search-focus-border: color-mix(
-    in srgb,
-    var(--color-text-secondary) 70%,
-    var(--color-border)
-  );
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
-}
-@media (hover: hover) {
-  .bar[data-scope="catalog"]:hover:not(:focus-within) {
-    background: color-mix(in srgb, var(--color-navigation) 50%, transparent);
-    border-color: var(--search-hover-border);
-  }
-}
-.bar[data-scope="catalog"]:focus-within {
-  background: color-mix(in srgb, var(--color-navigation) 20%, transparent);
-  border-color: var(--search-focus-border);
-  box-shadow: none;
-}
-.bar[data-scope="catalog"] .action:focus-visible,
-.bar[data-scope="catalog"] .clear:focus-visible {
-  outline: 1px solid var(--search-focus-border);
-  outline-offset: -2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .bar[data-scope="catalog"] {
-    transition: none;
   }
 }

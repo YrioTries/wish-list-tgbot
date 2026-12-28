@@ -263,6 +263,7 @@ export function WishForm({ wish, compact = false, onSave, cancelTo }: WishFormPr
                         <>
                             <input
                                 id="catalog-query"
+                                data-search-surface
                                 type="search"
                                 placeholder={
                                     compact ? 'Поиск объекта' : 'Поиск по названию, категории или интересу'

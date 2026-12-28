@@ -22,6 +22,7 @@ export function SearchBar({
   return (
     <form
       className={styles.bar}
+      data-search-surface
       data-scope={scope}
       role="search"
       aria-label={scope === "catalog" ? "Поиск в каталоге" : "Глобальный поиск"}

@@ -22,7 +22,6 @@
     grid-area: search;
     width: 100%;
     min-height: 44px;
-    background: var(--color-navigation);
 }
 .fields {
     grid-area: fields;
@@ -136,7 +135,6 @@
     white-space: nowrap;
     flex: 0 0 auto;
 }
-.search:focus-visible,
 .categorySelect:focus-visible,
 .priceSummary:focus-visible,
 .viewButton:focus-visible,

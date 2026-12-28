@@ -181,6 +181,7 @@ function Grid({ all, guest, id }: { all: Wish[]; guest: boolean; id: string }) {
           {!guest && (
             <input
               className={filters.search}
+              data-search-surface
               type="search"
               aria-label="Поиск по списку"
               placeholder="Поиск по списку"

@@ -1,0 +1,58 @@
+/* Resolve interaction tokens from the active app palette at the root.
+   Decorative profile backgrounds must not override the search outline. */
+:root {
+    --search-hover-border: color-mix(in srgb, var(--color-text-secondary) 88%, var(--color-border));
+    --search-focus-border: color-mix(in srgb, var(--color-text-secondary) 70%, var(--color-border));
+    --search-hover-background: color-mix(in srgb, var(--color-navigation) 50%, transparent);
+    --search-focus-background: color-mix(in srgb, var(--color-navigation) 20%, transparent);
+}
+
+/* Both a bare search input and a wrapper containing an input are supported.
+   Leave the size, radius and padding to the component. */
+[data-search-surface],
+input[type='search'][data-search-surface] {
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+/* Real mouse hover, without sticky hover after a touch on a hybrid device. */
+@media (any-hover: hover) and (any-pointer: fine) {
+    html[data-card-pointer='mouse'] [data-search-surface]:hover:not(:focus-within) {
+        background: var(--search-hover-background);
+        border-color: var(--search-hover-border);
+    }
+}
+
+/* Focus always wins over hover, also on touchscreens and when using a keyboard. */
+[data-search-surface]:focus-within,
+input[type='search'][data-search-surface]:focus {
+    background: var(--search-focus-background);
+    border-color: var(--search-focus-border);
+    box-shadow: none;
+    outline: none;
+}
+[data-search-surface] input[type='search']:focus {
+    outline: none;
+    box-shadow: none;
+}
+[data-search-surface] input[type='search']::placeholder,
+input[type='search'][data-search-surface]::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 1;
+}
+
+@media (max-width: 850px) {
+    input[type='search'][data-search-surface],
+    [data-search-surface] input[type='search'] {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-search-surface],
+    input[type='search'][data-search-surface] {
+        transition: none;
+    }
+}

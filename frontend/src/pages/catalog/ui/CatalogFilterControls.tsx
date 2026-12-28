@@ -186,7 +186,7 @@ function FilterAccordion({
       </h3>
       <div id={panelId} className={styles.accordionContent} hidden={!expanded}>
         {searchable && (
-          <label className={styles.sectionSearch}>
+          <label className={styles.sectionSearch} data-search-surface>
             <Search size={16} aria-hidden="true" />
             <input
               type="search"

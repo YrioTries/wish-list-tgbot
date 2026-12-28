@@ -29,11 +29,15 @@
     width: 100%;
     padding: 12px 14px;
     min-height: 46px;
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    background: var(--control-surface, var(--color-surface));
     color: var(--color-text);
     font: inherit;
+}
+.field input:where(:not([data-search-surface])),
+.field select,
+.field textarea {
+    border: 1px solid var(--color-border);
+    background: var(--control-surface, var(--color-surface));
 }
 .field textarea {
     resize: vertical;
@@ -150,9 +154,13 @@
 .compact .field textarea {
     min-height: 44px;
     padding: 10px 15px;
-    background: var(--control-surface, var(--color-bg));
     font-size: 16px;
     font-weight: 500;
+}
+.compact .field input:not([type='file'], [data-search-surface]),
+.compact .field select,
+.compact .field textarea {
+    background: var(--control-surface, var(--color-bg));
 }
 .compact .field input:not([type='file']),
 .compact .field select {
