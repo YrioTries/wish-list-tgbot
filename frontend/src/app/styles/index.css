@@ -505,24 +505,13 @@ input[type='search'] {
     background-size: cover;
     background-position: center;
     min-height: 85vh;
-    --color-text: #fff1e9;
-    --color-card: #2c2138;
-    --color-border: #765f79;
-    --color-primary: #ffd1b9;
-    --color-on-primary: #321c31;
-    --color-surface: #382c46;
-    --color-lavender: #684e75;
     color: var(--color-text);
-}
-.profile.cottage {
-    --color-card: #30231f;
-    --color-border: #946859;
-    --color-surface: #453028;
-}
-.profile.book {
-    --color-card: #391f32;
-    --color-border: #92556c;
-    --color-surface: #512c41;
+    background-color: var(--color-bg);
+    background-image:
+        linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 90%, transparent),
+            color-mix(in srgb, var(--color-bg) 60%, transparent) 60%,
+            color-mix(in srgb, var(--color-bg) 20%, transparent)),
+        var(--profile-wallpaper-image, none);
 }
 .profile header {
     display: flex;
@@ -530,15 +519,40 @@ input[type='search'] {
     gap: 24px;
     margin: 12px 0 38px;
 }
-.profile header button {
+.profile header > div:last-child {
+    min-width: 0;
+}
+.profile header button,
+.profile header .profileReturn {
     margin-top: 12px;
     background: var(--color-card);
+}
+.profileReturn {
+    display: inline-flex;
+    border-radius: var(--radius-md);
+    padding: 7px 12px;
+}
+.profileReturn:focus-visible {
+    outline: 2px solid var(--color-primary);
+}
+.profile header .profileReturn:hover {
+    color: var(--color-primary);
+}
+@media (max-width: 850px) {
+    .profile {
+        background-image:
+            linear-gradient(180deg, color-mix(in srgb, var(--color-bg) 90%, transparent),
+                color-mix(in srgb, var(--color-bg) 76%, transparent) 180px,
+                color-mix(in srgb, var(--color-bg) 38%, transparent) 420px,
+                color-mix(in srgb, var(--color-bg) 20%, transparent) 720px),
+            var(--profile-wallpaper-image, none);
+    }
 }
 .avatar {
     width: clamp(90px, 13vw, 175px);
     aspect-ratio: 1;
     flex-shrink: 0;
-    border: 2px solid #fff1e9;
+    border: 2px solid var(--color-text);
     display: grid;
     place-items: center;
     font: 500 48px var(--font-heading);

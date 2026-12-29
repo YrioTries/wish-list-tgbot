@@ -63,6 +63,9 @@ export function resolveMiniScreen({
     if (/^\/collections\/(new\/[^/]+|[^/]+\/edit)$/.test(path)) {
         return { ...defaults, title: path.endsWith('/edit') ? 'Редактирование' : path.endsWith('tierlist') ? 'Новый тир-лист' : 'Новая подборка', mode: 'compact', backTo: '/collections', notifications: false, settings: false, replaceHeading: true }
     }
+    if (/^\/profile\/[^/]+$/i.test(path)) {
+        return { ...defaults, title: 'Профиль', mode: 'compact', backTo: '/chats', notifications: false }
+    }
     if (path === '/create') {
         return {
             ...defaults,

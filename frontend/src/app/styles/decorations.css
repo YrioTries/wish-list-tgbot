@@ -25,10 +25,9 @@
     }
 }
 
-/* The evening illustration is a panel decoration; wallpaper-specific
-   profile palettes remain unchanged. Hide it on shorter screens to keep links clear. */
+/* The evening illustration is a panel decoration, including on profile routes. */
 @media (min-height: 790px) {
-    [data-panel-decoration='panels-lantern'] .shell:not(.profileShell) > aside::after {
+    [data-panel-decoration='panels-lantern'] .shell > aside::after {
         content: '';
         position: absolute;
         inset: auto 0 0;

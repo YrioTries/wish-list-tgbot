@@ -1,13 +1,15 @@
 /* Rosewood: plum-wine surfaces and muted rose accents.
-   The sidebar colors are derived from the supplied reference.
+   Navigation and opaque surfaces retain the reference wine/plum colors.
    Other palettes and independent decorative items remain unchanged. */
 [data-theme='rosewood'] {
     color-scheme: dark;
 
     --color-bg: #2c1725;
     --color-navigation: #351c2d;
-    --color-card: var(--color-navigation);
-    --color-surface: var(--color-navigation);
+    --color-card: #391f31;
+    --color-surface: var(--color-card);
+    --navigation-brand: var(--color-primary);
+    --navigation-selected: color-mix(in srgb, var(--color-primary) 15%, var(--color-navigation));
 
     --color-lavender: #543247;
     --color-peach: #e8a7ae;
@@ -38,28 +40,4 @@
     --shadow-lg: 0 12px 40px rgb(15 5 13 / 38%);
     --scenery-glow-near: #39202e;
     --scenery-glow-far: #483042;
-}
-
-/* This explicit app palette stays consistent even on a personalized profile.
-   Existing profile wallpaper artwork remains independent and unfiltered. */
-[data-theme='rosewood'] .shell {
-    --nav-bg: var(--color-navigation);
-    --nav-selected: color-mix(in srgb, var(--color-primary) 15%, var(--color-navigation));
-    --nav-text: var(--color-text);
-    --nav-muted: var(--color-text-secondary);
-    --nav-accent: var(--color-primary);
-    --nav-brand: var(--color-primary);
-    --nav-border: var(--color-border);
-}
-
-[data-theme='rosewood'] .profile,
-[data-theme='rosewood'] .profile.book,
-[data-theme='rosewood'] .profile.cottage {
-    --color-text: inherit;
-    --color-card: inherit;
-    --color-border: inherit;
-    --color-primary: inherit;
-    --color-on-primary: inherit;
-    --color-surface: inherit;
-    --color-lavender: inherit;
 }

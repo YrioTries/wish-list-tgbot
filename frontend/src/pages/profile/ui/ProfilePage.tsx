@@ -21,13 +21,9 @@ import {
   selectCosmetic,
   resolveProfileWallpaper,
   resolveEquipped,
-  frameTone,
 } from "@/shared/lib/personalization";
 import { series } from "@/features/social/series";
-import ruins from "@/shared/assets/home/ruins.png";
-import cottage from "@/shared/assets/home/cottage.png";
-import book from "@/shared/assets/home/romantic-book.png";
-const backgrounds: Record<string, string> = { ruins, cottage, book };
+import { ProfileSurface, ProfileAvatar } from "./ProfileSurface";
 export function ProfilePage() {
   const desktop = useDesktopViewport();
   const miniApp = isMiniAppMode();
@@ -57,23 +53,13 @@ export function ProfilePage() {
     [bio, setBio] = useState(profile.bio),
     [error, set] = useState("");
   return (
-    <section
-      className={"profile " + wallpaper}
-      style={{
-        backgroundImage:
-          "linear-gradient(90deg, #151021ee, #15102188 65%, #15102133),url(" +
-          backgrounds[wallpaper] +
-          ")",
-      }}
-    >
+    <ProfileSurface wallpaper={wallpaper}>
       <header>
-        <div
-          className="avatar"
-          data-cosmetic-avatar={avatarCosmetic}
-          data-cosmetic-frame={frameTone("avatar", avatarCosmetic)}
-        >
-          {avatar ? <img src={avatar} alt="" /> : profile.name[0]}
-        </div>
+        <ProfileAvatar
+          name={profile.name}
+          photo={avatar}
+          cosmetic={avatarCosmetic}
+        />
         <div>
           <h1>{profile.name}</h1>
           <p>{profile.bio}</p>
@@ -250,7 +236,11 @@ export function ProfilePage() {
             <p key={r}>✦ {r}</p>
           ))}
           <p>Награды · {rewards.length}</p>
-          <p>Друзья · {contacts.length}</p>
+          {guest ? (
+            <p>Друзья · {contacts.length}</p>
+          ) : (
+            <Link to="/chats">Друзья · {contacts.length} ↗</Link>
+          )}
           {!guest && (
             <>
               <Link to="/saved">Закладки · {saved.length}</Link>
@@ -259,6 +249,6 @@ export function ProfilePage() {
           )}
         </div>
       </div>
-    </section>
+    </ProfileSurface>
   );
 }

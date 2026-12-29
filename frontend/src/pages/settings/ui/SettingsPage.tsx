@@ -2,19 +2,21 @@ import { PageHeading } from '@/shared/ui/page-heading/PageHeading'
 import { useHistoryStore } from "@/entities/activity-history/model/historyStore"
 import { Flower2, Moon, Sparkles, Sun } from 'lucide-react'
 import { useSocial } from '@/features/social/store'
-import { setWishlyTheme, useWishlyTheme, type WishlyTheme } from '@/shared/lib/wishlyTheme'
+import { setWishlyTheme, useWishlyTheme, setDemoGuestTheme, useDemoGuestTheme, type WishlyTheme } from '@/shared/lib/wishlyTheme'
 import styles from './SettingsPage.module.css'
 
 const themes = [
     { id: 'light', label: 'Светлая', Icon: Sun },
     { id: 'dark', label: 'Ночная', Icon: Moon },
     { id: 'twilight', label: 'Сумерки', Icon: Sparkles },
-    { id: 'rosewood', label: 'Розовое дерево', Icon: Flower2 },
+    { id: 'rosewood', label: 'Малиновое дерево', Icon: Flower2 },
 ] as const satisfies readonly { id: WishlyTheme; label: string; Icon: typeof Sun }[]
 
 export function SettingsPage() {
-    const theme = useWishlyTheme()
+    const ownerTheme = useWishlyTheme()
+    const guestTheme = useDemoGuestTheme()
     const { guest, patch } = useSocial()
+    const theme = guest ? guestTheme : ownerTheme
     const { personalization, setPersonalization } = useHistoryStore()
 
     return (
@@ -31,7 +33,7 @@ export function SettingsPage() {
                             type="button"
                             className={styles.themeButton}
                             aria-pressed={theme === id}
-                            onClick={() => setWishlyTheme(id)}
+                            onClick={() => guest ? setDemoGuestTheme(id) : setWishlyTheme(id)}
                         >
                             <Icon size={20} aria-hidden="true" />
                             <span>{label}</span>

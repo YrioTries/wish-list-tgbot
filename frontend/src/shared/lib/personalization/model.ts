@@ -238,3 +238,45 @@ export function frameTone(slot: 'card' | 'avatar', id: string, catalog = COSMETI
     const item = cosmeticItem(slot, id, catalog)
     return item?.renderer === 'edge-frame' ? item.tone : undefined
 }
+
+/** Public projection: no inventory, entitlements, private preferences or executable CSS. */
+export type PublicAppearance = {
+    palette: Palette
+    equipped?: Equipped
+}
+export type Presentation = {
+    palette: Palette
+    panels: string
+    background: string
+    wallpaper: 'ruins' | 'cottage' | 'book'
+    avatar: string
+    card: string
+}
+
+export function resolveOwnerPresentation(palette: Palette, appearance: Appearance, legacyWallpaper?: unknown): Presentation {
+    return {
+        palette,
+        ...resolveAppDecorations(appearance, palette),
+        wallpaper: resolveProfileWallpaper(appearance, legacyWallpaper),
+        avatar: resolveEquipped(appearance, 'avatar'),
+        card: resolveEquipped(appearance, 'card'),
+    }
+}
+
+/** Resolve a validated public palette and published cosmetics without the visitor's inventory.
+ * Missing choices use the profile's own theme defaults; invalid choices use base.
+ */
+export function resolvePublicPresentation(palette: Palette, published: unknown, catalog = COSMETICS): Presentation {
+    const selection = record(record(published).equipped)
+    const resolve = (slot: CosmeticSlot, fallback = BASE) =>
+        Object.hasOwn(selection, slot) ? resolvePublishedCosmetic(slot, selection[slot], catalog) : fallback
+    const wallpaper = cosmeticItem('profile', resolve('profile', 'profile-ruins'), catalog)
+    return {
+        palette,
+        panels: resolve('panels', automatic[palette].panels),
+        background: resolve('background', automatic[palette].background),
+        wallpaper: wallpaper?.renderer === 'profile-wallpaper' ? wallpaper.wallpaper : 'ruins',
+        avatar: resolve('avatar'),
+        card: resolve('card'),
+    }
+}

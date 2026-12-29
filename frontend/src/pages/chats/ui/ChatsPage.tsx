@@ -46,7 +46,7 @@ export function ChatsPage() {
             {visible.map((person) => (
               <li className={s.item} key={person.id}>
                 <div className={s.itemText}>
-                  <strong>{person.name}</strong>
+                  <Link to={"/profile/" + encodeURIComponent(person.id)} className={s.link}><strong>{person.name}</strong></Link>
                   <small>{person.interests.join(", ")}</small>
                 </div>
                 <button

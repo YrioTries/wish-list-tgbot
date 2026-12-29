@@ -64,7 +64,7 @@
     left: 0;
     z-index: 2;
     padding: 0 clamp(20px, 3vw, 48px);
-    color: #fff1e9;
+    color: var(--color-text);
 }
 .shell.profileShell:not(.opened) > .fullProfileMain > .top {
     padding-left: max(64px, calc(env(safe-area-inset-left) + 60px));
@@ -190,10 +190,6 @@
 .shell > .dock a:focus-visible {
     outline: 2px solid var(--nav-accent);
     outline-offset: -2px;
-}
-/* Global panel decorations are suppressed on the full-profile view. */
-[data-panel-decoration='panels-branches'] .shell.profileShell > aside::after {
-    display: none;
 }
 .shell > aside,
 .shell > aside > .brand,

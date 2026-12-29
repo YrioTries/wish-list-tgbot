@@ -9,6 +9,7 @@ import {
     equip,
     equipWishlistCard,
     resolveAppDecorations,
+    type Presentation,
 } from './model'
 
 const STORAGE_KEY = 'wishly-personalization-v1'
@@ -68,11 +69,30 @@ export function syncCosmeticInventory(entitlements: readonly Entitlement[]) {
     commit(normalizeAppearance({ ...current, inventory: entitlements }))
 }
 
-export function applyAppDecorations(palette: Palette, appearance = current) {
+let transitionFrame = 0
+
+/** Apply effective tokens and artwork together, without touching either preference store. */
+export function applyPresentation(presentation: Pick<Presentation, 'palette' | 'panels' | 'background'>) {
     if (typeof document === 'undefined') return
-    const { panels, background } = resolveAppDecorations(appearance, palette)
-    document.documentElement.dataset.panelDecoration = panels
-    document.documentElement.dataset.backgroundDecoration = background
+    const root = document.documentElement
+    const { palette, panels, background } = presentation
+    if (root.dataset.theme === palette && root.dataset.panelDecoration === panels &&
+        root.dataset.backgroundDecoration === background) return
+    root.dataset.appearanceSwitching = 'true'
+    root.dataset.theme = palette
+    root.dataset.panelDecoration = panels
+    root.dataset.backgroundDecoration = background
+    // Keep transitions off through the first painted frame, even when switching rapidly.
+    cancelAnimationFrame(transitionFrame)
+    transitionFrame = requestAnimationFrame(() => {
+        transitionFrame = requestAnimationFrame(() => {
+            delete root.dataset.appearanceSwitching
+        })
+    })
+}
+
+export function applyAppDecorations(palette: Palette, appearance = current) {
+    applyPresentation({ palette, ...resolveAppDecorations(appearance, palette) })
 }
 
 if (typeof window !== 'undefined') {

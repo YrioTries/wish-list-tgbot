@@ -98,7 +98,7 @@ function EventCard({ event }: { event: EventDefinition }) {
                     className={s.item + " " + s.navigationSurface}
                   >
                     <div className={s.itemText}>
-                      <strong>{person.name}</strong>
+                      <Link to={"/profile/" + encodeURIComponent(person.id)} className={s.link}><strong>{person.name}</strong></Link>
                       <small>Демо-участник</small>
                     </div>
                     <button

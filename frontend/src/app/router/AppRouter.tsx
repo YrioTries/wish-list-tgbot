@@ -18,6 +18,7 @@ import { CatalogPage } from "@/pages/catalog";
 import { EventsPage } from "@/pages/events";
 import { GiftsPage } from "@/pages/gifts";
 import { ProfilePage } from "@/pages/profile";
+import { PublicProfilePage } from "@/pages/profile/ui/PublicProfilePage";
 import { SearchPage } from "@/pages/search";
 import { CreatePage } from "@/pages/create";
 import { ChatsPage } from "@/pages/chats";
@@ -43,6 +44,7 @@ const router = createBrowserRouter(
         <Route path="events" element={<EventsPage />} />
         <Route path="gifts" element={<GiftsPage />} />
         <Route path="profile" element={<ProfilePage />} />
+        <Route path="profile/:profileId" element={<PublicProfilePage />} />
         <Route path="search" element={<SearchPage />} />
         <Route path="create" element={<CreatePage />} />
         <Route path="chats" element={<ChatsPage />} />

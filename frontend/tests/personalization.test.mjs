@@ -97,3 +97,45 @@ test('rosewood is a persistent palette with plain default surfaces and preserves
     const explicit = equip(emptyAppearance(), 'panels', 'panels-branches')
     assert.equal(resolveAppDecorations(explicit, 'rosewood').panels, 'panels-branches')
 })
+
+import { resolveOwnerPresentation, resolvePublicPresentation } from '../src/shared/lib/personalization/model.ts'
+
+test('owner profile wallpaper is independent of every app palette', () => {
+    const appearance = equip(equip(emptyAppearance(), 'profile', 'profile-book'), 'panels', 'panels-lantern')
+    for (const palette of PALETTES) {
+        const presentation = resolveOwnerPresentation(palette, appearance, 'cottage')
+        assert.equal(presentation.palette, palette)
+        assert.equal(presentation.wallpaper, 'book')
+        assert.equal(presentation.panels, 'panels-lantern')
+    }
+    assert.equal(appearance.equipped.profile, 'profile-book')
+})
+
+test('published presentation isolates palette and cosmetics from the visitor preferences', () => {
+    const viewer = equip(equip(owned, 'profile', 'profile-cottage', catalog), 'panels', 'panels-branches', catalog)
+    const snapshot = JSON.stringify(viewer)
+    const published = { palette: 'rosewood', equipped: {
+        profile: 'profile-book', panels: 'panels-lantern', background: BASE,
+        avatar: avatar.id, card: card.id,
+    } }
+    assert.deepEqual(resolvePublicPresentation('rosewood', published, catalog), {
+        palette: 'rosewood', panels: 'panels-lantern', background: BASE,
+        wallpaper: 'book', avatar: avatar.id, card: card.id,
+    })
+    assert.equal(JSON.stringify(viewer), snapshot)
+    assert.equal(resolveOwnerPresentation('light', viewer).palette, 'light')
+    assert.equal(resolveOwnerPresentation('light', viewer).wallpaper, 'cottage')
+})
+
+test('public defaults use published palette, not viewer defaults or malformed renderer IDs', () => {
+    assert.deepEqual(resolvePublicPresentation('dark', {}), {
+        palette: 'dark', panels: 'panels-lantern', background: 'background-evening',
+        wallpaper: 'ruins', avatar: BASE, card: BASE,
+    })
+    assert.deepEqual(resolvePublicPresentation('twilight', { equipped: {
+        panels: 'profile-book', background: 'invalid', profile: 'url(javascript:bad)',
+        avatar: 'unregistered', card: '__proto__',
+    } }), {
+        palette: 'twilight', panels: BASE, background: BASE, wallpaper: 'ruins', avatar: BASE, card: BASE,
+    })
+})

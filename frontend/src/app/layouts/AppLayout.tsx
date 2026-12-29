@@ -12,12 +12,15 @@ import { isMiniAppMode, syncTelegramColors, bindTelegramBack } from '@/shared/li
 import { useDesktopViewport } from '@/shared/lib/responsive/useDesktopViewport'
 import { SearchBar } from '@/shared/ui/search-bar/SearchBar'
 import { hasLayoutSearch, searchDestination, searchParamsWithQuery } from '@/shared/lib/search/searchModel'
-import { useWishlyTheme, initializeTheme, getWishlyTheme } from '@/shared/lib/wishlyTheme'
+import { useWishlyTheme, initializeTheme, getWishlyTheme, useDemoGuestTheme, getDemoGuestTheme } from '@/shared/lib/wishlyTheme'
 import {
-    applyAppDecorations,
+    applyPresentation,
     usePersonalization,
-    resolveProfileWallpaper,
+    getPersonalization,
+    resolveOwnerPresentation,
+    emptyAppearance,
 } from '@/shared/lib/personalization'
+import { findPublicProfile } from '@/entities/profile/model/publicProfiles'
 const routes = [
     ['/', 'Главная'],
     ['/wishlists', 'Вишлисты'],
@@ -31,18 +34,36 @@ const routes = [
     ['/chats', 'Чаты'],
     ['/settings', 'Настройки'],
 ] as const satisfies readonly SidebarRoute[]
+const isOwnerProfile = (pathname: string) => /^\/profile\/?$/i.test(pathname)
+
 initializeTheme()
-applyAppDecorations(getWishlyTheme())
+// Direct visits start with the correct effective palette before React paints.
+const initialSocial = useSocial.getState()
+const initialPublic = !initialSocial.guest ? findPublicProfile(window.location.pathname) : undefined
+applyPresentation(initialPublic?.presentation ??
+    (initialSocial.guest && !isOwnerProfile(window.location.pathname)
+        ? resolveOwnerPresentation(getDemoGuestTheme(), emptyAppearance())
+        : resolveOwnerPresentation(getWishlyTheme(), getPersonalization(), initialSocial.wallpaper)))
 export function AppLayout() {
     const { pathname, search, hash } = useLocation()
     const navigate = useNavigate()
     const miniApp = isMiniAppMode()
     const desktop = useDesktopViewport()
     const theme = useWishlyTheme()
+    const guestTheme = useDemoGuestTheme()
     const appearance = usePersonalization()
-    useLayoutEffect(() => applyAppDecorations(theme, appearance), [theme, appearance])
     const currentList = new URLSearchParams(search).get('list')
     const { guest, patch, notices, wallpaper } = useSocial()
+    const publicProfile = !guest ? findPublicProfile(pathname) : undefined
+    const presentation = publicProfile?.presentation ??
+        (guest && !isOwnerProfile(pathname)
+            ? resolveOwnerPresentation(guestTheme, emptyAppearance())
+            : resolveOwnerPresentation(theme, appearance, wallpaper))
+    const { palette, panels, background } = presentation
+    useLayoutEffect(() => {
+        applyPresentation({ palette, panels, background })
+        if (miniApp) void syncTelegramColors()
+    }, [miniApp, palette, panels, background])
     const { lists, wishes } = useVisible()
     const wish = wishes.find((item) => pathname.replace(/\/$/, '') === '/wishlists/wishes/' + item.id)
     const screen = resolveMiniScreen({
@@ -63,14 +84,11 @@ export function AppLayout() {
         else navigate(screen.backTo ?? (guest ? '/wishlists' : '/'), { replace: true })
     }, [navigate, screen.backTo, guest])
     useEffect(() => {
-        if (miniApp) void syncTelegramColors()
-    }, [miniApp, theme])
-    useEffect(() => {
         setNativeBack(false)
         if (!miniApp) return
         return bindTelegramBack(screen.backTo ? goBack : undefined, setNativeBack)
     }, [miniApp, pathname, currentList, screen.backTo, goBack])
-    const profilePage = /^\/profile\/?$/i.test(pathname)
+    const profilePage = isOwnerProfile(pathname) || Boolean(publicProfile)
     const layoutSearch = hasLayoutSearch(pathname, desktop, guest, lists.some(item => item.id === currentList))
     const searchPage = /^\/search\/?$/.test(pathname)
     const [desktopOpen, setDesktopOpen] = useState(() => {
@@ -128,7 +146,6 @@ export function AppLayout() {
             ]
                 .filter(Boolean)
                 .join(' ')}
-            data-profile-palette={profilePage ? resolveProfileWallpaper(appearance, wallpaper) : undefined}
             data-native-back={miniApp && nativeBack ? 'true' : undefined}
             data-mini-replace-heading={miniApp && screen.replaceHeading ? 'true' : undefined}
         >

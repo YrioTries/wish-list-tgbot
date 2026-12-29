@@ -4,6 +4,9 @@
     --color-card: var(--color-navigation);
     --color-surface: #fff7f2;
     --color-navigation: #f9e3dc;
+    --navigation-brand: var(--color-text-secondary);
+    --navigation-selected: var(--color-lavender);
+    --navigation-border: var(--color-border);
     --color-lavender: #dcc8e5;
     --color-peach: #f5c4a5;
     --color-pink: #f0c3cd;
@@ -43,6 +46,8 @@
     --color-surface: #67476f;
     --color-card: #79436f;
     --color-navigation: #4b1f4b;
+    --navigation-brand: #ffb391;
+    --navigation-border: #805078;
     --color-primary: #ffa583;
     --color-primary-hover: #ffba9c;
     --color-on-primary: #321b3b;
@@ -64,52 +69,18 @@
     --scenery-glow-far: #684b88;
 }
 
-/* Navigation palette is local to the shell. Global theme tokens and page layout are unchanged. */
+/* Derive navigation from the active global palette on every route. */
 .shell {
     --nav-bg: var(--color-navigation);
-    --nav-selected: var(--color-lavender);
+    --nav-selected: var(--navigation-selected);
     --nav-text: var(--color-text);
     --nav-muted: var(--color-text-secondary);
     --nav-accent: var(--color-primary);
-    --nav-brand: var(--color-text-secondary);
-    --nav-border: var(--color-border);
+    --nav-brand: var(--navigation-brand);
+    --nav-border: var(--navigation-border);
 }
 
-/* Profile presets: opaque surfaces, a subtle divider and readable navigation. */
-.shell[data-profile-palette='ruins'] {
-    --nav-bg: #251b30;
-    --nav-selected: #493451;
-    --nav-text: #f9e3d6;
-    --nav-muted: #ba9eb6;
-    --nav-accent: #ffcfb7;
-    --nav-brand: var(--nav-accent);
-    --nav-border: #765f79;
-}
-.shell[data-profile-palette='cottage'] {
-    --nav-bg: #281e1b;
-    --nav-selected: #564039;
-    --nav-text: #f4ded0;
-    --nav-muted: #b9a092;
-    --nav-accent: #e5b391;
-    --nav-brand: var(--nav-accent);
-    --nav-border: #705249;
-}
-.shell[data-profile-palette='book'] {
-    --nav-bg: #351c2d;
-    --nav-selected: #64334c;
-    --nav-text: #f6dedf;
-    --nav-muted: #c6a0ad;
-    --nav-accent: #eea5b4;
-    --nav-brand: var(--nav-accent);
-    --nav-border: #825068;
-}
-
-[data-theme='dark'] .shell:not(.profileShell) > aside {
-    --nav-border: #805078;
-    --nav-brand: #ffb391;
-}
-
-/* All sidebar items inherit the effective navigation palette, including profile presets.
+/* All sidebar items inherit the effective navigation palette.
    These seven semantic tokens are the only source for item colors. */
 .shell > aside {
     --navigation-item-background-hover: color-mix(in srgb, var(--nav-accent) 4%, var(--nav-bg));
@@ -121,11 +92,17 @@
     --navigation-item-icon-selected: var(--nav-accent);
 }
 
-/* Maintain readable selection on darker panels; the color still comes from
-   the effective palette (including a user's profile wallpaper palette). */
-:is([data-theme='dark'], [data-theme='twilight'], [data-theme='rosewood']) .shell > aside,
-.shell[data-profile-palette] > aside {
+/* Maintain readable selection on darker panels. */
+:is([data-theme='dark'], [data-theme='twilight'], [data-theme='rosewood']) .shell > aside {
     --navigation-item-background-hover: color-mix(in srgb, var(--nav-accent) 7%, var(--nav-bg));
     --navigation-item-background-selected: color-mix(in srgb, var(--nav-accent) 15%, var(--nav-bg));
     --navigation-item-background-selected-hover: color-mix(in srgb, var(--nav-accent) 20%, var(--nav-bg));
+}
+
+
+/* Suppress color interpolation only while applying an entire appearance. */
+html[data-appearance-switching] *,
+html[data-appearance-switching] *::before,
+html[data-appearance-switching] *::after {
+    transition: none !important;
 }
