@@ -1,161 +1,245 @@
 .page {
-    display: grid;
-    gap: clamp(24px, 2.3vw, 34px);
-    min-width: 0;
-    width: 100%;
+  display: grid;
+  gap: clamp(24px, 2.3vw, 34px);
+  min-width: 0;
+  width: 100%;
+  container-type: inline-size;
 }
 
 .visuallyHidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .quickActions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .action {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-    font-size: 12px;
-    font-weight: 600;
-    text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  --shortcut-bg: var(--color-lavender);
+  --shortcut-ink: var(--color-text);
+  --shortcut-label: var(--color-text);
+  color: var(--shortcut-label);
+}
+button.action {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--shortcut-label);
 }
 
 .actionIcon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 58px;
-    border-radius: var(--radius-lg);
-    transition: transform var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 58px;
+  border-radius: var(--radius-lg);
+  background: var(--shortcut-bg);
+  color: var(--shortcut-ink);
+  transition: transform var(--transition-fast);
 }
 
 .action:hover .actionIcon {
-    transform: translateY(-2px);
+  transform: translateY(-2px);
 }
 
-.peach {
-    background: var(--color-peach);
-    color: var(--brand-thorn-crown);
+.action:has(.peach) {
+  --shortcut-bg: var(--color-peach);
+  --shortcut-ink: var(--brand-thorn-crown);
 }
-
-.lavender {
-    background: var(--color-lavender);
-    color: var(--color-text);
+.action:has(.lavender) {
+  --shortcut-bg: var(--color-lavender);
 }
-
-.pink {
-    background: var(--color-pink);
-    color: var(--color-text);
+.action:has(.pink) {
+  --shortcut-bg: var(--color-pink);
 }
-
-.violet {
-    background: var(--color-violet);
-    color: var(--color-text);
+.action:has(.violet) {
+  --shortcut-bg: var(--color-violet);
+}
+:global([data-theme="twilight"]) .action[data-shortcut="/wishlists"] {
+  --shortcut-bg: var(--home-wishlists-shortcut-bg);
+  --shortcut-ink: var(--home-wishlists-shortcut-ink);
+  --shortcut-label: var(--home-wishlists-shortcut-ink);
+}
+:global([data-theme="twilight"]) .action[data-shortcut="/wishlists"]:hover {
+  color: var(--home-wishlists-shortcut-ink);
 }
 
 @media (min-width: 1024px) {
-    .quickActions {
-        display: flex;
-        flex-wrap: wrap;
-    }
-    .action {
-        flex-direction: row;
-        justify-content: center;
-        flex: 0 0 120px;
-        width: 120px;
-        min-height: 44px;
-        border-radius: var(--radius-lg);
-        padding: 8px 6px;
-        white-space: nowrap;
-        font-size: 14px;
-        text-align: center;
-        transition: transform var(--transition-fast);
-    }
-    .action:has(.lavender) {
-        background: var(--color-lavender);
-        color: var(--color-text);
-    }
-    .action:has(.peach) {
-        background: var(--color-peach);
-        color: var(--brand-thorn-crown);
-    }
-    .action:has(.pink) {
-        background: var(--color-pink);
-        color: var(--color-text);
-    }
-    .action:has(.violet) {
-        background: var(--color-violet);
-        color: var(--color-text);
-    }
-    .action .actionIcon {
-        width: auto;
-        min-height: 0;
-        background: none;
-        color: inherit;
-        flex-shrink: 0;
-    }
-    .action:hover {
-        transform: translateY(-2px);
-    }
-    .action:hover .actionIcon {
-        transform: none;
-    }
+  .quickActions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .quickActions .action {
+    flex-direction: row;
+    justify-content: center;
+    flex: 0 0 120px;
+    width: 120px;
+    min-height: 44px;
+    border-radius: var(--radius-lg);
+    padding: 8px 6px;
+    white-space: nowrap;
+    font-size: 14px;
+    text-align: center;
+    background: var(--shortcut-bg);
+    color: var(--shortcut-ink);
+    transition: transform var(--transition-fast);
+  }
+  .action .actionIcon {
+    width: auto;
+    min-height: 0;
+    background: none;
+    color: inherit;
+    flex-shrink: 0;
+  }
+  .action:hover {
+    transform: translateY(-2px);
+  }
+  .action:hover .actionIcon {
+    transform: none;
+  }
+}
+
+/* The add action exists only in desktop web. Reserve its own column:
+   six original shortcuts keep their regular size when the content is wide enough. */
+.quickActions[data-desktop-shortcuts="true"] {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 120px)) minmax(44px, 1fr);
+  align-items: start;
+}
+.quickActions[data-desktop-shortcuts="true"] .action {
+  width: 100%;
+}
+.quickCreate {
+  display: grid;
+  place-items: center;
+  position: relative;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transition: background var(--transition-fast);
+}
+.quickCreate:hover {
+  background: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+.quickCreate:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+.createTooltip {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 4;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-navigation);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--transition-fast),
+    visibility var(--transition-fast);
+}
+.quickCreate:focus-visible .createTooltip {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) and (pointer: fine) {
+  .quickCreate:hover .createTooltip {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Container width, not the sidebar or viewport, determines the compact desktop row. */
+@container (max-width: 823px) {
+  .quickActions[data-desktop-shortcuts="true"] {
+    gap: 8px;
+  }
+  .quickActions[data-desktop-shortcuts="true"] .action {
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    white-space: normal;
+    font-size: 12px;
+    background: transparent;
+    color: var(--shortcut-label);
+  }
+  .quickActions[data-desktop-shortcuts="true"] .actionIcon {
+    width: 100%;
+    min-height: 58px;
+    background: var(--shortcut-bg);
+    color: var(--shortcut-ink);
+  }
+  .quickActions[data-desktop-shortcuts="true"] .quickCreate {
+    margin-top: 7px;
+  }
 }
 
 @media (max-width: 380px) {
-    .quickActions {
-        gap: 6px;
-    }
+  .quickActions {
+    gap: 6px;
+  }
 
-    .action {
-        font-size: 11px;
-    }
+  .action {
+    font-size: 11px;
+  }
 }
 
 .interests {
-    display: grid;
-    gap: 10px;
-    min-width: 0;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 .interests h2 {
-    font-size: clamp(22px, 2.2vw, 32px);
+  font-size: clamp(22px, 2.2vw, 32px);
 }
 @media (max-width: 850px) {
-    :global([data-mini-app='true']) .page {
-        gap: 20px;
-    }
-    :global([data-mini-app='true']) .quickActions {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 7px;
-    }
-    :global([data-mini-app='true']) .action[data-shortcut='/catalog'] {
-        display: none;
-    }
-    :global([data-mini-app='true']) .action {
-        gap: 5px;
-        font-size: 11px;
-        white-space: nowrap;
-    }
-    :global([data-mini-app='true']) .actionIcon {
-        min-height: 48px;
-        border-radius: 15px;
-    }
+  :global([data-mini-app="true"]) .page {
+    gap: 20px;
+  }
+  :global([data-mini-app="true"]) .quickActions {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+  :global([data-mini-app="true"]) .action[data-shortcut="/catalog"] {
+    display: none;
+  }
+  :global([data-mini-app="true"]) .action {
+    gap: 5px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  :global([data-mini-app="true"]) .actionIcon {
+    min-height: 48px;
+    border-radius: 15px;
+  }
 }
-
-button.action { border:0; padding:0; background:transparent; color:var(--color-text); }
-@media(min-width:1024px) { button.action { padding:8px 6px; } button.action:has(.peach) { background:var(--color-peach); color:var(--brand-thorn-crown); } }

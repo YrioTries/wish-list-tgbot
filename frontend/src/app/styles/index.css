@@ -264,20 +264,54 @@ dialog {
     right: 9px;
     top: 9px;
     z-index: 2;
-    background: #21152eef;
-    color: white;
     min-width: 44px;
     min-height: 44px;
-    box-shadow: 0 2px 6px #14091a55;
 }
-.lock:hover,
+.lock {
+    --booking-ink: #f4c578;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    color: var(--booking-ink);
+    box-shadow: none;
+    isolation: isolate;
+}
+/* Compact visual plate, independent of the full 44px interactive target. */
+.lock[data-booking='mine'] {
+    --booking-ink: #a3cbf5;
+}
+.lock::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 9px;
+    z-index: -1;
+    background: #21152eef;
+    box-shadow: 0 2px 6px #14091a55;
+    pointer-events: none;
+}
+.lock:hover {
+    background: transparent;
+    color: var(--booking-ink);
+}
+.lock:hover::before {
+    background: #231630;
+}
+.lock:focus-visible {
+    outline: 2px solid var(--booking-ink);
+    outline-offset: -2px;
+}
+.hint {
+    background: #21152eef;
+    color: white;
+    box-shadow: 0 2px 6px #14091a55;
+    max-width: 90%;
+    font-size: 13px;
+}
 .hint:hover {
     background: #231630;
     color: white;
-}
-.hint {
-    max-width: 90%;
-    font-size: 13px;
 }
 .pop {
     position: absolute;

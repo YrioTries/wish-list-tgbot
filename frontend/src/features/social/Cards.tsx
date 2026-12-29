@@ -57,8 +57,9 @@ export function Art({ w }: { w: Wish }) {
                               : 'Бронь · ' + booking.user}
                     </button>
                 ) : (
-                    <button aria-label="Информация о брони" className="lock" onClick={() => set(true)}>
-                        <LockKeyhole size={26} fill={mine ? '#a3cbf5' : '#f4c578'} color="#251930" />
+                    <button type="button" aria-label="Информация о брони" className="lock"
+                        data-booking={mine ? 'mine' : 'taken'} onClick={() => set(true)}>
+                        <LockKeyhole size={25} strokeWidth={2} fill="none" aria-hidden="true" />
                     </button>
                 ))}
         </div>

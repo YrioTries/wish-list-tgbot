@@ -61,18 +61,19 @@
     min-height: 44px;
     padding: 10px 20px;
     border-radius: var(--radius-md);
-    background: #f6cdb8;
-    color: #2d1036;
+    background: rgba(33, 21, 38, 0.65);
+    color: #fbeddf;
     font-weight: 700;
     transition: background var(--transition-fast);
 }
 
 .link:hover {
-    background: #ffe2d4;
+    background: rgba(33, 21, 38, 0.85);
+    color: #fbeddf;
 }
 
 .link:focus-visible {
-    outline-color: #fff1e9;
+    outline-color: #fbeddf;
 }
 
 @media (max-width: 767px) {
@@ -134,7 +135,5 @@
         font-size: 0;
         gap: 0;
         border-radius: 50%;
-        color: #fff1e9;
-        background: rgb(255 227 217 / 25%);
     }
 }

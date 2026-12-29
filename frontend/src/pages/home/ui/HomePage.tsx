@@ -5,12 +5,15 @@ import {
   UsersRound,
   Gift,
   LayoutGrid,
+  Plus,
 } from "lucide-react";
 import { TopicChip } from "@/shared/ui/topic-chip/TopicChip";
 import { InterestPreview } from "@/shared/ui/interest-picker/InterestPicker";
 import { useActivityStore } from "@/entities/activity";
 import { GiftPickerTrigger } from "@/features/gift-picker/GiftPicker";
 import { Link } from "react-router-dom";
+import { useDesktopViewport } from "@/shared/lib/responsive/useDesktopViewport";
+import { isMiniAppMode } from "@/shared/lib/telegram";
 
 import { filterAndSortWishes, useWishes } from "@/entities/wish";
 
@@ -32,6 +35,7 @@ const quickActions = [
 ] as const;
 
 export function HomePage() {
+  const showQuickCreate = useDesktopViewport() && !isMiniAppMode();
   const wishes = useWishes();
   const interests = useActivityStore((state) => state.profile.interests);
   const recentWishes = filterAndSortWishes(wishes, "wanted", "newest").slice(
@@ -45,24 +49,50 @@ export function HomePage() {
 
       <EventBanner {...demoEvent} />
 
-      <nav className={styles.quickActions} aria-label="Быстрые действия">
-        {quickActions.map(({ label, path, icon: Icon, color }) => path === '/gifts' ? (
-          <GiftPickerTrigger key={path} className={styles.action} shortcut={path}>
-            <span className={`${styles.actionIcon} ${styles[color]}`}><Icon size={26} strokeWidth={1.8} aria-hidden="true" /></span><span>{label}</span>
-          </GiftPickerTrigger>
-        ) : (
+      <nav
+        className={styles.quickActions}
+        data-desktop-shortcuts={showQuickCreate ? "true" : undefined}
+        aria-label="Быстрые действия"
+      >
+        {quickActions.map(({ label, path, icon: Icon, color }) =>
+          path === "/gifts" ? (
+            <GiftPickerTrigger
+              key={path}
+              className={styles.action}
+              shortcut={path}
+            >
+              <span className={`${styles.actionIcon} ${styles[color]}`}>
+                <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <span>{label}</span>
+            </GiftPickerTrigger>
+          ) : (
+            <Link
+              key={path}
+              to={path}
+              className={styles.action}
+              data-shortcut={path}
+            >
+              <span className={`${styles.actionIcon} ${styles[color]}`}>
+                <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <span>{label}</span>
+            </Link>
+          ),
+        )}
+        {showQuickCreate && (
           <Link
-            key={path}
-            to={path}
-            className={styles.action}
-            data-shortcut={path}
+            to="/create"
+            className={styles.quickCreate}
+            aria-label="Добавить желание"
+            data-shortcut="/create"
           >
-            <span className={`${styles.actionIcon} ${styles[color]}`}>
-              <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+            <Plus size={24} strokeWidth={2} aria-hidden="true" />
+            <span className={styles.createTooltip} aria-hidden="true">
+              Добавить желание
             </span>
-            <span>{label}</span>
           </Link>
-        ))}
+        )}
       </nav>
 
       <WishGallery wishes={recentWishes} />
