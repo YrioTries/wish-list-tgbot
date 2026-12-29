@@ -1,13 +1,21 @@
 export type Tier = "S" | "A" | "B" | "C" | "D";
 export const tiers: readonly Tier[] = ["S", "A", "B", "C", "D"];
-export const levelColors = [
-  "pink",
-  "peach",
-  "lavender",
-  "violet",
-  "mint",
-] as const;
-export type LevelColor = (typeof levelColors)[number];
+export const levelColors = ["#F3A5AA", "#F5BE98", "#F4D88C", "#B6D7A8", "#A9CDE9"] as const;
+export type LevelColor = string;
+const legacyColors: Record<string, string> = {
+  pink: "#F3A5AA", peach: "#F5BE98", lavender: "#DCC8E5",
+  violet: "#CDC5E3", mint: "#B6D7A8",
+};
+export function normalizeLevelColor(color: string, fallback: string = levelColors[0]): string {
+  return /^#[0-9a-f]{6}$/i.test(color) ? color : legacyColors[color] ?? fallback;
+}
+export function levelInk(color: string): "#000000" | "#FFFFFF" {
+  const hex = normalizeLevelColor(color);
+  const channels = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+  const luminance = .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
+  return (luminance + .05) / .05 >= 1.05 / (luminance + .05) ? "#000000" : "#FFFFFF";
+}
 export interface Level {
   id: string;
   label: string;
@@ -25,16 +33,18 @@ export interface Collection {
   description?: string;
   visibility?: "private" | "friends" | "public";
   levels?: Level[];
+  showTitles?: boolean;
 }
 export const defaultLevels = (): Level[] =>
   tiers.map((id, i) => ({ id, label: id, color: levelColors[i] }));
 export function normalizeCollection(collection: Collection): Collection {
-  const levels = collection.levels ?? defaultLevels();
+  const levels = (collection.levels ?? defaultLevels()).map((l, i) => ({ ...l, color: normalizeLevelColor(l.color, levelColors[i % levelColors.length]) }));
   return {
     ...collection,
     description: collection.description ?? "",
     visibility: collection.visibility ?? "private",
     levels,
+    ...(collection.kind === "tierlist" ? { showTitles: collection.showTitles === true } : {}),
     items: collection.items.map((item) => ({
       ...item,
       tier:

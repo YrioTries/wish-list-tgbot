@@ -1,3 +1,4 @@
+import { observeBundleCompletion } from "@/entities/activity-history/model/observeBundles";
 import { Saved } from "@/features/social/Cards";
 import { useEffect } from "react";
 import { notifyTelegramReady } from "@/shared/lib/telegram";
@@ -61,6 +62,7 @@ const router = createBrowserRouter(
 export function AppRouter() {
   useEffect(() => {
     notifyTelegramReady();
+    return observeBundleCompletion();
   }, []);
   return <RouterProvider router={router} />;
 }

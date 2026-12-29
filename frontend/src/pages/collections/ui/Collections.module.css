@@ -238,3 +238,5 @@
 }
 .grip { user-select:none; }
 .grip svg { pointer-events:none; }
+.bundleWorkspace { display: contents; }
+:global(.miniApp[data-mini-replace-heading='true']) .bundleWorkspace > header h1 { display:none; }

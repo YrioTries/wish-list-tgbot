@@ -550,3 +550,37 @@ test('friend gift feed excludes private, deleted, purchased and sorts by origina
     const old=g('old','2025-01-01'),recent=g('recent','2025-01-02',{booking:'taken'})
     assert.deepEqual(visibleFriendGifts([old,recent,g('private','2025-01-03',{visibility:'private'}),g('deleted','2025-01-04',{status:'deleted'}),g('received','2025-01-05',{status:'purchased'})]).map(x=>x.id),['recent','old'])
 })
+
+import { levelInk, normalizeLevelColor } from '../src/entities/collection/model/collectionModel.ts'
+import { addAction, significantActions, parseAuthorizedMatches } from '../src/entities/activity-history/model/historyModel.ts'
+test('tier visuals preserve precise custom colours and readable label contrast',()=>{
+    assert.equal(normalizeLevelColor('#12aBcF'),'#12aBcF')
+    assert.match(normalizeLevelColor('pink'),/^#[0-9A-F]{6}$/i)
+    assert.equal(normalizeLevelColor('invalid'),'#F3A5AA')
+    assert.equal(levelInk('#000000'),'#FFFFFF')
+    assert.equal(levelInk('#FFFFFF'),'#000000')
+    assert.equal(levelInk('#777777'),'#000000')
+    const migrated=normalizeCollection({id:'a',kind:'tierlist',title:'a',items:[{catalogId:'x',tier:'A'}],levels:[{id:'A',label:'A',color:'pink'}],showTitles:true})
+    assert.equal(migrated.showTitles,true)
+    assert.equal(migrated.items[0].tier,'A')
+})
+test('repeat views are bounded and never included in significant history',()=>{
+    const r={id:'a',userId:'owner',objectId:'cat',objectType:'catalog',title:'Book',scope:'private',at:'2026-01-01',kind:'view'}
+    const entries=addAction(addAction(addAction([],r),{...r,id:'b'}),{...r,id:'c',kind:'bookmark'})
+    assert.equal(entries.length,2)
+    assert.deepEqual(significantActions(entries,'owner').map(a=>a.kind),['bookmark'])
+    assert.equal(significantActions(entries,'other').length,0)
+})
+test('matching projection rejects unauthorized participants, private actions and views',()=>{
+    const base={participantId:'p',displayName:'Person',authorized:true,sharedThemes:['Книги'],sharedActions:[
+      {kind:'view',title:'secret',authorized:true,scope:'public'},
+      {kind:'received',title:'private',authorized:true,scope:'private'},
+      {kind:'bookmark',title:'missing consent',scope:'public'},
+      {kind:'tier',title:'authorized',authorized:true,scope:'friends'},
+      {kind:'received',title:'unknown scope',authorized:true},
+    ]}
+    const result=parseAuthorizedMatches([base,{...base,participantId:'q',authorized:false}])
+    assert.equal(result.length,1)
+    assert.deepEqual(result[0].sharedActions,[{kind:'tier',title:'authorized'}])
+    assert.deepEqual(parseAuthorizedMatches(undefined),[])
+})

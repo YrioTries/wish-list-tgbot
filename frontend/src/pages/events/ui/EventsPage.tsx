@@ -1,3 +1,6 @@
+import { useHistoryStore } from "@/entities/activity-history/model/historyStore"
+import { useAuthorizedMatches } from "@/entities/activity-history/model/useAuthorizedMatches"
+import { actionLabels } from "@/entities/activity-history/model/historyModel"
 import { useState } from 'react'
 import { SearchField } from '@/shared/ui/search-bar/SearchBar'
 import { matchesSearch } from '@/shared/lib/search/searchModel'
@@ -20,6 +23,7 @@ function EventCard({ event }: { event: EventDefinition }) {
     const [answer, setAnswer] = useState<number | null>(null)
     const [feedback, setFeedback] = useState('')
     const match = eventMatch(event, profile.interests, activities)
+    const participants = useAuthorizedMatches(event.id)
     return (
         <article className={s.card} id={event.id} data-hover-card>
             <img className={s.image} src={event.image} alt="" loading="lazy" />
@@ -42,6 +46,17 @@ function EventCard({ event }: { event: EventDefinition }) {
                         </TopicRail>
                     </>
                 )}
+                {participants.length > 0 && <div className={s.section}>
+                    <h3>Рекомендуемые участники</h3>
+                    {participants.map(person=><div className={s.item+" "+s.navigationSurface} key={person.participantId}>
+                        <div className={s.itemText}>
+                            <strong>{person.displayName}</strong>
+                            {person.sharedThemes.length>0&&<small>Общие темы: {person.sharedThemes.join(", ")}</small>}
+                            {person.sharedActions.map((a,i)=><small key={i}>{actionLabels[a.kind]} · {a.title}</small>)}
+                            {person.meeting&&<small>Тематическая встреча: {person.meeting.title}</small>}
+                        </div>
+                    </div>)}
+                </div>}
                 {completed ? (
                     <>
                         <p className={s.success}>Ивент пройден · {event.reward}</p>
@@ -127,9 +142,9 @@ export function EventsPage() {
     const [query, setQuery] = useState('')
     const interests = useActivityStore((state) => state.profile.interests)
     const activities = useActivityStore((state) => state.activities)
-    const sorted = demoEvents.filter(event => matchesSearch(query, event.title, event.description, ...event.tags)).sort(
-        (a, b) => eventMatch(b, interests, activities).score - eventMatch(a, interests, activities).score,
-    )
+    const personalize = useHistoryStore(s=>s.personalization)
+    const sorted = demoEvents.filter(event => matchesSearch(query, event.title, event.description, ...event.tags))
+    if(personalize)sorted.sort((a,b)=>eventMatch(b,interests,activities).score-eventMatch(a,interests,activities).score)
     return (
         <section className={s.page}>
             <header className={s.heading}>

@@ -14,16 +14,15 @@ import {
   useCollectionStore,
   defaultLevels,
   normalizeCollection,
-  levelColors,
   addCollectionItems,
   moveCollectionItem,
   placeCollectionItem,
-  removeLevel,
   collectionText,
   type Collection,
   type CollectionItem,
-  type Level,
 } from "@/entities/collection";
+import { TierBoard } from "./TierBoard";
+import tierStyles from "./TierBoard.module.css";
 import { CollectionPicker } from "./CollectionPicker";
 import s from "@/shared/ui/discovery/Discovery.module.css";
 import styles from "./Collections.module.css";
@@ -101,25 +100,11 @@ function CollectionEditor({
   const [exportOpen, setExportOpen] = useState(false);
   const [drag, setDrag] = useState("");
   const [zone, setZone] = useState("");
-  const levels = draft.levels ?? defaultLevels();
   const isTier = draft.kind === "tierlist";
   function update(patch: Partial<Collection>) {
     setDraft((d) => ({ ...d, ...patch }));
     setStatus("");
     setError("");
-  }
-  function editLevel(id: string, patch: Partial<Level>) {
-    update({
-      levels: levels.map((l) => (l.id === id ? { ...l, ...patch } : l)),
-    });
-  }
-  function moveLevel(id: string, direction: -1 | 1) {
-    const a = levels.findIndex((l) => l.id === id),
-      b = a + direction;
-    if (b < 0 || b >= levels.length) return;
-    const next = [...levels];
-    [next[a], next[b]] = [next[b], next[a]];
-    update({ levels: next });
   }
   function place(id: string, tier: string | null, before?: string) {
     update({ items: placeCollectionItem(draft.items, id, tier, before) });
@@ -162,7 +147,7 @@ function CollectionEditor({
         onDrop={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (drag) place(drag, isTier ? item.tier : null, item.catalogId);
+          if (drag) place(drag, null, item.catalogId);
         }}
         data-drop-item={item.catalogId}
         data-drop-tier={item.tier ?? ""}
@@ -172,7 +157,10 @@ function CollectionEditor({
           className={styles.grip}
           aria-hidden="true"
           draggable={false}
-          onDragStart={e => { e.preventDefault(); e.stopPropagation() }}
+          onDragStart={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.preventDefault();
@@ -180,10 +168,7 @@ function CollectionEditor({
             setDrag(item.catalogId);
           }}
           onPointerMove={(e) => {
-            if (
-              !e.currentTarget.hasPointerCapture(e.pointerId)
-            )
-              return;
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
             const target = touchTarget(e);
             setZone(
               target?.dataset.dropItem ?? target?.dataset.dropLevel ?? "",
@@ -193,10 +178,7 @@ function CollectionEditor({
               window.scrollBy(0, 18);
           }}
           onPointerUp={(e) => {
-            if (
-              !e.currentTarget.hasPointerCapture(e.pointerId)
-            )
-              return;
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
             const target = touchTarget(e);
             if (target) {
               const tier = target.dataset.dropTier ?? target.dataset.dropLevel;
@@ -220,25 +202,11 @@ function CollectionEditor({
         {o && <img src={o.image} alt="" />}
         <div className={styles.itemTitle}>
           <strong>
-            {!isTier && index + 1 + ". "}
+            {index + 1 + ". "}
             {title}
           </strong>
           <small>{o?.category}</small>
         </div>
-        {isTier && (
-          <select
-            aria-label={"Уровень: " + title}
-            value={item.tier ?? ""}
-            onChange={(e) => place(item.catalogId, e.target.value || null)}
-          >
-            <option value="">Не распределено</option>
-            {levels.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        )}
         <div className={styles.tools}>
           <button
             type="button"
@@ -256,14 +224,7 @@ function CollectionEditor({
             disabled={index === group.length - 1}
             onClick={() =>
               update({
-                items: isTier
-                  ? placeCollectionItem(
-                      draft.items,
-                      item.catalogId,
-                      item.tier,
-                      group[index + 2]?.catalogId,
-                    )
-                  : moveCollectionItem(draft.items, item.catalogId, 1),
+                items: moveCollectionItem(draft.items, item.catalogId, 1),
               })
             }
           >
@@ -286,15 +247,13 @@ function CollectionEditor({
       </article>
     );
   }
-  function dropGroup(tier: string | null, label: string, level?: Level) {
-    const group = isTier
-      ? draft.items.filter((i) => i.tier === tier)
-      : draft.items;
+  function dropGroup(tier: string | null, label: string) {
+    const group = draft.items;
     return (
       <div
         key={tier ?? "unranked"}
         className={styles.level}
-        data-ranked={isTier}
+        data-ranked={false}
         data-drop-level={tier ?? "unranked"}
         data-drop={zone === (tier ?? "unranked")}
         onDragOver={(e) => {
@@ -308,75 +267,9 @@ function CollectionEditor({
           if (drag) place(drag, tier);
         }}
       >
-        {level ? (
-          <div className={styles.levelHeader} data-tone={level.color}>
-            <input
-              aria-label="Название уровня"
-              maxLength={24}
-              value={level.label}
-              onChange={(e) => editLevel(level.id, { label: e.target.value })}
-            />
-            <select
-              aria-label={"Цвет уровня " + level.label}
-              value={level.color}
-              onChange={(e) =>
-                editLevel(level.id, { color: e.target.value as Level["color"] })
-              }
-            >
-              {levelColors.map((c, i) => (
-                <option key={c} value={c}>
-                  {
-                    [
-                      "Розовый",
-                      "Персиковый",
-                      "Лавандовый",
-                      "Сиреневый",
-                      "Мятный",
-                    ][i]
-                  }
-                </option>
-              ))}
-            </select>
-            <div className={styles.tools}>
-              <button
-                aria-label={"Поднять уровень " + level.label}
-                disabled={levels[0].id === level.id}
-                onClick={() => moveLevel(level.id, -1)}
-              >
-                <ArrowUp size={17} />
-              </button>
-              <button
-                aria-label={"Опустить уровень " + level.label}
-                disabled={levels.at(-1)?.id === level.id}
-                onClick={() => moveLevel(level.id, 1)}
-              >
-                <ArrowDown size={17} />
-              </button>
-              <button
-                aria-label={"Удалить уровень " + level.label}
-                onClick={() => {
-                  setDraft((d) => removeLevel(d, level.id));
-                  setStatus("");
-                }}
-              >
-                <Trash2 size={17} />
-              </button>
-            </div>
-          </div>
-        ) : (
-          <h2>{label}</h2>
-        )}
+        <h2>{label}</h2>
         {group.map((item, index) => itemCard(item, index, group))}
-        {!group.length && (
-          <p className={styles.empty}>
-            Нет объектов{isTier ? " — перетащите или выберите уровень" : ""}.
-          </p>
-        )}
-        {isTier && tier === null && (
-          <button className={s.button} onClick={() => setPicker(true)}>
-            <Plus size={16} /> Добавить объекты
-          </button>
-        )}
+        {!group.length && <p className={styles.empty}>Нет объектов.</p>}
       </div>
     );
   }
@@ -392,116 +285,114 @@ function CollectionEditor({
   }
   return (
     <section className={s.page}>
-      <header className={s.heading}>
-        <h1>
-          {existing
-            ? "Редактирование"
-            : isTier
-              ? "Новый тир-лист"
-              : "Новая подборка"}
-        </h1>
-        <div className={s.row}>
-          <button
-            className={s.button + " " + styles.editorBack}
-            onClick={() => navigate("/collections")}
-          >
-            <ArrowLeft size={17} /> Назад
-          </button>
-          <button className={s.primary} onClick={persist}>
-            Сохранить
-          </button>
-        </div>
-      </header>
-      <div className={s.panel}>
-        <label className={s.field}>
-          Название *
-          <input
-            maxLength={80}
-            value={draft.title}
-            placeholder="Название работы"
-            onChange={(e) => update({ title: e.target.value })}
-          />
-        </label>
-        <label className={s.field}>
-          Описание
-          <textarea
-            rows={2}
-            maxLength={1000}
-            value={draft.description ?? ""}
-            onChange={(e) => update({ description: e.target.value })}
-          />
-        </label>
-        <label className={s.field}>
-          Видимость
-          <select
-            value={draft.visibility}
-            onChange={(e) =>
-              update({ visibility: e.target.value as Collection["visibility"] })
-            }
-          >
-            <option value="private">Только я</option>
-            <option value="friends">Друзья</option>
-            <option value="public">Все</option>
-          </select>
-        </label>
-        <small className={s.muted}>
-          Работа сохраняется на этом устройстве. Публикация в сообществе ещё не
-          подключена.
-        </small>
-      </div>
-      {error && (
-        <p role="alert" className={s.error}>
-          {error}
-        </p>
+      {isTier && (
+        <button
+          className={s.button}
+          style={{ justifySelf: "start" }}
+          onClick={() => navigate("/collections")}
+        >
+          <ArrowLeft size={17} /> Подборки и тир-листы
+        </button>
       )}
-      <div className={s.heading}>
-        <h2>{isTier ? "Уровни" : "Объекты"}</h2>
-        <div className={s.row}>
-          {isTier && (
-            <button
-              className={s.button}
-              onClick={() =>
+      <div className={isTier ? tierStyles.workspace : styles.bundleWorkspace}>
+        <header className={s.heading}>
+          <h1>
+            {existing
+              ? "Редактирование"
+              : isTier
+                ? "Новый тир-лист"
+                : "Новая подборка"}
+          </h1>
+          <div className={s.row}>
+            {!isTier && (
+              <button
+                className={s.button + " " + styles.editorBack}
+                onClick={() => navigate("/collections")}
+              >
+                <ArrowLeft size={17} /> Назад
+              </button>
+            )}
+            <button className={s.primary} onClick={persist}>
+              Сохранить
+            </button>
+          </div>
+        </header>
+        <div className={isTier ? tierStyles.settings : s.panel}>
+          <label className={s.field}>
+            Название *
+            <input
+              maxLength={80}
+              value={draft.title}
+              placeholder="Название работы"
+              onChange={(e) => update({ title: e.target.value })}
+            />
+          </label>
+          <label className={s.field}>
+            Описание
+            <textarea
+              rows={2}
+              maxLength={1000}
+              value={draft.description ?? ""}
+              onChange={(e) => update({ description: e.target.value })}
+            />
+          </label>
+          <label className={s.field}>
+            Видимость
+            <select
+              value={draft.visibility}
+              onChange={(e) =>
                 update({
-                  levels: [
-                    ...levels,
-                    {
-                      id: crypto.randomUUID(),
-                      label: "Новый",
-                      color: levelColors[levels.length % levelColors.length],
-                    },
-                  ],
+                  visibility: e.target.value as Collection["visibility"],
                 })
               }
             >
-              <Plus size={16} /> Уровень
-            </button>
-          )}
-          <button className={s.primary} onClick={() => setPicker(true)}>
-            <Plus size={16} /> Объекты
-          </button>
+              <option value="private">Только я</option>
+              <option value="friends">Друзья</option>
+              <option value="public">Все</option>
+            </select>
+          </label>
+          <small className={s.muted}>
+            Работа сохраняется на этом устройстве. Публикация в сообществе ещё
+            не подключена.
+          </small>
         </div>
+        {error && (
+          <p role="alert" className={s.error}>
+            {error}
+          </p>
+        )}
+        {isTier ? (
+          <TierBoard
+            draft={draft}
+            onChange={update}
+            onAdd={() => setPicker(true)}
+          />
+        ) : (
+          <>
+            <div className={s.heading}>
+              <h2>Объекты</h2>
+              <div className={s.row}>
+                <button className={s.primary} onClick={() => setPicker(true)}>
+                  <Plus size={16} /> Объекты
+                </button>
+              </div>
+            </div>
+            <p className={s.muted}>
+              Приобретено:{" "}
+              {
+                draft.items.filter((i) =>
+                  wishes.some(
+                    (w) =>
+                      w.catalogId === i.catalogId && w.status === "purchased",
+                  ),
+                ).length
+              }
+              /{draft.items.length}
+            </p>
+            {dropGroup(null, "Порядок объектов")}
+          </>
+        )}
       </div>
-      {!isTier && (
-        <p className={s.muted}>
-          Приобретено:{" "}
-          {
-            draft.items.filter((i) =>
-              wishes.some(
-                (w) => w.catalogId === i.catalogId && w.status === "purchased",
-              ),
-            ).length
-          }
-          /{draft.items.length}
-        </p>
-      )}
-      {isTier ? (
-        <>
-          {levels.map((l) => dropGroup(l.id, l.label, l))}
-          {dropGroup(null, "Нераспределённые")}
-        </>
-      ) : (
-        dropGroup(null, "Порядок объектов")
-      )}
       <div className={s.row}>
         <button
           className={s.button}

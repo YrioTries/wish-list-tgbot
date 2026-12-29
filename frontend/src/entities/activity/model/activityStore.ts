@@ -1,3 +1,5 @@
+import { recordAction } from "@/entities/activity-history/model/historyStore";
+import { quizzes } from "./quizzes";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
@@ -111,6 +113,8 @@ export const useActivityStore = create<State>()(
         })),
       finish: (event, answer) => {
         const state = get();
+        if (state.joined.includes(event.id) && !state.completed.includes(event.id) && Number.isInteger(answer) && answer >= 0 && answer < event.answers.length)
+          recordAction({kind:"decision",objectId:event.id,objectType:"event",title:event.title,scope:"public",metadata:{answer,label:event.answers[answer]}});
         if (
           !canCompleteEvent(
             state.joined,
@@ -125,6 +129,7 @@ export const useActivityStore = create<State>()(
           completed: [...state.completed, event.id],
           rewards: [...new Set([...state.rewards, event.reward])],
         });
+        recordAction({kind:"event",objectId:event.id,objectType:"event",title:event.title,scope:"public"});
         return true;
       },
       toggleContact: (id) =>
@@ -169,13 +174,16 @@ export const useActivityStore = create<State>()(
         }));
         return true;
       },
-      saveQuizResult: (id, score) =>
+      saveQuizResult: (id, score) => {
         set((state) => ({
           quizResults: {
             ...state.quizResults,
             [id]: Math.max(state.quizResults[id] ?? 0, score),
           },
-        })),
+        }));
+        const quiz=quizzes.find(q=>q.id===id);
+        if(quiz)recordAction({kind:"quiz",objectId:id,objectType:"quiz",title:quiz.title,scope:"public",metadata:{score,catalogId:quiz.catalogId}});
+      },
     }),
     { name: "wishly-demo-activity" },
   ),

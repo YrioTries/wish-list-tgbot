@@ -1,3 +1,4 @@
+import { recordAction } from "@/entities/activity-history/model/historyStore";
 import { GiftPickerTrigger } from "@/features/gift-picker/GiftPicker";
 import { readGiftParams, filterGiftObjects, clearGiftParams, refinementCount } from "@/entities/gift/model/giftFilters";
 import { useSocial } from "@/features/social/store";
@@ -168,8 +169,18 @@ export function CatalogPage() {
     .filter((o) => !recommended.includes(o))
     .sort((a, b) => popularity.indexOf(a.id) - popularity.indexOf(b.id));
   const [selectedId, open] = useState("");
-  const focus = objects.find((o) => o.id === selectedId);
+  const focus = catalogObjects.find((o) => o.id === selectedId);
   const modal = useRef<HTMLDialogElement>(null);
+  function openObject(id:string){
+    const object=catalogObjects.find(o=>o.id===id);
+    if(!object)return;
+    open(id);
+    if(!modal.current?.open)modal.current?.showModal();
+    recordAction({kind:"view",objectId:id,objectType:"catalog",title:object.title,scope:"private"});
+  }
+  const routeObject=params.get("object");
+  useEffect(()=>{ if(routeObject)openObject(routeObject); },[routeObject]);
+
   function tile(o: (typeof objects)[number]) {
     return (
       <button
@@ -177,8 +188,7 @@ export function CatalogPage() {
         data-hover-card
         key={o.id}
         onClick={() => {
-          open(o.id);
-          modal.current?.showModal();
+          openObject(o.id);
         }}
       >
         <img src={o.image} alt="" loading="lazy" decoding="async" />
@@ -432,7 +442,10 @@ export function CatalogPage() {
           </section>
         </>
       )}
-      <dialog className="catalogModal" ref={modal}>
+      <dialog className="catalogModal" ref={modal} onClose={()=>{
+        open("");
+        if(routeObject)setParams(previous=>{const next=new URLSearchParams(previous);next.delete("object");return next;},{replace:true});
+      }}>
         <button onClick={() => modal.current?.close()}>Закрыть ×</button>
         {focus && (
           <label className={s.field}>

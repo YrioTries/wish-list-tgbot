@@ -1,3 +1,4 @@
+import { ActionHistory } from "./ActionHistory";
 import { useState } from "react";
 import { useDesktopViewport } from "@/shared/lib/responsive/useDesktopViewport";
 import { isMiniAppMode } from "@/shared/lib/telegram";
@@ -227,6 +228,7 @@ export function ProfilePage() {
               </Link>
             ))}
           </div>
+          {!guest && <ActionHistory />}
           {!guest && (
             <div className="box stack">
               <h2>Мои действия</h2>

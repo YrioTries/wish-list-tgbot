@@ -1,3 +1,5 @@
+import { recordAction } from "@/entities/activity-history/model/historyStore"
+import { records } from "@/entities/wish/model/wishStore"
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useWishStore, useWishes } from '@/entities/wish'
@@ -51,7 +53,17 @@ export const useSocial = create<Social>()(
             franchises: [],
             avatar: '',
             wallpaper: 'ruins',
-            patch: (value) => set(value),
+            patch: (value) => {
+                const before=get()
+                set(value)
+                if(!before.guest && !get().guest && value.saved) {
+                    const state=useWishStore.getState()
+                    for(const id of value.saved.filter(id=>!before.saved.includes(id))){
+                        const wish=records(state).find(w=>w.id===id)
+                        if(wish)recordAction({kind:"bookmark",objectId:wish.catalogId??id,objectType:wish.catalogId?"catalog":"wish",title:wish.title,scope:"private",contextId:wish.wishlistId,metadata:{wishId:id}})
+                    }
+                }
+            },
             book: (wish, anonymous) => {
                 const { guest, bookings } = get()
                 if (!guest || wish.status !== 'wanted') return

@@ -1,5 +1,6 @@
+import { recordAction } from "@/entities/activity-history/model/historyStore"
 import { Link, useParams } from 'react-router-dom'
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { ArrowLeft, Send, Check, Pencil } from 'lucide-react'
 import { useSocial, useVisible, type WishComment } from '@/features/social/store'
 import { Save, Actions, Art, money } from '@/features/social/Cards'
@@ -60,6 +61,9 @@ export function WishDetailsPage() {
     const finish = useSocial((state) => state.finish)
     const dialog = useRef<HTMLDialogElement>(null)
     const w = wishes.find((x) => x.id === wishId)
+    useEffect(()=>{
+        if(w&&!guest)recordAction({kind:"view",objectId:w.catalogId??w.id,objectType:w.catalogId?"catalog":"wish",title:w.title,scope:"private"})
+    },[w?.id,w?.catalogId,guest])
     if (!w) return <Link to="/wishlists">Желание недоступно · К спискам</Link>
     const wanted = w.status === 'wanted'
     const obj = getCatalogObject(w.catalogId)

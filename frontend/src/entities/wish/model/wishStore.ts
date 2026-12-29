@@ -1,3 +1,4 @@
+import { recordAction } from "@/entities/activity-history/model/historyStore"
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -40,7 +41,7 @@ interface WishState extends WishData {
 }
 
 const bases = (state: WishData) => activeWishBases(demoWishes, state.created, state.removedIds)
-const records = (state: WishData) => resolveWishes(bases(state), state.overrides)
+export const records = (state: WishData) => resolveWishes(bases(state), state.overrides)
 const listExists = (state: WishData, id: string) => state.lists.some((list) => list.id === id)
 
 export const useWishStore = create<WishState>()(
@@ -69,6 +70,7 @@ export const useWishStore = create<WishState>()(
                     catalogId: catalogId ?? null,
                 }
                 set((state) => ({ created: [...state.created, wish] }))
+                recordAction({kind:"wishlist",objectId:wish.catalogId??id,objectType:wish.catalogId?"catalog":"wish",title:wish.title,scope:get().lists.find(l=>l.id===listId)?.visibility??"private",contextId:listId,metadata:{wishId:id}})
                 return id
             },
             updateWish: (id, draft, placement) => {
@@ -115,10 +117,14 @@ export const useWishStore = create<WishState>()(
                 })
                 return true
             },
-            toggleStatus: (id) =>
+            toggleStatus: (id) => {
+                const before=records(get()).find(w=>w.id===id)
                 set((state) => ({
                     overrides: toggleWishOverride(bases(state), state.overrides, id, 'status'),
-                })),
+                }))
+                if(before?.status==='wanted' && records(get()).find(w=>w.id===id)?.status==='purchased')
+                    recordAction({kind:"received",objectId:before.catalogId??id,objectType:before.catalogId?"catalog":"wish",title:before.title,scope:get().lists.find(l=>l.id===wishlistIdOf(before))?.visibility??"private",contextId:wishlistIdOf(before),metadata:{wishId:id}})
+            },
             toggleFavorite: (id) =>
                 set((state) => ({
                     overrides: toggleWishOverride(bases(state), state.overrides, id, 'favorite'),

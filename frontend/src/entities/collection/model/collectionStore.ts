@@ -1,3 +1,5 @@
+import { recordAction } from "@/entities/activity-history/model/historyStore";
+import { getCatalogObject } from "@/entities/catalog";
 import { create } from "zustand";
 import { normalizeCollection, type Collection } from "./collectionModel";
 const key = "wishly-demo-collections";
@@ -42,6 +44,15 @@ export const useCollectionStore = create<State>((set, get) => {
           ? current.map((c) => (c.id === next.id ? next : c))
           : [...current, next],
       );
+      if(next.kind==="tierlist"){
+        const before=current.find(c=>c.id===next.id);
+        for(const item of next.items){
+          if(!item.tier||before?.items.find(i=>i.catalogId===item.catalogId)?.tier===item.tier)continue;
+          const level=next.levels?.find(l=>l.id===item.tier);
+          const object=getCatalogObject(item.catalogId);
+          if(level&&object)recordAction({kind:"tier",objectId:item.catalogId,objectType:"catalog",title:object.title,scope:next.visibility??"private",contextId:next.id,metadata:{levelId:level.id,level:level.label,collectionTitle:next.title}});
+        }
+      }
     },
     remove: (id) => commit(get().collections.filter((c) => c.id !== id)),
   };
