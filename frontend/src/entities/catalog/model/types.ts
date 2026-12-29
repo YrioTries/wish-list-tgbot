@@ -9,6 +9,10 @@ export interface CatalogObject {
   genres?: readonly string[];
   image: string;
   action: string;
+  /** Optional verified metadata, not inferred from demo illustration or title. */
+  formats?: readonly string[];
+  price?: number;
+  minimumAge?: number;
 }
 
 export interface CatalogProposal {

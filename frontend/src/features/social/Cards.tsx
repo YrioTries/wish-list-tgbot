@@ -1,3 +1,6 @@
+import { getCatalogObject } from '@/entities/catalog'
+import { SearchField } from '@/shared/ui/search-bar/SearchBar'
+import { matchesSearch } from '@/shared/lib/search/searchModel'
 import { useState, useRef, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { observeCardMotion } from '@/shared/lib/card-interactions'
@@ -238,10 +241,13 @@ export function Card({ w }: { w: Wish }) {
 export function Saved() {
     const { guest, wishes } = useVisible()
     const { saved, guestSaved, copies, patch } = useSocial()
-    const items = wishes.filter((w) => (guest ? guestSaved : saved).includes(w.id))
+    const [query, setQuery] = useState('')
+    const allSaved = wishes.filter((w) => (guest ? guestSaved : saved).includes(w.id))
+    const items = allSaved.filter(w => { const object = w.catalogId ? getCatalogObject(w.catalogId) : undefined; return matchesSearch(query, w.title, w.category, ...(object?.genres ?? []), ...(object?.themes ?? [])) })
     return (
         <section className="stack">
             <h1>Закладки</h1>
+            <SearchField value={query} onChange={setQuery} label="Поиск по закладкам" />
             {items.length ? (
                 <div className="tiles">
                     {items.map((w) => (
@@ -249,9 +255,9 @@ export function Saved() {
                     ))}
                 </div>
             ) : (
-                <p>Откройте желание и нажмите на закладку, чтобы вернуться к нему позже.</p>
+                <p role="status">{query.trim() ? 'Ничего не найдено.' : 'Откройте желание и нажмите на закладку, чтобы вернуться к нему позже.'}</p>
             )}
-            {guest && (
+            {guest && !query.trim() && (
                 <>
                     <h2>Мой вишлист</h2>
                     {copies.map((w) => (

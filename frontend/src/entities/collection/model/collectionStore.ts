@@ -1,86 +1,48 @@
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { getCatalogObject } from '@/entities/catalog'
-import { addCollectionItem, moveCollectionItem, tiers } from './collectionModel'
-import type { Collection, Tier } from './collectionModel'
-interface State {
-    collections: Collection[]
-    createCollection: (title: string, kind: Collection['kind']) => string | null
-    rename: (id: string, title: string) => boolean
-    remove: (id: string) => void
-    addItem: (id: string, catalogId: string) => void
-    removeItem: (id: string, catalogId: string) => void
-    moveItem: (id: string, catalogId: string, direction: -1 | 1) => void
-    setTier: (id: string, catalogId: string, tier: Tier) => void
+import { create } from "zustand";
+import { normalizeCollection, type Collection } from "./collectionModel";
+const key = "wishly-demo-collections";
+function load(): Collection[] {
+  try {
+    const stored = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return Array.isArray(stored.state?.collections)
+      ? stored.state.collections.map(normalizeCollection)
+      : [];
+  } catch {
+    return [];
+  }
 }
-export const useCollectionStore = create<State>()(
-    persist(
-        (set, get) => ({
-            collections: [],
-            createCollection: (title, kind) => {
-                const cleaned = title.trim()
-                if (!cleaned || cleaned.length > 80 || !['bundle', 'tierlist'].includes(kind)) return null
-                const id = crypto.randomUUID()
-                set((state) => ({
-                    collections: [...state.collections, { id, title: cleaned, kind, items: [] }],
-                }))
-                return id
-            },
-            rename: (id, title) => {
-                const cleaned = title.trim()
-                if (!cleaned || cleaned.length > 80 || !get().collections.some((item) => item.id === id))
-                    return false
-                set((state) => ({
-                    collections: state.collections.map((item) =>
-                        item.id === id ? { ...item, title: cleaned } : item,
-                    ),
-                }))
-                return true
-            },
-            remove: (id) =>
-                set((state) => ({ collections: state.collections.filter((item) => item.id !== id) })),
-            addItem: (id, catalogId) => {
-                if (getCatalogObject(catalogId))
-                    set((state) => ({
-                        collections: state.collections.map((item) =>
-                            item.id === id
-                                ? { ...item, items: addCollectionItem(item.items, catalogId) }
-                                : item,
-                        ),
-                    }))
-            },
-            removeItem: (id, catalogId) =>
-                set((state) => ({
-                    collections: state.collections.map((item) =>
-                        item.id === id
-                            ? { ...item, items: item.items.filter((entry) => entry.catalogId !== catalogId) }
-                            : item,
-                    ),
-                })),
-            moveItem: (id, catalogId, direction) =>
-                set((state) => ({
-                    collections: state.collections.map((item) =>
-                        item.id === id
-                            ? { ...item, items: moveCollectionItem(item.items, catalogId, direction) }
-                            : item,
-                    ),
-                })),
-            setTier: (id, catalogId, tier) => {
-                if (tiers.includes(tier))
-                    set((state) => ({
-                        collections: state.collections.map((item) =>
-                            item.id === id
-                                ? {
-                                      ...item,
-                                      items: item.items.map((entry) =>
-                                          entry.catalogId === catalogId ? { ...entry, tier } : entry,
-                                      ),
-                                  }
-                                : item,
-                        ),
-                    }))
-            },
-        }),
-        { name: 'wishly-demo-collections', partialize: (state) => ({ collections: state.collections }) },
-    ),
-)
+interface State {
+  collections: Collection[];
+  saveCollection: (collection: Collection) => void;
+  remove: (id: string) => void;
+}
+export const useCollectionStore = create<State>((set, get) => {
+  function commit(collections: Collection[]) {
+    localStorage.setItem(
+      key,
+      JSON.stringify({ state: { collections }, version: 0 }),
+    );
+    set({ collections });
+  }
+  return {
+    collections: load(),
+    saveCollection: (collection) => {
+      const title = collection.title.trim();
+      if (!title || title.length > 80)
+        throw new Error("Введите название до 80 символов.");
+      if (
+        collection.kind === "tierlist" &&
+        collection.levels?.some((l) => !l.label.trim())
+      )
+        throw new Error("Укажите название каждого уровня.");
+      const next = normalizeCollection({ ...collection, title });
+      const current = get().collections;
+      commit(
+        current.some((c) => c.id === next.id)
+          ? current.map((c) => (c.id === next.id ? next : c))
+          : [...current, next],
+      );
+    },
+    remove: (id) => commit(get().collections.filter((c) => c.id !== id)),
+  };
+});

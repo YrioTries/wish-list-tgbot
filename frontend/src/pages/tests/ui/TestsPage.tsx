@@ -1,3 +1,5 @@
+import { SearchField } from '@/shared/ui/search-bar/SearchBar'
+import { matchesSearch } from '@/shared/lib/search/searchModel'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCatalogObject } from '@/entities/catalog'
@@ -81,6 +83,8 @@ function QuizCard({ quiz }: { quiz: Quiz }) {
     )
 }
 export function TestsPage() {
+    const [query, setQuery] = useState('')
+    const visible = quizzes.filter(q => { const object = getCatalogObject(q.catalogId); return matchesSearch(query, q.title, object?.title, object?.category, ...(object?.tags ?? [])) })
     return (
         <section className={s.page}>
             <header className={s.heading}>
@@ -92,8 +96,10 @@ export function TestsPage() {
                     Каталог
                 </Link>
             </header>
+            <SearchField value={query} onChange={setQuery} label="Поиск по тестам" />
+            {!visible.length && <p role="status">Ничего не найдено.</p>}
             <div className={s.grid}>
-                {quizzes.map((quiz) => (
+                {visible.map((quiz) => (
                     <QuizCard key={quiz.id} quiz={quiz} />
                 ))}
             </div>

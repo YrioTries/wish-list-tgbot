@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { SearchField } from '@/shared/ui/search-bar/SearchBar'
+import { matchesSearch } from '@/shared/lib/search/searchModel'
 import { TopicChip, TopicRail, topicCatalogLink } from '@/shared/ui/topic-chip/TopicChip'
 import { Link } from 'react-router-dom'
 import { demoEvents, demoPeople, eventMatch, useActivityStore } from '@/entities/activity'
@@ -122,26 +124,29 @@ function EventCard({ event }: { event: EventDefinition }) {
 }
 
 export function EventsPage() {
+    const [query, setQuery] = useState('')
     const interests = useActivityStore((state) => state.profile.interests)
     const activities = useActivityStore((state) => state.activities)
-    const sorted = [...demoEvents].sort(
+    const sorted = demoEvents.filter(event => matchesSearch(query, event.title, event.description, ...event.tags)).sort(
         (a, b) => eventMatch(b, interests, activities).score - eventMatch(a, interests, activities).score,
     )
     return (
         <section className={s.page}>
             <header className={s.heading}>
                 <div>
-                    <h1>Ивенты</h1>
+                    <h1>События</h1>
                     <p>Авторские приключения по интересам и отмеченным действиям.</p>
                 </div>
                 <Link className={s.button} to="/profile?edit=1">
                     Мои интересы
                 </Link>
             </header>
+            <SearchField value={query} onChange={setQuery} label="Поиск по событиям" />
             <p className={s.notice + " " + s.navigationSurface}>
                 Демо: сценарии проходят локально, в одиночку. Реальные группы, совместные решения и подбор
                 людей с такими же действиями будут работать после серверной интеграции.
             </p>
+            {!sorted.length && <p role="status">Ничего не найдено.</p>}
             <div className={s.grid}>
                 {sorted.map((event) => (
                     <EventCard key={event.id} event={event} />

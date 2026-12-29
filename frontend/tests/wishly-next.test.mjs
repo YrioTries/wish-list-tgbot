@@ -496,3 +496,57 @@ test("catalog themes are independent from persisted social tags and are searchab
   assert.deepEqual(findCatalog([obj],"мифология"),[obj]);
   assert.deepEqual(obj.tags,["Магия","Книги","Фэнтези"]);
 });
+
+import { defaultLevels, addCollectionItems, normalizeCollection, removeLevel, placeCollectionItem, copyTierTemplate } from '../src/entities/collection/model/collectionModel.ts'
+import { emptyGiftFilters, normalizeGiftFilters, giftFilterError, giftParams, readGiftParams, clearGiftParams, filterGiftObjects } from '../src/entities/gift/model/giftFilters.ts'
+import { visibleFriendGifts } from '../src/entities/gift/model/friendGiftModel.ts'
+test('global search is limited to home and the wishlist overview', () => {
+    for (const desktop of [true,false]) {
+        assert.equal(hasLayoutSearch('/wishlists',desktop,false),true)
+        assert.equal(hasLayoutSearch('/wishlists',desktop,false,true),false)
+        for(const path of ['/events','/saved','/collections','/collections/new/tierlist','/collections/x/edit','/tests','/chats','/gifts','/settings','/wishlists/wishes/a']) assert.equal(hasLayoutSearch(path,desktop,false),false)
+    }
+})
+test('new tiers are pastel and legacy assignments survive; batch add is unranked and unique', () => {
+    const original={id:'a',kind:'tierlist',title:'Test',items:[{catalogId:'x',tier:'A'}]}
+    const migrated=normalizeCollection(original)
+    assert.equal(migrated.visibility,'private')
+    assert.deepEqual(migrated.levels.map(l=>l.label),['S','A','B','C','D'])
+    const items=addCollectionItems(migrated.items,['x','y','z','y'])
+    assert.deepEqual(items,[{catalogId:'x',tier:'A'},{catalogId:'y',tier:null},{catalogId:'z',tier:null}])
+    const ranked=placeCollectionItem(items,'z','A','x')
+    assert.deepEqual(ranked.map(i=>i.catalogId),['z','x','y'])
+    assert.deepEqual(removeLevel({...migrated,items:ranked},'A').items.map(i=>i.tier),[null,null,null])
+    const template=copyTierTemplate({...migrated,items:ranked},'new')
+    assert.equal(template.id,'new');assert.equal(template.items[0].tier,null)
+    assert.equal(ranked[0].tier,'A')
+    assert.notEqual(template.levels,migrated.levels)
+})
+test('gift refinements clear only descendants and round-trip through catalog URL', () => {
+    const all={...emptyGiftFilters(),interests:['Игры','Книги'],refinements:{gameType:['Видеоигры','Настольные игры'],videoGenre:['RPG'],boardType:['Карточные'],bookGenre:['Фэнтези']},age:'18',gender:'female',min:'0',max:'100'}
+    const reduced=normalizeGiftFilters({...all,refinements:{...all.refinements,gameType:['Настольные игры']}})
+    assert.deepEqual(reduced.refinements,{gameType:['Настольные игры'],boardType:['Карточные'],bookGenre:['Фэнтези']})
+    const after=normalizeGiftFilters({...reduced,interests:['Книги']})
+    assert.deepEqual(after.refinements,{bookGenre:['Фэнтези']})
+    const params=giftParams(all,'  руины ',new URLSearchParams('genre=Фэнтези'))
+    assert.equal(params.get('q'),'руины')
+    assert.deepEqual(readGiftParams(params),normalizeGiftFilters(all))
+    assert.equal(clearGiftParams(params).get('genre'),'Фэнтези')
+    assert.equal(clearGiftParams(params).has('gift'),false)
+    assert.ok(giftFilterError({...all,age:'-1'}))
+    assert.ok(giftFilterError({...all,age:'1.5'}))
+    assert.ok(giftFilterError({...all,min:'101'}))
+})
+test('gift filtering uses actual metadata, OR across interests and no gender stereotyping',()=>{
+    const make=(id,category,extra={})=>({id,title:id,category,tags:[],image:'',description:'',action:'',...extra})
+    const objects=[make('v','Видеоигры',{genres:['RPG'],price:20}),make('b','Настольные игры',{formats:['Карточные'],price:30}),make('book','Книги',{genres:['Фэнтези'],price:40,minimumAge:18}),make('unknown','Книги',{genres:['Фэнтези']})]
+    const f={...emptyGiftFilters(),interests:['Игры','Книги'],refinements:{gameType:['Видеоигры','Настольные игры'],videoGenre:['RPG'],boardType:['Карточные'],bookGenre:['Фэнтези']}}
+    assert.equal(filterGiftObjects(objects,f).length,4)
+    assert.deepEqual(filterGiftObjects(objects,{...f,age:'12',max:'40',gender:'female'}).map(o=>o.id),['v','b'])
+    assert.deepEqual(filterGiftObjects(objects,{...f,gender:'male'}),filterGiftObjects(objects,{...f,gender:'female'}))
+})
+test('friend gift feed excludes private, deleted, purchased and sorts by original date',()=>{
+    const g=(id,createdAt,extra={})=>({id,createdAt,title:id,author:'friend',booking:'available',status:'wanted',visibility:'friends',...extra})
+    const old=g('old','2025-01-01'),recent=g('recent','2025-01-02',{booking:'taken'})
+    assert.deepEqual(visibleFriendGifts([old,recent,g('private','2025-01-03',{visibility:'private'}),g('deleted','2025-01-04',{status:'deleted'}),g('received','2025-01-05',{status:'purchased'})]).map(x=>x.id),['recent','old'])
+})

@@ -72,7 +72,7 @@ summary {
     border: 1px solid var(--color-border);
     border-radius: 13px;
     padding: 10px 14px;
-    background: var(--color-surface);
+    background: var(--color-navigation);
 }
 input,
 select {
@@ -402,7 +402,7 @@ dialog article {
 }
 .catalogSearch {
     border-radius: 15px;
-    background: var(--color-surface);
+    background: var(--color-navigation);
     padding: 5px 12px;
     gap: 4px;
     border: 1px solid var(--color-border);

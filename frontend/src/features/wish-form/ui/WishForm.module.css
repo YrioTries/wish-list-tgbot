@@ -37,7 +37,7 @@
 .field select,
 .field textarea {
     border: 1px solid var(--color-border);
-    background: var(--control-surface, var(--color-surface));
+    background: var(--control-surface, var(--color-navigation));
 }
 .field textarea {
     resize: vertical;
@@ -89,7 +89,7 @@
 }
 .cancel {
     color: var(--color-text);
-    background: var(--color-surface);
+    background: var(--color-navigation);
 }
 @media (max-width: 560px) {
     .row {

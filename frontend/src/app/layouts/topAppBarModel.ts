@@ -18,7 +18,7 @@ const topLevel: Record<string, { title: string; mode: TopBarMode; replaceHeading
     '/saved': { title: 'Закладки', mode: 'collapsible', replaceHeading: true },
     '/gifts': { title: 'Подарки', mode: 'collapsible', replaceHeading: true },
     '/tests': { title: 'Тесты', mode: 'collapsible', replaceHeading: true },
-    '/collections': { title: 'Подборки', mode: 'collapsible' },
+    '/collections': { title: 'Подборки и тир-листы', mode: 'collapsible', replaceHeading: true },
     '/chats': { title: 'Чаты', mode: 'compact' },
     '/search': { title: 'Поиск', mode: 'compact', replaceHeading: true },
 }
@@ -59,6 +59,9 @@ export function resolveMiniScreen({
             notifications: false,
             replaceHeading: true,
         }
+    }
+    if (/^\/collections\/(new\/[^/]+|[^/]+\/edit)$/.test(path)) {
+        return { ...defaults, title: path.endsWith('/edit') ? 'Редактирование' : path.endsWith('tierlist') ? 'Новый тир-лист' : 'Новая подборка', mode: 'compact', backTo: '/collections', notifications: false, settings: false, replaceHeading: true }
     }
     if (path === '/create') {
         return {

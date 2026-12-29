@@ -1,3 +1,5 @@
+import { GiftPickerTrigger } from "@/features/gift-picker/GiftPicker";
+import { readGiftParams, filterGiftObjects, clearGiftParams, refinementCount } from "@/entities/gift/model/giftFilters";
 import { useSocial } from "@/features/social/store";
 import { TopicChip, TopicRail } from "@/shared/ui/topic-chip/TopicChip";
 import { series } from "@/features/social/series";
@@ -117,11 +119,13 @@ export function CatalogPage() {
     : (preferredWishlist(lists)?.id ?? DEFAULT_WISHLIST_ID);
   const interests = useActivityStore((s) => s.profile.interests);
   const favorites = useSocial((s) => s.franchises);
-  const objects = filterCatalogObjects(
+  const gift = readGiftParams(params);
+  const filteredObjects = filterCatalogObjects(
     findCatalog(catalogObjects, query),
     filters,
     series,
   );
+  const objects = gift ? filterGiftObjects(filteredObjects, gift) : filteredObjects;
   const possibleDuplicates =
     title.trim().length >= 3
       ? [...catalogObjects, ...proposals]
@@ -159,7 +163,7 @@ export function CatalogPage() {
     )
     .sort((a, b) => score(b) - score(a))
     .slice(0, 6);
-  const browse = !query.trim() && !filterCount;
+  const browse = !query.trim() && !filterCount && !gift;
   const popular = objects
     .filter((o) => !recommended.includes(o))
     .sort((a, b) => popularity.indexOf(a.id) - popularity.indexOf(b.id));
@@ -342,6 +346,15 @@ export function CatalogPage() {
         filters={filters}
         onChange={toggleFilter}
       />
+      {gift && <section className={s.panel} aria-label="Подбор подарка">
+        <div className={s.heading}><h2>Подбор подарка</h2><div className={s.row}>
+          <GiftPickerTrigger className={s.button} initial={gift} initialQuery={query} previous={params}>Изменить параметры</GiftPickerTrigger>
+          <button type="button" className={s.button} onClick={()=>setParams(p=>clearGiftParams(p))}>Сбросить подбор</button>
+        </div></div>
+        <p className={s.muted}>{[...gift.interests, refinementCount(gift)?'Уточнений: '+refinementCount(gift):'', gift.age!==''?'Возраст: '+gift.age:'',gift.gender?'Пол: '+(gift.gender==='male'?'Мужской':'Женский'):'',gift.min!==''?'От '+gift.min+' ₽':'',gift.max!==''?'До '+gift.max+' ₽':''].filter(Boolean).join(' · ') || 'Все направления'}</p>
+        {(gift.min!==''||gift.max!=='')&&<p className={s.notice}>Объекты без подтверждённой цены не включены в результаты с бюджетом.</p>}
+        {gift.age!==''&&<p className={s.muted}>Учитывается известный минимальный возраст; неизвестная возрастная пригодность не подтверждена.</p>}
+      </section>}
       {message && <p role="status">{message}</p>}
       {browse ? (
         <>

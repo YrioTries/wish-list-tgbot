@@ -22,12 +22,9 @@ export function matchesSearch(query: string, ...fields: (string | undefined)[]) 
 }
 
 /** Keep dedicated forms and fullscreen content free of the global search bar. */
-export function hasLayoutSearch(pathname: string, desktop: boolean, guest: boolean) {
+export function hasLayoutSearch(pathname: string, _desktop: boolean, guest: boolean, listOpen = false) {
     const path = pathname.replace(/\/+$/, '') || '/'
-    if (guest || ['/profile', '/create', '/catalog', '/search'].includes(path) || /\/wishlists\/wishes\/[^/]+\/edit$/.test(path)) {
-        return false
-    }
-    return desktop || !/^\/wishlists\/wishes\/[^/]+$/.test(path)
+    return !guest && (path === '/' || (path === '/wishlists' && !listOpen))
 }
 
 export type SearchFilter = 'all' | 'wishes' | 'catalog'

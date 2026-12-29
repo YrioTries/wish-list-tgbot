@@ -1,3 +1,4 @@
+import { matchesSearch } from "@/shared/lib/search/searchModel";
 import { SearchField } from "@/shared/ui/search-bar/SearchBar";
 import { Link, useSearchParams } from "react-router-dom";
 import { useState, useRef } from "react";
@@ -154,7 +155,7 @@ function Grid({ all, guest, id }: { all: Wish[]; guest: boolean; id: string }) {
   const subset = active.filter(
     (w) =>
       (!category || w.category === category) &&
-      w.title.toLowerCase().includes(query.toLowerCase()),
+      matchesSearch(query, w.title),
   );
   const filtered = subset.filter(
     (w) =>
@@ -334,11 +335,8 @@ function Grid({ all, guest, id }: { all: Wish[]; guest: boolean; id: string }) {
         </div>
       </div>
       {!filtered.length && <p>По этим условиям желаний нет.</p>}
-      {!filtered.length && category && subset.length > 0 && (
-        <h2>В этой категории за пределами бюджета или без цены</h2>
-      )}
       <div className={rows ? "tiles rows" : "tiles"}>
-        {(filtered.length || !category ? filtered : subset).map((w) => (
+        {filtered.map((w) => (
           <Card key={w.id} w={w} />
         ))}
       </div>

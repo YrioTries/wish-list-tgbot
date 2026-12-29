@@ -1,176 +1,157 @@
-import { useState } from 'react'
-import { TopicChip, TopicRail, topicCatalogLink } from '@/shared/ui/topic-chip/TopicChip'
-import { Link } from 'react-router-dom'
-import { catalogObjects, getCatalogObject, interestTags, rankCatalogGifts } from '@/entities/catalog'
-import { demoFriendGifts, useGiftStore } from '@/entities/gift'
-import s from '@/shared/ui/discovery/Discovery.module.css'
-
-function Finder() {
-    const [tags, setTags] = useState<string[]>([])
-    const ranked = rankCatalogGifts(catalogObjects, tags)
-    return (
-        <section className={s.section}>
-            <div className={s.panel}>
-                <h2>Подобрать подарок</h2>
-                <p className={s.muted}>
-                    Выбери интересы того, кому ищешь подарок. У него необязательно должен быть профиль.
-                </p>
-                <TopicRail label="Интересы для подарка" wrap>
-                    {interestTags.map((tag) => (
-                        <TopicChip
-                            key={tag}
-                            label={tag}
-                            pressed={tags.includes(tag)}
-                            onClick={() =>
-                                setTags((current) =>
-                                    current.includes(tag)
-                                        ? current.filter((item) => item !== tag)
-                                        : [...current, tag],
-                                )
-                            }
-                        />
-                    ))}
-                </TopicRail>
-                <p className={s.notice}>
-                    Демо учитывает только связи между интересами в небольшом каталоге. Реальной статистики
-                    групп, пола и возрастов пока нет.
-                </p>
-            </div>
-            {!tags.length ? (
-                <p className={s.muted}>Выбери хотя бы один интерес, чтобы начать.</p>
-            ) : ranked.length === 0 ? (
-                <p className={s.panel}>Пока нет подходящих вариантов.</p>
-            ) : (
-                <div className={s.grid}>
-                    {ranked.map(({ object, direct, indirect }) => (
-                        <article className={s.card} key={object.id} data-hover-card>
-                            <img className={s.image} src={object.image} alt="" loading="lazy" />
-                            <div className={s.content}>
-                                <h3>{object.title}</h3>
-                                {direct.length > 0 && (
-                                    <>
-                                        <p>Прямое совпадение</p>
-                                        <TopicRail wrap>
-                                            {direct.map((tag) => (
-                                                <TopicChip key={tag} label={tag} to={topicCatalogLink(tag)} />
-                                            ))}
-                                        </TopicRail>
-                                    </>
-                                )}
-                                {indirect.length > 0 && (
-                                    <>
-                                        <p className={s.muted}>Связанные темы</p>
-                                        <TopicRail wrap>
-                                            {indirect.map((tag) => (
-                                                <TopicChip key={tag} label={tag} to={topicCatalogLink(tag)} />
-                                            ))}
-                                        </TopicRail>
-                                    </>
-                                )}
-                                <Link
-                                    to={`/search?q=${encodeURIComponent(object.title)}`}
-                                    className={s.button}
-                                >
-                                    Найти карточку
-                                </Link>
-                            </div>
-                        </article>
-                    ))}
-                </div>
-            )}
-        </section>
-    )
-}
-
-function ReservationDemo() {
-    const [anonymous, setAnonymous] = useState(false)
-    const reservations = useGiftStore((state) => state.reservations)
-    const reserve = useGiftStore((state) => state.reserve)
-    const cancel = useGiftStore((state) => state.cancel)
-    return (
-        <section className={s.section}>
-            <div className={s.panel}>
-                <h2>Желания друзей</h2>
-                <p className={s.notice}>
-                    Учебные профили и локальная бронь. Эти действия не уведомляют людей и не защищены от
-                    одновременного бронирования на разных устройствах.
-                </p>
-                <label className={s.row}>
-                    <input
-                        type="checkbox"
-                        checked={anonymous}
-                        onChange={(event) => setAnonymous(event.target.checked)}
-                    />{' '}
-                    Забронировать анонимно
-                </label>
-            </div>
-            <div className={s.grid}>
-                {demoFriendGifts.map((gift) => {
-                    const object = getCatalogObject(gift.catalogId)
-                    const reservation = reservations.find((item) => item.giftId === gift.id)
-                    if (!object) return null
-                    return (
-                        <article key={gift.id} className={s.card} data-hover-card>
-                            <img src={object.image} alt="" className={s.image} />
-                            <div className={s.content}>
-                                <span className={s.muted}>Желание: {gift.owner} (демо)</span>
-                                <h3>{object.title}</h3>
-                                {reservation ? (
-                                    <>
-                                        <p className={s.success}>
-                                            Забронировано тобой{reservation.anonymous ? ' анонимно' : ''}
-                                        </p>
-                                        <button
-                                            type="button"
-                                            className={s.button}
-                                            onClick={() => cancel(gift.id)}
-                                        >
-                                            Отменить бронь
-                                        </button>
-                                    </>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        className={s.primary}
-                                        onClick={() => reserve(gift.id, anonymous)}
-                                    >
-                                        Забронировать
-                                    </button>
-                                )}
-                            </div>
-                        </article>
-                    )
-                })}
-            </div>
-        </section>
-    )
-}
+import { useEffect, useState } from "react";
+import { Gift } from "lucide-react";
+import { GiftPickerTrigger } from "@/features/gift-picker/GiftPicker";
+import {
+  getFriendGiftSource,
+  visibleFriendGifts,
+  type FriendGift,
+  type FriendGiftSnapshot,
+} from "@/entities/gift/model/friendGiftModel";
+import { TopicChip, TopicRail } from "@/shared/ui/topic-chip/TopicChip";
+import s from "@/shared/ui/discovery/Discovery.module.css";
 export function GiftsPage() {
-    const [tab, setTab] = useState<'finder' | 'friends'>('finder')
-    return (
-        <section className={s.page}>
-            <header className={s.heading}>
-                <h1>Подарки</h1>
-            </header>
-            <div className={s.row}>
-                <button
-                    type="button"
-                    className={s.button}
-                    aria-pressed={tab === 'finder'}
-                    onClick={() => setTab('finder')}
+  const source = getFriendGiftSource();
+  const [tab, setTab] = useState<"feed" | "reservations">("feed");
+  const [snapshot, setSnapshot] = useState<FriendGiftSnapshot>({
+    wishes: [],
+    reservations: [],
+  });
+  const [loading, setLoading] = useState(Boolean(source));
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    if (!source) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
+    source
+      .load(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setSnapshot(result);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError("Не удалось загрузить подарки.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [source, revision]);
+  async function action(gift: FriendGift) {
+    if (!source || busy) return;
+    setBusy(gift.id);
+    setError("");
+    try {
+      if (gift.booking === "mine") await source.cancelReservation(gift.id);
+      else await source.reserveAnonymous(gift.id);
+      setRevision((i) => i + 1);
+    } catch {
+      setError("Не удалось изменить бронирование. Обновите список.");
+    } finally {
+      setBusy("");
+    }
+  }
+  const items =
+    tab === "feed"
+      ? visibleFriendGifts(snapshot.wishes)
+      : visibleFriendGifts(snapshot.reservations).filter(
+          (g) => g.booking === "mine",
+        );
+  return (
+    <section className={s.page}>
+      <header className={s.heading}>
+        <h1>Подарки</h1>
+        <GiftPickerTrigger>
+          <Gift size={18} /> Подобрать подарок
+        </GiftPickerTrigger>
+      </header>
+      <TopicRail wrap label="Раздел подарков">
+        <TopicChip
+          label="Новые желания друзей"
+          pressed={tab === "feed"}
+          onClick={() => setTab("feed")}
+        />
+        <TopicChip
+          label="Мои бронирования"
+          pressed={tab === "reservations"}
+          onClick={() => setTab("reservations")}
+        />
+      </TopicRail>
+      {!source && (
+        <p className={s.notice}>
+          Лента друзей и бронирования будут доступны после подключения сервера.
+          Подбор подарка уже работает в каталоге.
+        </p>
+      )}
+      {error && (
+        <div role="alert" className={s.notice}>
+          {error}{" "}
+          <button
+            className={s.button}
+            onClick={() => setRevision((i) => i + 1)}
+          >
+            Обновить
+          </button>
+        </div>
+      )}
+      {loading ? (
+        <p role="status">Загрузка…</p>
+      ) : !items.length ? (
+        <p role="status" className={s.muted}>
+          {tab === "feed"
+            ? "Нет новых доступных желаний друзей."
+            : "У вас пока нет бронирований."}
+        </p>
+      ) : (
+        <div className={s.grid}>
+          {items.map((g) => (
+            <article key={g.id} className={s.card}>
+              {g.image ? (
+                <img className={s.image} src={g.image} alt="" loading="lazy" />
+              ) : (
+                <div
+                  className={s.image}
+                  style={{ display: "grid", placeItems: "center" }}
                 >
-                    Подобрать
-                </button>
-                <button
-                    type="button"
-                    className={s.button}
-                    aria-pressed={tab === 'friends'}
-                    onClick={() => setTab('friends')}
-                >
-                    Друзья и брони
-                </button>
-            </div>
-            {tab === 'finder' ? <Finder /> : <ReservationDemo />}
-        </section>
-    )
+                  <Gift size={42} />
+                </div>
+              )}
+              <div className={s.content}>
+                <small>
+                  {g.author} ·{" "}
+                  {new Date(g.createdAt).toLocaleDateString("ru-RU")}
+                </small>
+                <h3>{g.title}</h3>
+                <strong>
+                  {g.price == null
+                    ? "Цена не указана"
+                    : g.price.toLocaleString("ru-RU") + " ₽"}
+                </strong>
+                <p className={s.muted}>
+                  {g.booking === "mine"
+                    ? "Забронировано вами анонимно"
+                    : g.booking === "taken"
+                      ? "Уже забронировано"
+                      : "В списке желаний"}
+                </p>
+                {g.booking !== "taken" && (
+                  <button
+                    className={g.booking === "mine" ? s.button : s.primary}
+                    disabled={Boolean(busy) || loading}
+                    onClick={() => action(g)}
+                  >
+                    {g.booking === "mine"
+                      ? "Отменить бронь"
+                      : "Забронировать анонимно"}
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }

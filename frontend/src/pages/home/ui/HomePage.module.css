@@ -140,11 +140,10 @@
         gap: 20px;
     }
     :global([data-mini-app='true']) .quickActions {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 9px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 7px;
     }
-    :global([data-mini-app='true']) .action[data-shortcut='/catalog'],
-    :global([data-mini-app='true']) .action[data-shortcut='/gifts'] {
+    :global([data-mini-app='true']) .action[data-shortcut='/catalog'] {
         display: none;
     }
     :global([data-mini-app='true']) .action {
@@ -157,3 +156,6 @@
         border-radius: 15px;
     }
 }
+
+button.action { border:0; padding:0; background:transparent; color:var(--color-text); }
+@media(min-width:1024px) { button.action { padding:8px 6px; } button.action:has(.peach) { background:var(--color-peach); color:var(--brand-thorn-crown); } }

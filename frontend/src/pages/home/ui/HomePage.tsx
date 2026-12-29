@@ -9,6 +9,7 @@ import {
 import { TopicChip } from "@/shared/ui/topic-chip/TopicChip";
 import { InterestPreview } from "@/shared/ui/interest-picker/InterestPicker";
 import { useActivityStore } from "@/entities/activity";
+import { GiftPickerTrigger } from "@/features/gift-picker/GiftPicker";
 import { Link } from "react-router-dom";
 
 import { filterAndSortWishes, useWishes } from "@/entities/wish";
@@ -45,7 +46,11 @@ export function HomePage() {
       <EventBanner {...demoEvent} />
 
       <nav className={styles.quickActions} aria-label="Быстрые действия">
-        {quickActions.map(({ label, path, icon: Icon, color }) => (
+        {quickActions.map(({ label, path, icon: Icon, color }) => path === '/gifts' ? (
+          <GiftPickerTrigger key={path} className={styles.action} shortcut={path}>
+            <span className={`${styles.actionIcon} ${styles[color]}`}><Icon size={26} strokeWidth={1.8} aria-hidden="true" /></span><span>{label}</span>
+          </GiftPickerTrigger>
+        ) : (
           <Link
             key={path}
             to={path}
