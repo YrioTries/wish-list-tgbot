@@ -127,3 +127,17 @@
 :global([data-mini-app="true"]) .dialog footer {
   padding-bottom: calc(16px + var(--mini-safe-bottom, 0px));
 }
+
+.dialog[data-centered="true"],
+:global([data-mini-app="true"]) .dialog[data-centered="true"] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100vw - 32px));
+  height: max-content;
+  max-height: min(85dvh, 550px);
+  border-radius: 16px;
+}
+.dialog[data-centered="true"] footer {
+  padding: 16px;
+}

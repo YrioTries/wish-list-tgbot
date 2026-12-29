@@ -7,12 +7,14 @@ export function AdaptiveDialog({
   footer,
   onClose,
   drawer = false,
+  centered = false,
 }: {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
   onClose: () => void;
   drawer?: boolean;
+  centered?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -30,6 +32,7 @@ export function AdaptiveDialog({
       aria-label={title}
       className={s.dialog}
       data-drawer={drawer}
+      data-centered={centered}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

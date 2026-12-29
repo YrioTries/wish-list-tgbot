@@ -14,6 +14,8 @@ interface TelegramWebApp {
     setHeaderColor?: (color: string) => void
     setBackgroundColor?: (color: string) => void
     setBottomBarColor?: (color: string) => void
+    enableClosingConfirmation?: () => void
+    disableClosingConfirmation?: () => void
     BackButton?: TelegramBackButton
 }
 
@@ -142,6 +144,30 @@ export function bindTelegramBack(callback?: () => void, onVisibleChange?: (visib
             button.hide()
         } catch {
             // The host may not implement BackButton.
+        }
+    }
+}
+
+
+// Telegram can close the WebView without a browser navigation event.
+export function bindTelegramClosingConfirmation() {
+    let cancelled = false
+    let enabledHost: TelegramWebApp | undefined
+    void connectTelegram().then((app) => {
+        if (cancelled || !app?.enableClosingConfirmation || !app.disableClosingConfirmation) return
+        try {
+            app.enableClosingConfirmation()
+            enabledHost = app
+        } catch {
+            // Hosts lacking closing confirmation still use the in-app navigation guard.
+        }
+    })
+    return () => {
+        cancelled = true
+        try {
+            enabledHost?.disableClosingConfirmation?.()
+        } catch {
+            // Older clients may not implement closing confirmation.
         }
     }
 }

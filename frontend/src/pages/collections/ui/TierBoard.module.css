@@ -20,6 +20,11 @@
   gap: 12px;
   min-width: 0;
   --tile-size: clamp(60px, 8vw, 91px);
+  --tier-label-scale: 1;
+  --tier-controls-width: 32px;
+  --tier-label-render-width: calc(
+    var(--tier-label-width, 92px) * var(--tier-label-scale)
+  );
 }
 .board:focus {
   outline: none;
@@ -53,7 +58,16 @@
 .level {
   min-height: calc(var(--tile-size) + 12px);
   display: grid;
-  grid-template-columns: minmax(60px, 92px) minmax(0, 1fr);
+  position: relative;
+  grid-template-columns:
+    min(
+      var(--tier-label-render-width),
+      max(
+        0px,
+        calc(100% - var(--tile-size) - var(--tier-controls-width) - 12px)
+      )
+    )
+    minmax(0, 1fr) var(--tier-controls-width);
   align-items: stretch;
   min-width: 0;
 }
@@ -61,15 +75,117 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 5px;
+  position: relative;
+  padding: 5px 8px;
   min-width: 0;
 }
 .label strong {
   font-size: clamp(16px, 2vw, 25px);
-  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+  line-height: 1.25;
   text-align: center;
+}
+.label strong[data-long-label="true"] {
+  font-size: clamp(14px, calc(var(--tier-label-render-width) / 6.5), 25px);
+}
+.separator {
+  position: absolute;
+  z-index: 2;
+  right: -6px;
+  inset-block: 0;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.separator::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  transition: background 160ms ease;
+}
+.separator:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.board[data-resizing="true"] .separator::after {
+  background: color-mix(in srgb, currentColor 60%, transparent);
+}
+.board[data-resizing="true"] {
+  cursor: col-resize;
+  user-select: none;
+}
+.levelControls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  gap: 4px;
+  padding: 4px 3px;
+  min-width: 0;
+}
+.levelHandle {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: color-mix(in srgb, black 12%, transparent);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: background 160ms ease;
+}
+.levelHandle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.level[data-level-moving="true"] {
+  opacity: 0.48;
+  cursor: grabbing;
+}
+.level[data-level-moving="true"] .levelHandle,
+.levelHandle:active {
+  cursor: grabbing;
+}
+.level[data-level-insert="before"]::before,
+.level[data-level-insert="after"]::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  pointer-events: none;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-bg);
+}
+.level[data-level-insert="before"]::before {
+  top: -5px;
+}
+.level[data-level-insert="after"]::after {
+  bottom: -5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .levelHandle:hover {
+    background: color-mix(in srgb, black 6%, transparent);
+    color: inherit;
+  }
+  .separator:hover::after {
+    background: color-mix(in srgb, currentColor 50%, transparent);
+  }
 }
 .menuAnchor {
   position: relative;
@@ -290,12 +406,10 @@
 @media (max-width: 650px) {
   .board {
     --tile-size: clamp(54px, 17vw, 74px);
+    --tier-label-scale: 0.58695652;
   }
   .ranking {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .level {
-    grid-template-columns: 54px minmax(0, 1fr);
   }
   .trash {
     display: none;

@@ -22,6 +22,8 @@ import {
   type Collection,
   type CollectionItem,
 } from "@/entities/collection";
+import { bindTelegramClosingConfirmation } from "@/shared/lib/telegram";
+import { AdaptiveDialog } from "@/shared/ui/adaptive-dialog/AdaptiveDialog";
 import { TierBoard } from "./TierBoard";
 import tierStyles from "./TierBoard.module.css";
 import { CollectionPicker } from "./CollectionPicker";
@@ -75,12 +77,6 @@ function CollectionEditor({
       currentLocation.pathname !== nextLocation.pathname,
   );
   useEffect(() => {
-    if (blocker.state === "blocked") {
-      if (window.confirm("Выйти без сохранения изменений?")) blocker.proceed();
-      else blocker.reset();
-    }
-  }, [blocker]);
-  useEffect(() => {
     if (!dirty) return;
     const listener = (e: BeforeUnloadEvent) => {
       if (!skip.current) {
@@ -89,7 +85,11 @@ function CollectionEditor({
       }
     };
     window.addEventListener("beforeunload", listener);
-    return () => window.removeEventListener("beforeunload", listener);
+    const unbindTelegram = bindTelegramClosingConfirmation();
+    return () => {
+      window.removeEventListener("beforeunload", listener);
+      unbindTelegram();
+    };
   }, [dirty]);
   const navigate = useNavigate();
   const save = useCollectionStore((state) => state.saveCollection);
@@ -274,15 +274,21 @@ function CollectionEditor({
       </div>
     );
   }
-  function persist() {
+  function saveDraft(): boolean {
     try {
       save(draft);
-      skip.current = true;
       setBaseline(JSON.stringify(draft));
-      navigate("/collections", { replace: true });
+      setError("");
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : "Не удалось сохранить работу.");
+      return false;
     }
+  }
+  function persist() {
+    if (!saveDraft()) return;
+    skip.current = true;
+    navigate("/collections", { replace: true });
   }
   return (
     <section className={s.page}>
@@ -457,6 +463,46 @@ function CollectionEditor({
         </label>
       )}
       {status && <p role="status">{status}</p>}
+      {blocker.state === "blocked" && (
+        <AdaptiveDialog
+          title="Сохранить изменения?"
+          centered
+          onClose={() => blocker.reset()}
+          footer={
+            <>
+              <button
+                type="button"
+                className={s.button}
+                onClick={() => {
+                  skip.current = true;
+                  blocker.proceed();
+                }}
+              >
+                Не сохранять
+              </button>
+              <button
+                type="button"
+                className={s.primary}
+                onClick={() => {
+                  if (saveDraft()) {
+                    skip.current = true;
+                    blocker.proceed();
+                  }
+                }}
+              >
+                Сохранить
+              </button>
+            </>
+          }
+        >
+          <p>Перед выходом можно сохранить внесённые изменения.</p>
+          {error && (
+            <p role="alert" className={s.error}>
+              {error}
+            </p>
+          )}
+        </AdaptiveDialog>
+      )}
       {picker && (
         <CollectionPicker
           existing={draft.items.map((i) => i.catalogId)}

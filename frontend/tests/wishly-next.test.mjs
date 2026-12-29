@@ -590,3 +590,29 @@ test('matching projection rejects unauthorized participants, private actions and
     assert.deepEqual(result[0].sharedActions,[{kind:'tier',title:'authorized'}])
     assert.deepEqual(parseAuthorizedMatches(undefined),[])
 })
+
+import { normalizeTierLabelWidth, tierLabelWidth, moveLevelBefore } from '../src/entities/collection/model/collectionModel.ts'
+test('tier label width migrates, clamps and is inherited independently by copies', () => {
+    const source={id:'a',kind:'tierlist',title:'Test',items:[]}
+    assert.equal(normalizeCollection(source).labelWidth, tierLabelWidth.default)
+    assert.equal(normalizeTierLabelWidth(NaN),tierLabelWidth.default)
+    assert.equal(normalizeTierLabelWidth('200'),tierLabelWidth.default)
+    assert.equal(normalizeTierLabelWidth(-1),tierLabelWidth.min)
+    assert.equal(normalizeTierLabelWidth(9999),tierLabelWidth.max)
+    const original=normalizeCollection({...source,labelWidth:173})
+    const copy=copyTierTemplate(original,'copy')
+    assert.equal(copy.labelWidth,173)
+    copy.labelWidth=110
+    assert.equal(original.labelWidth,173)
+})
+test('moving entire levels preserves stable item assignments and leaves the source unchanged', () => {
+    const original=normalizeCollection({id:'a',kind:'tierlist',title:'Test',items:[{catalogId:'x',tier:'A'},{catalogId:'y',tier:'A'},{catalogId:'z',tier:'S'}]})
+    const moved=moveLevelBefore(original.levels,'A',null)
+    assert.deepEqual(moved.map(l=>l.id),['S','B','C','D','A'])
+    assert.deepEqual(moveLevelBefore(moved,'A','S').map(l=>l.id),['A','S','B','C','D'])
+    assert.deepEqual(normalizeCollection({...original,levels:moved}).items,original.items)
+    assert.deepEqual(original.levels.map(l=>l.id),['S','A','B','C','D'])
+    assert.deepEqual(moveLevelBefore(original.levels,'A','missing'),original.levels)
+    assert.deepEqual(moveLevelBefore(original.levels,'A','A'),original.levels)
+    assert.deepEqual(moveLevelBefore(original.levels,'missing',null),original.levels)
+})
