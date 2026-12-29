@@ -1,4 +1,4 @@
-import { Moon, Sparkles, Sun } from 'lucide-react'
+import { Flower2, Moon, Sparkles, Sun } from 'lucide-react'
 import { useSocial } from '@/features/social/store'
 import { setWishlyTheme, useWishlyTheme, type WishlyTheme } from '@/shared/lib/wishlyTheme'
 import styles from './SettingsPage.module.css'
@@ -7,6 +7,7 @@ const themes = [
     { id: 'light', label: 'Светлая', Icon: Sun },
     { id: 'dark', label: 'Ночная', Icon: Moon },
     { id: 'twilight', label: 'Сумерки', Icon: Sparkles },
+    { id: 'rosewood', label: 'Розовое дерево', Icon: Flower2 },
 ] as const satisfies readonly { id: WishlyTheme; label: string; Icon: typeof Sun }[]
 
 export function SettingsPage() {

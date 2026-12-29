@@ -54,11 +54,6 @@ export function AppLayout() {
     const detailPage = screen.mode === 'hidden'
     const [nativeBack, setNativeBack] = useState(false)
     const goBack = useCallback(() => {
-        const dialog = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).at(-1)
-        if (dialog) {
-            if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()
-            return
-        }
         if (window.history.state?.idx > 0) navigate(-1)
         else navigate(screen.backTo ?? (guest ? '/wishlists' : '/'), { replace: true })
     }, [navigate, screen.backTo, guest])
@@ -71,7 +66,7 @@ export function AppLayout() {
         return bindTelegramBack(screen.backTo ? goBack : undefined, setNativeBack)
     }, [miniApp, pathname, currentList, screen.backTo, goBack])
     const profilePage = /^\/profile\/?$/i.test(pathname)
-    const layoutSearch = hasLayoutSearch(pathname, desktop, guest, lists.some(item => item.id === currentList))
+    const layoutSearch = hasLayoutSearch(pathname, desktop, guest)
     const searchPage = /^\/search\/?$/.test(pathname)
     const dedicatedSearch = searchPage || /^\/catalog\/?$/.test(pathname)
     const [desktopOpen, setDesktopOpen] = useState(() => {

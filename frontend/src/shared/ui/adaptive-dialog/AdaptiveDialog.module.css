@@ -1,0 +1,129 @@
+.dialog {
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-navigation);
+  color: var(--color-text);
+  width: min(600px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(85dvh, 800px);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.dialog::backdrop {
+  background: rgba(15, 9, 20, 0.32);
+}
+.dialog[data-drawer="true"] {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: none;
+  width: min(480px, 100vw);
+  border-radius: 20px 0 0 20px;
+}
+.inner {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  height: 100%;
+  min-height: 0;
+}
+.dialog header,
+.dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  flex: none;
+}
+.dialog header {
+  border-bottom: 1px solid var(--color-border);
+}
+.dialog footer {
+  border-top: 1px solid var(--color-border);
+}
+.dialog header h2 {
+  font-size: clamp(19px, 3vw, 26px);
+  margin: 0;
+}
+.dialog header button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 16px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+@media (max-width: 850px) {
+  .dialog,
+  .dialog[data-drawer="true"] {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(90dvh - env(safe-area-inset-top, 0px));
+    border-radius: 22px 22px 0 0;
+  }
+  .dialog footer {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+:global([data-mini-app="true"]) .dialog,
+:global([data-mini-app="true"]) .dialog[data-drawer="true"] {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
+  width: 100%;
+  height: auto;
+  max-height: calc(90dvh - env(safe-area-inset-top, 0px));
+  border-radius: 22px 22px 0 0;
+}
+.inner {
+  overflow: hidden;
+}
+.body {
+  flex: 1 1 auto;
+}
+.dialog footer > button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.dialog .body p,
+.dialog .body article {
+  margin-top: 0;
+}
+@media (max-width: 850px) {
+  .dialog .inner {
+    max-height: calc(90dvh - env(safe-area-inset-top, 0px));
+  }
+}
+:global([data-mini-app="true"]) .dialog .inner {
+  max-height: calc(90dvh - env(safe-area-inset-top, 0px));
+}
+:global([data-mini-app="true"]) .dialog,
+:global([data-mini-app="true"]) .dialog .inner {
+  max-height: min(90dvh, calc(100dvh - var(--mini-safe-top, 0px)));
+}
+:global([data-mini-app="true"]) .dialog header,
+:global([data-mini-app="true"]) .dialog .body,
+:global([data-mini-app="true"]) .dialog footer {
+  padding-left: max(16px, var(--mini-safe-left, 0px));
+  padding-right: max(16px, var(--mini-safe-right, 0px));
+}
+:global([data-mini-app="true"]) .dialog footer {
+  padding-bottom: calc(16px + var(--mini-safe-bottom, 0px));
+}

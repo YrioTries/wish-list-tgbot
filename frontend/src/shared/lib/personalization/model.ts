@@ -79,6 +79,7 @@ const automatic: Record<Palette, Pick<Record<CosmeticSlot, string>, 'panels' | '
     light: { panels: BASE, background: BASE },
     dark: { panels: 'panels-lantern', background: 'background-evening' },
     twilight: { panels: 'panels-branches', background: 'background-twilight' },
+    rosewood: { panels: BASE, background: BASE },
 }
 
 function record(value: unknown): Record<string, unknown> {

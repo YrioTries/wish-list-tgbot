@@ -123,7 +123,7 @@
 
 /* Maintain readable selection on darker panels; the color still comes from
    the effective palette (including a user's profile wallpaper palette). */
-:is([data-theme='dark'], [data-theme='twilight']) .shell > aside,
+:is([data-theme='dark'], [data-theme='twilight'], [data-theme='rosewood']) .shell > aside,
 .shell[data-profile-palette] > aside {
     --navigation-item-background-hover: color-mix(in srgb, var(--nav-accent) 7%, var(--nav-bg));
     --navigation-item-background-selected: color-mix(in srgb, var(--nav-accent) 15%, var(--nav-bg));

@@ -1,0 +1,65 @@
+/* Rosewood: plum-wine surfaces and muted rose accents.
+   The sidebar colors are derived from the supplied reference.
+   Other palettes and independent decorative items remain unchanged. */
+[data-theme='rosewood'] {
+    color-scheme: dark;
+
+    --color-bg: #2c1725;
+    --color-navigation: #351c2d;
+    --color-card: var(--color-navigation);
+    --color-surface: var(--color-navigation);
+
+    --color-lavender: #543247;
+    --color-peach: #e8a7ae;
+    --color-pink: #734456;
+    --color-violet: #554052;
+
+    --color-primary: #eea5b4;
+    --color-primary-hover: #f5bbc7;
+    --color-on-primary: #351c2d;
+    --color-secondary: #cca9c2;
+    --color-secondary-hover: #e2c3da;
+    --color-on-secondary: #351c2d;
+    --color-accent: #d78a9e;
+    --color-on-accent: #351c2d;
+
+    --color-text: #f6dedf;
+    --color-text-secondary: #c6a0ad;
+    --color-text-muted: #ba93a3;
+    --color-border: #825068;
+    --color-success: #b7d9b8;
+    --color-warning: #efc39d;
+    --color-error: #ffb1ba;
+    --brand-thorn-crown: #351c2d;
+
+    --shadow-sm: 0 3px 12px rgb(15 5 13 / 24%);
+    --shadow-card-hover: 0 3px 12px rgb(15 5 13 / 42%), 0 1px 5px rgb(15 5 13 / 20%);
+    --shadow-md: 0 6px 24px rgb(15 5 13 / 32%);
+    --shadow-lg: 0 12px 40px rgb(15 5 13 / 38%);
+    --scenery-glow-near: #39202e;
+    --scenery-glow-far: #483042;
+}
+
+/* This explicit app palette stays consistent even on a personalized profile.
+   Existing profile wallpaper artwork remains independent and unfiltered. */
+[data-theme='rosewood'] .shell {
+    --nav-bg: var(--color-navigation);
+    --nav-selected: color-mix(in srgb, var(--color-primary) 15%, var(--color-navigation));
+    --nav-text: var(--color-text);
+    --nav-muted: var(--color-text-secondary);
+    --nav-accent: var(--color-primary);
+    --nav-brand: var(--color-primary);
+    --nav-border: var(--color-border);
+}
+
+[data-theme='rosewood'] .profile,
+[data-theme='rosewood'] .profile.book,
+[data-theme='rosewood'] .profile.cottage {
+    --color-text: inherit;
+    --color-card: inherit;
+    --color-border: inherit;
+    --color-primary: inherit;
+    --color-on-primary: inherit;
+    --color-surface: inherit;
+    --color-lavender: inherit;
+}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { PALETTES } from '../src/shared/lib/theme/palette.ts'
+import { PALETTES, normalizePalette } from '../src/shared/lib/theme/palette.ts'
 import {
     COSMETIC_SLOTS, COSMETICS, BASE, emptyAppearance, canEquip, equip,
     equipWishlistCard, normalizeAppearance, resolveAppDecorations, resolveEquipped,
@@ -19,7 +19,7 @@ test('legacy automatic combinations preserve all three palettes', () => {
         { panels: 'panels-lantern', background: 'background-evening' },
         { panels: 'panels-branches', background: 'background-twilight' },
     ]
-    assert.deepEqual(PALETTES.map(p => resolveAppDecorations(emptyAppearance(), p)), original)
+    assert.deepEqual(PALETTES.filter(p => p !== 'rosewood').map(p => resolveAppDecorations(emptyAppearance(), p)), original)
 })
 
 test('explicit decoration is independent of palette and other slots', () => {
@@ -88,4 +88,12 @@ test('existing profile wallpaper is preserved, independently editable, and base 
     assert.equal(resolveProfileWallpaper(a, 'bad'), 'ruins')
     assert.equal(resolveProfileWallpaper(equip(a, 'profile', 'profile-book'), 'cottage'), 'book')
     assert.equal(resolveProfileWallpaper(equip(a, 'profile', BASE), 'cottage'), 'ruins')
+})
+
+test('rosewood is a persistent palette with plain default surfaces and preserves explicit decorations', () => {
+    assert.equal(normalizePalette('rosewood'), 'rosewood')
+    assert.equal(normalizePalette('unknown'), 'twilight')
+    assert.deepEqual(resolveAppDecorations(emptyAppearance(), 'rosewood'), { panels: BASE, background: BASE })
+    const explicit = equip(emptyAppearance(), 'panels', 'panels-branches')
+    assert.equal(resolveAppDecorations(explicit, 'rosewood').panels, 'panels-branches')
 })
