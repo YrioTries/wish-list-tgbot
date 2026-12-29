@@ -26,6 +26,8 @@
   padding: 6px 12px;
   border-radius: var(--radius-full);
   border: 1px solid transparent;
+  box-shadow: none;
+  transition: border-color 180ms ease;
   background: var(--topic-color);
   color: var(--topic-ink);
   font: 600 13px/1.3 var(--font-family);
@@ -45,7 +47,12 @@
 .chip:is(button, a):hover {
   color: var(--topic-ink);
   background: var(--topic-color);
-  box-shadow: inset 0 0 0 1px var(--topic-ink);
+  box-shadow: none;
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+  :global(html[data-card-pointer='mouse']) .chip:is(button, a):where(:not([aria-pressed="true"], [data-remove="true"], :disabled)):hover {
+    border-color: var(--filter-border-hover);
+  }
 }
 .chip[data-tone="neutral"] {
   --topic-color: var(--color-navigation);
@@ -53,8 +60,8 @@
 }
 .chip[aria-pressed="true"],
 .chip[data-remove="true"] {
-  border-color: var(--topic-ink);
-  box-shadow: inset 0 0 0 1px var(--topic-ink);
+  border-color: var(--filter-border-selected);
+  box-shadow: none;
   background: var(--topic-color);
   color: var(--topic-ink);
 }
@@ -97,4 +104,8 @@
 }
 .chip svg {
   flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip { transition: none; }
 }

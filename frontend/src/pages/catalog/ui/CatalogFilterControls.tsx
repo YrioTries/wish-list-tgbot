@@ -1,3 +1,4 @@
+import { SearchField } from "@/shared/ui/search-bar/SearchBar";
 import {
   useId,
   useImperativeHandle,
@@ -10,7 +11,6 @@ import {
   RotateCcw,
   X,
   ChevronDown,
-  Search,
 } from "lucide-react";
 import { TopicChip, TopicRail } from "@/shared/ui/topic-chip/TopicChip";
 import { series } from "@/features/social/series";
@@ -186,25 +186,12 @@ function FilterAccordion({
       </h3>
       <div id={panelId} className={styles.accordionContent} hidden={!expanded}>
         {searchable && (
-          <label className={styles.sectionSearch} data-search-surface>
-            <Search size={16} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label={group === "theme" ? "Поиск тематик" : "Поиск франшиз"}
-              placeholder="Поиск…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                aria-label="Очистить поиск в секции"
-                onClick={() => setQuery("")}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            )}
-          </label>
+          <SearchField
+            label={group === "theme" ? "Поиск тематик" : "Поиск франшиз"}
+            placeholder="Поиск…"
+            value={query}
+            onChange={setQuery}
+          />
         )}
         <FilterGroupControl
           group={group}

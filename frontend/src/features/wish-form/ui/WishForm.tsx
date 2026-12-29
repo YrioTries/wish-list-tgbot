@@ -1,3 +1,4 @@
+import { SearchField } from '@/shared/ui/search-bar/SearchBar'
 import { readPhoto } from '@/features/social/store'
 import { catalogObjects, findCatalog } from '@/entities/catalog'
 import { useRef, useState } from 'react'
@@ -261,15 +262,14 @@ export function WishForm({ wish, compact = false, onSave, cancelTo }: WishFormPr
                         </div>
                     ) : (
                         <>
-                            <input
+                            <SearchField
                                 id="catalog-query"
-                                data-search-surface
-                                type="search"
+                                label="Объект каталога"
                                 placeholder={
                                     compact ? 'Поиск объекта' : 'Поиск по названию, категории или интересу'
                                 }
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value)}
+                                onChange={setQuery}
                                 onKeyDown={(e) => {
                                     if (e.key === 'Enter') e.preventDefault()
                                 }}

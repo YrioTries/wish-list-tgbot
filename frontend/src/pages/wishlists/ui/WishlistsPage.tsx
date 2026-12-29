@@ -1,3 +1,4 @@
+import { SearchField } from "@/shared/ui/search-bar/SearchBar";
 import { Link, useSearchParams } from "react-router-dom";
 import { useState, useRef } from "react";
 import { ArrowLeft, Plus, LayoutGrid, List, ChevronDown } from "lucide-react";
@@ -179,14 +180,11 @@ function Grid({ all, guest, id }: { all: Wish[]; guest: boolean; id: string }) {
       <div className={filters.container}>
         <div className={filters.toolbar} data-guest={guest}>
           {!guest && (
-            <input
+            <SearchField
               className={filters.search}
-              data-search-surface
-              type="search"
-              aria-label="Поиск по списку"
-              placeholder="Поиск по списку"
+              label="Поиск по списку"
               value={query}
-              onChange={(e) => search(e.target.value)}
+              onChange={search}
             />
           )}
           <div className={filters.fields}>

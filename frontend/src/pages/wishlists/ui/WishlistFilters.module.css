@@ -20,8 +20,6 @@
 }
 .search {
     grid-area: search;
-    width: 100%;
-    min-height: 44px;
 }
 .fields {
     grid-area: fields;

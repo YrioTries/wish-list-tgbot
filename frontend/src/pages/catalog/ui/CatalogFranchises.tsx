@@ -1,5 +1,6 @@
+import { SearchField } from '@/shared/ui/search-bar/SearchBar'
 import { useId, useRef, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { SecondaryNavigationButton } from '@/shared/ui/secondary-navigation/SecondaryNavigation'
 import { TopicChip, TopicRail } from '@/shared/ui/topic-chip/TopicChip'
 import { searchInterests } from '@/shared/lib/interests/interestModel'
@@ -51,10 +52,7 @@ export function CatalogFranchises({ items, selected, onSelect }: {
                             <X size={20} aria-hidden="true" />
                         </button>
                     </div>
-                    <label className={styles.dialogSearch} data-search-surface>
-                        <Search size={18} aria-hidden="true" />
-                        <input type="search" aria-label="Поиск франшиз" placeholder="Поиск франшиз…" value={query} onChange={(event) => setQuery(event.target.value)} />
-                    </label>
+                    <SearchField label="Поиск франшиз" placeholder="Поиск франшиз…" value={query} onChange={setQuery} />
                     <div className={styles.franchiseList}>
                         <TopicRail label="Все франшизы" wrap>{matches.map(chip)}</TopicRail>
                         {!matches.length && <p role="status">Ничего не найдено</p>}

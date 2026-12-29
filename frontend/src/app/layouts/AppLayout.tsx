@@ -21,6 +21,7 @@ import { useSocial, useVisible } from '@/features/social/store'
 import { wishlistIdOf } from '@/entities/wish'
 import './AppLayout.css'
 import { FilledNavIcon } from './FilledNavIcon'
+import { SidebarNavigation, type SidebarRoute } from './SidebarNavigation'
 import { TopAppBar } from './TopAppBar'
 import { resolveMiniScreen } from './topAppBarModel'
 import { isMiniAppMode, syncTelegramColors, bindTelegramBack } from '@/shared/lib/telegram'
@@ -45,7 +46,7 @@ const routes = [
     ['/collections', 'Подборки', BookOpen],
     ['/chats', 'Чаты', MessagesSquare],
     ['/settings', 'Настройки', Settings],
-] as const
+] as const satisfies readonly SidebarRoute[]
 initializeTheme()
 applyAppDecorations(getWishlyTheme())
 export function AppLayout() {
@@ -161,27 +162,7 @@ export function AppLayout() {
                     <Menu size={24} strokeWidth={1.8} />
                 </button>
             )}
-            {open && (
-                <aside id="wishly-sidebar">
-                    <div className="brand">
-                        Wishly <span>✦</span>
-                    </div>
-                    {links.map(([path, label, Icon]) => (
-                        <NavLink key={path} to={path}>
-                            {({ isActive }) => (
-                                <>
-                                    {isActive ? (
-                                        <FilledNavIcon path={path} />
-                                    ) : (
-                                        <Icon size={21} aria-hidden="true" />
-                                    )}
-                                    {label}
-                                </>
-                            )}
-                        </NavLink>
-                    ))}
-                </aside>
-            )}
+            {open && <SidebarNavigation links={links} />}
             <main className={profilePage ? 'fullProfileMain' : undefined}>
                 <header className={'top' + (!guest && (layoutSearch || dedicatedSearch) ? ' searchHeader' : '')}>
                     {!desktop && !miniApp && !guest && searchPage ? (

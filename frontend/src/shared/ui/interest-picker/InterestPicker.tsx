@@ -1,3 +1,4 @@
+import { SearchField } from "@/shared/ui/search-bar/SearchBar";
 import {
   useId,
   useLayoutEffect,
@@ -11,7 +12,6 @@ import {
   ChevronRight,
   Filter,
   Pin,
-  Search,
   X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -144,16 +144,12 @@ export function InterestPicker({
               <X size={20} />
             </button>
           </div>
-          <label className={s.search} data-search-surface>
-            <Search size={17} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="Поиск интересов"
-              placeholder="Поиск интересов…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
+          <SearchField
+            label="Поиск интересов"
+            placeholder="Поиск интересов…"
+            value={query}
+            onChange={setQuery}
+          />
           {onPin && (
             <small className={s.muted}>
               Закреплено {pins.length} из {QUICK_INTEREST_LIMIT}

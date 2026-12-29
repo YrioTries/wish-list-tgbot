@@ -1,7 +1,102 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEventHandler, type RefObject } from "react";
 import { Search, X } from "lucide-react";
 import type { SearchScope } from "@/shared/lib/search/searchModel";
 import styles from "./SearchBar.module.css";
+
+interface SearchContentsProps {
+  input: RefObject<HTMLInputElement | null>;
+  value: string;
+  onChange: (value: string) => void;
+  onClear: () => void;
+  label: string;
+  placeholder: string;
+  id?: string;
+  submit?: boolean;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
+}
+
+/** Same field, icon, clear affordance and spacing in every search context. */
+function SearchContents({
+  input, value, onChange, onClear, label, placeholder, id, submit, onKeyDown,
+}: SearchContentsProps) {
+  const icon = <Search size={20} strokeWidth={1.8} aria-hidden="true" />;
+  return (
+    <>
+      {submit ? (
+        <button type="submit" className={styles.action} aria-label="Искать" title="Искать">
+          {icon}
+        </button>
+      ) : (
+        <span className={styles.icon} aria-hidden="true">{icon}</span>
+      )}
+      <input
+        ref={input}
+        id={id}
+        type="search"
+        data-search-input
+        enterKeyHint="search"
+        autoComplete="off"
+        className={styles.input}
+        aria-label={label}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={onKeyDown}
+      />
+      {value && (
+        <button
+          className={styles.clear}
+          type="button"
+          aria-label="Очистить запрос"
+          title="Очистить запрос"
+          onClick={() => {
+            onClear();
+            input.current?.focus();
+          }}
+        >
+          <X size={17} aria-hidden="true" />
+        </button>
+      )}
+    </>
+  );
+}
+
+interface SearchFieldProps {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  placeholder?: string;
+  id?: string;
+  className?: string;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
+}
+
+/** Live/local search — intentionally not a form, so it can also be used inside forms. */
+export function SearchField({
+  value, onChange, label, placeholder = label, id, className, onKeyDown,
+}: SearchFieldProps) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div
+      className={[styles.bar, className].filter(Boolean).join(" ")}
+      data-search-surface
+      onClick={(event) => {
+        if (event.target === event.currentTarget) input.current?.focus();
+      }}
+    >
+      <SearchContents
+        input={input}
+        value={value}
+        onChange={onChange}
+        onClear={() => onChange("")}
+        label={label}
+        placeholder={placeholder}
+        id={id}
+        onKeyDown={onKeyDown}
+      />
+    </div>
+  );
+}
 
 interface SearchBarProps {
   initialQuery?: string;
@@ -37,46 +132,18 @@ export function SearchBar({
         onSearch(clean);
       }}
     >
-      <button
-        type="submit"
-        className={styles.action}
-        aria-label="Искать"
-        title="Искать"
-      >
-        <Search size={20} strokeWidth={1.8} aria-hidden="true" />
-      </button>
-      <input
-        ref={input}
-        type="search"
-        enterKeyHint="search"
-        autoComplete="off"
-        className={styles.input}
-        aria-label={
-          scope === "catalog" ? "Поиск по каталогу" : "Поиск по Wishly"
-        }
-        placeholder={
-          scope === "catalog"
-            ? "Название, жанр или тематика"
-            : "Поиск по Wishly"
-        }
+      <SearchContents
+        input={input}
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={setQuery}
+        onClear={() => {
+          setQuery("");
+          if (scope === "catalog") onSearch("");
+        }}
+        label={scope === "catalog" ? "Поиск по каталогу" : "Поиск по Wishly"}
+        placeholder={scope === "catalog" ? "Название, жанр или тематика" : "Поиск по Wishly"}
+        submit
       />
-      {query && (
-        <button
-          className={styles.clear}
-          type="button"
-          aria-label="Очистить запрос"
-          title="Очистить запрос"
-          onClick={() => {
-            setQuery("");
-            if (scope === "catalog") onSearch("");
-            input.current?.focus();
-          }}
-        >
-          <X size={17} aria-hidden="true" />
-        </button>
-      )}
     </form>
   );
 }

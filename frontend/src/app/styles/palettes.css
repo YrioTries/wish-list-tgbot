@@ -29,6 +29,9 @@
     --font-family: 'Manrope Variable', sans-serif;
     --font-heading: 'Lora Variable', serif;
     --transition-fast: 150ms ease;
+    --filter-border-hover: color-mix(in srgb, var(--color-primary) 22%, transparent);
+    --filter-border-selected: color-mix(in srgb, var(--color-primary) 38%, transparent);
+    --secondary-navigation-border-hover: color-mix(in srgb, currentColor 38%, transparent);
     --shadow-sm: 0 4px 12px #29182c10;
     --shadow-card-hover: 0 3px 12px rgb(22 11 31 / 18%), 0 1px 5px rgb(22 11 31 / 8%);
     --scenery-glow-near: color-mix(in srgb, var(--color-bg) 80%, var(--color-lavender));
@@ -59,4 +62,70 @@
     --shadow-card-hover: 0 3px 12px rgb(18 8 25 / 36%), 0 1px 5px rgb(18 8 25 / 16%);
     --scenery-glow-near: #563b75;
     --scenery-glow-far: #684b88;
+}
+
+/* Navigation palette is local to the shell. Global theme tokens and page layout are unchanged. */
+.shell {
+    --nav-bg: var(--color-navigation);
+    --nav-selected: var(--color-lavender);
+    --nav-text: var(--color-text);
+    --nav-muted: var(--color-text-secondary);
+    --nav-accent: var(--color-primary);
+    --nav-brand: var(--color-text-secondary);
+    --nav-border: var(--color-border);
+}
+
+/* Profile presets: opaque surfaces, a subtle divider and readable navigation. */
+.shell[data-profile-palette='ruins'] {
+    --nav-bg: #251b30;
+    --nav-selected: #493451;
+    --nav-text: #f9e3d6;
+    --nav-muted: #ba9eb6;
+    --nav-accent: #ffcfb7;
+    --nav-brand: var(--nav-accent);
+    --nav-border: #765f79;
+}
+.shell[data-profile-palette='cottage'] {
+    --nav-bg: #281e1b;
+    --nav-selected: #564039;
+    --nav-text: #f4ded0;
+    --nav-muted: #b9a092;
+    --nav-accent: #e5b391;
+    --nav-brand: var(--nav-accent);
+    --nav-border: #705249;
+}
+.shell[data-profile-palette='book'] {
+    --nav-bg: #351c2d;
+    --nav-selected: #64334c;
+    --nav-text: #f6dedf;
+    --nav-muted: #c6a0ad;
+    --nav-accent: #eea5b4;
+    --nav-brand: var(--nav-accent);
+    --nav-border: #825068;
+}
+
+[data-theme='dark'] .shell:not(.profileShell) > aside {
+    --nav-border: #805078;
+    --nav-brand: #ffb391;
+}
+
+/* All sidebar items inherit the effective navigation palette, including profile presets.
+   These seven semantic tokens are the only source for item colors. */
+.shell > aside {
+    --navigation-item-background-hover: color-mix(in srgb, var(--nav-accent) 4%, var(--nav-bg));
+    --navigation-item-background-selected: color-mix(in srgb, var(--nav-accent) 8%, var(--nav-bg));
+    --navigation-item-background-selected-hover: color-mix(in srgb, var(--nav-accent) 12%, var(--nav-bg));
+    --navigation-item-text: var(--nav-text);
+    --navigation-item-text-selected: var(--nav-accent);
+    --navigation-item-icon: var(--nav-muted);
+    --navigation-item-icon-selected: var(--nav-accent);
+}
+
+/* Maintain readable selection on darker panels; the color still comes from
+   the effective palette (including a user's profile wallpaper palette). */
+:is([data-theme='dark'], [data-theme='twilight']) .shell > aside,
+.shell[data-profile-palette] > aside {
+    --navigation-item-background-hover: color-mix(in srgb, var(--nav-accent) 7%, var(--nav-bg));
+    --navigation-item-background-selected: color-mix(in srgb, var(--nav-accent) 15%, var(--nav-bg));
+    --navigation-item-background-selected-hover: color-mix(in srgb, var(--nav-accent) 20%, var(--nav-bg));
 }

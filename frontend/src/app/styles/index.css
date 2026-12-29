@@ -103,7 +103,6 @@ aside {
     overflow: auto;
     z-index: 20;
 }
-aside a,
 .brand,
 .top,
 .line,
@@ -115,34 +114,8 @@ aside a,
     gap: 12px;
     align-items: center;
 }
-aside a {
-    padding: 12px 18px;
-    font-size: 16px;
-    gap: 17px;
-    border-radius: 12px;
-    margin: 3px 0;
-}
-aside svg,
 .brand span {
     color: var(--color-text-secondary);
-}
-aside a.active,
-aside a:hover {
-    background: var(--color-lavender);
-    color: var(--color-text);
-}
-aside a.active svg {
-    color: var(--color-primary);
-    fill: none;
-    stroke-width: 2.25;
-}
-aside a:nth-of-type(7) {
-    margin-bottom: 20px;
-}
-aside a:nth-of-type(8) {
-    border-top: 1px solid var(--color-border);
-    border-radius: 0;
-    padding-top: 18px;
 }
 .brand {
     height: 96px;

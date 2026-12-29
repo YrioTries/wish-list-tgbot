@@ -29,13 +29,6 @@
     text-decoration: none;
 }
 
-/* Reuse the actual pointer modality tracked by the application, including hybrids. */
-@media (any-hover: hover) and (any-pointer: fine) {
-    :global(html[data-card-pointer='mouse']) .control:not(:disabled):hover {
-        border-color: var(--search-hover-border);
-    }
-}
-
 .control:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;

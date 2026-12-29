@@ -47,7 +47,7 @@ function EventCard({ event }: { event: EventDefinition }) {
                             {demoPeople
                                 .filter((person) => person.eventId === event.id)
                                 .map((person) => (
-                                    <div key={person.id} className={s.item}>
+                                    <div key={person.id} className={s.item + " " + s.navigationSurface}>
                                         <div className={s.itemText}>
                                             <strong>{person.name}</strong>
                                             <small>Демо-участник</small>
@@ -84,7 +84,7 @@ function EventCard({ event }: { event: EventDefinition }) {
                             ))}
                         </div>
                         {feedback && (
-                            <p className={s.notice} role="status">
+                            <p className={s.notice + " " + s.navigationSurface} role="status">
                                 {feedback}
                             </p>
                         )}
@@ -138,7 +138,7 @@ export function EventsPage() {
                     Мои интересы
                 </Link>
             </header>
-            <p className={s.notice}>
+            <p className={s.notice + " " + s.navigationSurface}>
                 Демо: сценарии проходят локально, в одиночку. Реальные группы, совместные решения и подбор
                 людей с такими же действиями будут работать после серверной интеграции.
             </p>

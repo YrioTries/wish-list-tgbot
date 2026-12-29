@@ -1,9 +1,13 @@
 .bar {
   display: flex;
+  box-sizing: border-box;
   align-items: center;
+  flex: 0 1 auto;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   height: 50px;
+  min-height: 50px;
   color: var(--color-text-secondary);
   border-radius: 13px;
   padding: 2px 6px;
@@ -13,22 +17,22 @@
   flex: 1 1 0;
   width: 0;
   min-width: 0;
+  min-height: 0;
   height: 100%;
   border: 0;
   outline: none;
+  border-radius: 0;
   box-shadow: none;
   padding: 0 6px;
   background: transparent;
   color: var(--color-text);
-  font-size: 15px;
-}
-.bar .input[type="search"]::placeholder {
-  color: var(--color-text-secondary);
-  opacity: 1;
+  font: 500 15px/1.4 var(--font-family);
+  appearance: none;
 }
 .input::-webkit-search-cancel-button {
   display: none;
 }
+.icon,
 .action,
 .clear {
   display: grid;
@@ -41,6 +45,9 @@
   background: transparent;
   border-radius: 9px;
 }
+.icon {
+  pointer-events: none;
+}
 .clear {
   flex-basis: 32px;
   width: 32px;
@@ -48,7 +55,13 @@
 .action:hover,
 .clear:hover {
   background: transparent;
-  color: var(--color-text);
+  color: var(--color-text-secondary);
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+  :global(html[data-card-pointer='mouse']) .action:hover,
+  :global(html[data-card-pointer='mouse']) .clear:hover {
+    color: var(--color-text);
+  }
 }
 .action:focus-visible,
 .clear:focus-visible {
@@ -56,22 +69,8 @@
   outline-offset: -2px;
 }
 @media (max-width: 850px) {
-  .bar {
-    height: 48px;
-    padding: 1px 3px;
-  }
   .bar .input[type="search"] {
+    /* Avoid iOS auto-zoom without changing the frame, radius or icon spacing. */
     font-size: 16px;
-    padding-inline: 3px;
-  }
-  .action {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
-  }
-  .clear {
-    width: 34px;
-    height: 42px;
-    flex-basis: 34px;
   }
 }

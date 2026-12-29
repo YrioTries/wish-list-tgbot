@@ -1,7 +1,7 @@
 import { Bookmark, LayoutGrid, Star } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
-type FilledNavPath =
+export type FilledNavPath =
     | '/'
     | '/wishlists'
     | '/catalog'

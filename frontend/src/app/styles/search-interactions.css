@@ -9,8 +9,8 @@
 
 /* Both a bare search input and a wrapper containing an input are supported.
    Leave the size, radius and padding to the component. */
-[data-search-surface],
-input[type='search'][data-search-surface] {
+html [data-search-surface],
+html input[type='search'][data-search-surface] {
     border: 1px solid transparent;
     background: transparent;
     box-shadow: none;
@@ -26,8 +26,8 @@ input[type='search'][data-search-surface] {
 }
 
 /* Focus always wins over hover, also on touchscreens and when using a keyboard. */
-[data-search-surface]:focus-within,
-input[type='search'][data-search-surface]:focus {
+html [data-search-surface]:focus-within,
+html input[type='search'][data-search-surface]:focus {
     background: var(--search-focus-background);
     border-color: var(--search-focus-border);
     box-shadow: none;
@@ -51,8 +51,8 @@ input[type='search'][data-search-surface]::placeholder {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    [data-search-surface],
-    input[type='search'][data-search-surface] {
+    html [data-search-surface],
+    html input[type='search'][data-search-surface] {
         transition: none;
     }
 }

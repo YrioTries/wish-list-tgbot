@@ -127,23 +127,6 @@
   padding: 18px;
   gap: 14px;
 }
-.dialogSearch {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding-inline: 10px;
-  border-radius: 12px;
-  color: var(--color-text-secondary);
-}
-.dialogSearch input[type="search"] {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  outline: none;
-  background: transparent;
-  padding: 10px 0;
-  color: var(--color-text);
-}
 .franchiseList {
   overflow-y: auto;
   overflow-x: hidden;
@@ -470,45 +453,9 @@
 .accordionContent[hidden] {
   display: none;
 }
-.sectionSearch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 40px;
-  padding-inline: 10px 6px;
-  border-radius: 12px;
-  color: var(--color-text-secondary);
-}
-.sectionSearch input[type="search"] {
-  flex: 1;
-  width: 0;
-  min-width: 0;
-  color: var(--color-text);
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  outline: none;
-  font-size: 14px;
-}
-.sectionSearch input[type="search"]::placeholder {
-  color: var(--color-text-secondary);
-  opacity: 1;
-}
-.sectionSearch input::-webkit-search-cancel-button {
-  display: none;
-}
-.sectionSearch button {
-  padding: 5px;
-  flex-shrink: 0;
-}
 .noFilterMatches {
   font-size: 13px;
   color: var(--color-text-secondary);
-}
-@media (max-width: 850px) {
-  .sectionSearch input[type="search"] { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .accordionChevron {

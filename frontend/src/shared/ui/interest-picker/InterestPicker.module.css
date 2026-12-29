@@ -102,23 +102,6 @@
   background: var(--color-lavender);
   color: var(--color-text);
 }
-.search {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 0 10px;
-  border-radius: 10px;
-  color: var(--color-text-secondary);
-}
-.search input[type="search"] {
-  width: 100%;
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  padding: 10px 0;
-  box-shadow: none;
-  color: var(--color-text);
-}
 .options {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -143,7 +126,7 @@
   min-height: 40px;
   background: transparent;
   color: var(--color-text);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 9px;
   font-size: 14px;
   text-decoration: none;
@@ -153,6 +136,13 @@
 .option[aria-pressed="true"] {
   background: var(--color-lavender);
   color: var(--color-text);
+}
+.option[aria-pressed="true"] {
+  border-color: var(--filter-border-selected);
+}
+.option:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
 }
 .option svg {
   flex-shrink: 0;
@@ -225,9 +215,4 @@
     padding: 7px 10px;
     gap: 5px;
   }
-}
-.search input[type="search"]:focus {
-  outline: none;
-  box-shadow: none;
-  background: transparent;
 }

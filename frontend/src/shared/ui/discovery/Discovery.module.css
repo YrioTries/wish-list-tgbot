@@ -323,3 +323,8 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Information panels that intentionally match the navigation surface. */
+.navigationSurface {
+    background: var(--color-navigation);
+}

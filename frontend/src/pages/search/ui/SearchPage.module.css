@@ -37,7 +37,7 @@
 .filters button:hover:not([aria-pressed='true']) { background: var(--color-lavender); }
 .filters button[aria-pressed='true'] {
     background: var(--color-primary);
-    border-color: var(--color-primary);
+    border-color: var(--filter-border-selected);
     color: var(--color-on-primary);
 }
 .filters button:focus-visible {
