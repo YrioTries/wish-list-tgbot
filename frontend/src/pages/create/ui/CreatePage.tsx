@@ -1,3 +1,4 @@
+import { PageHeading } from '@/shared/ui/page-heading/PageHeading'
 import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -25,9 +26,7 @@ export function CreatePage() {
             <Link to={back} className={styles.back} data-mini-app-back>
                 <ArrowLeft size={18} aria-hidden="true" /> Мои желания
             </Link>
-            <header className={styles.heading}>
-                <h1>Новое желание</h1>
-            </header>
+            <PageHeading title="Новое желание" size="wish" />
             <label className={s.field}>
                 Добавить в список
                 <select value={selected} onChange={(event) => setListId(event.target.value)}>

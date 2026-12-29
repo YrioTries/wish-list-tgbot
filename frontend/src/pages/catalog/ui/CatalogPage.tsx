@@ -1,6 +1,12 @@
+import { PageHeading } from "@/shared/ui/page-heading/PageHeading";
 import { recordAction } from "@/entities/activity-history/model/historyStore";
 import { GiftPickerTrigger } from "@/features/gift-picker/GiftPicker";
-import { readGiftParams, filterGiftObjects, clearGiftParams, refinementCount } from "@/entities/gift/model/giftFilters";
+import {
+  readGiftParams,
+  filterGiftObjects,
+  clearGiftParams,
+  refinementCount,
+} from "@/entities/gift/model/giftFilters";
 import { useSocial } from "@/features/social/store";
 import { TopicChip, TopicRail } from "@/shared/ui/topic-chip/TopicChip";
 import { series } from "@/features/social/series";
@@ -126,7 +132,9 @@ export function CatalogPage() {
     filters,
     series,
   );
-  const objects = gift ? filterGiftObjects(filteredObjects, gift) : filteredObjects;
+  const objects = gift
+    ? filterGiftObjects(filteredObjects, gift)
+    : filteredObjects;
   const possibleDuplicates =
     title.trim().length >= 3
       ? [...catalogObjects, ...proposals]
@@ -171,15 +179,23 @@ export function CatalogPage() {
   const [selectedId, open] = useState("");
   const focus = catalogObjects.find((o) => o.id === selectedId);
   const modal = useRef<HTMLDialogElement>(null);
-  function openObject(id:string){
-    const object=catalogObjects.find(o=>o.id===id);
-    if(!object)return;
+  function openObject(id: string) {
+    const object = catalogObjects.find((o) => o.id === id);
+    if (!object) return;
     open(id);
-    if(!modal.current?.open)modal.current?.showModal();
-    recordAction({kind:"view",objectId:id,objectType:"catalog",title:object.title,scope:"private"});
+    if (!modal.current?.open) modal.current?.showModal();
+    recordAction({
+      kind: "view",
+      objectId: id,
+      objectType: "catalog",
+      title: object.title,
+      scope: "private",
+    });
   }
-  const routeObject=params.get("object");
-  useEffect(()=>{ if(routeObject)openObject(routeObject); },[routeObject]);
+  const routeObject = params.get("object");
+  useEffect(() => {
+    if (routeObject) openObject(routeObject);
+  }, [routeObject]);
 
   function tile(o: (typeof objects)[number]) {
     return (
@@ -201,16 +217,25 @@ export function CatalogPage() {
   }
   return (
     <section className={s.page + " " + styles.page}>
-      <header className={s.heading}>
-        <div>
-          <h1>Каталог</h1>
-        </div>
-        <CatalogFiltersButton
-          filters={filters}
-          onApply={applyFilters}
-          openRef={filterPanel}
-        />
-      </header>
+      <PageHeading
+        title="Каталог"
+        actions={
+          <CatalogFiltersButton
+            filters={filters}
+            onApply={applyFilters}
+            openRef={filterPanel}
+          />
+        }
+        search={
+          <SearchBar
+            initialQuery={query}
+            scope="catalog"
+            onSearch={(value) =>
+              setParams((previous) => searchParamsWithQuery(previous, value))
+            }
+          />
+        }
+      />
       {proposalOpen && (
         <form
           ref={proposalForm}
@@ -344,27 +369,63 @@ export function CatalogPage() {
           </div>
         </form>
       )}
-      <SearchBar
-        initialQuery={query}
-        scope="catalog"
-        onSearch={(value) =>
-          setParams((previous) => searchParamsWithQuery(previous, value))
-        }
-      />
       <FilterGroupControl
         group="category"
         filters={filters}
         onChange={toggleFilter}
       />
-      {gift && <section className={s.panel} aria-label="Подбор подарка">
-        <div className={s.heading}><h2>Подбор подарка</h2><div className={s.row}>
-          <GiftPickerTrigger className={s.button} initial={gift} initialQuery={query} previous={params}>Изменить параметры</GiftPickerTrigger>
-          <button type="button" className={s.button} onClick={()=>setParams(p=>clearGiftParams(p))}>Сбросить подбор</button>
-        </div></div>
-        <p className={s.muted}>{[...gift.interests, refinementCount(gift)?'Уточнений: '+refinementCount(gift):'', gift.age!==''?'Возраст: '+gift.age:'',gift.gender?'Пол: '+(gift.gender==='male'?'Мужской':'Женский'):'',gift.min!==''?'От '+gift.min+' ₽':'',gift.max!==''?'До '+gift.max+' ₽':''].filter(Boolean).join(' · ') || 'Все направления'}</p>
-        {(gift.min!==''||gift.max!=='')&&<p className={s.notice}>Объекты без подтверждённой цены не включены в результаты с бюджетом.</p>}
-        {gift.age!==''&&<p className={s.muted}>Учитывается известный минимальный возраст; неизвестная возрастная пригодность не подтверждена.</p>}
-      </section>}
+      {gift && (
+        <section className={s.panel} aria-label="Подбор подарка">
+          <div className={s.heading}>
+            <h2>Подбор подарка</h2>
+            <div className={s.row}>
+              <GiftPickerTrigger
+                className={s.button}
+                initial={gift}
+                initialQuery={query}
+                previous={params}
+              >
+                Изменить параметры
+              </GiftPickerTrigger>
+              <button
+                type="button"
+                className={s.button}
+                onClick={() => setParams((p) => clearGiftParams(p))}
+              >
+                Сбросить подбор
+              </button>
+            </div>
+          </div>
+          <p className={s.muted}>
+            {[
+              ...gift.interests,
+              refinementCount(gift)
+                ? "Уточнений: " + refinementCount(gift)
+                : "",
+              gift.age !== "" ? "Возраст: " + gift.age : "",
+              gift.gender
+                ? "Пол: " + (gift.gender === "male" ? "Мужской" : "Женский")
+                : "",
+              gift.min !== "" ? "От " + gift.min + " ₽" : "",
+              gift.max !== "" ? "До " + gift.max + " ₽" : "",
+            ]
+              .filter(Boolean)
+              .join(" · ") || "Все направления"}
+          </p>
+          {(gift.min !== "" || gift.max !== "") && (
+            <p className={s.notice}>
+              Объекты без подтверждённой цены не включены в результаты с
+              бюджетом.
+            </p>
+          )}
+          {gift.age !== "" && (
+            <p className={s.muted}>
+              Учитывается известный минимальный возраст; неизвестная возрастная
+              пригодность не подтверждена.
+            </p>
+          )}
+        </section>
+      )}
       {message && <p role="status">{message}</p>}
       {browse ? (
         <>
@@ -442,10 +503,22 @@ export function CatalogPage() {
           </section>
         </>
       )}
-      <dialog className="catalogModal" ref={modal} onClose={()=>{
-        open("");
-        if(routeObject)setParams(previous=>{const next=new URLSearchParams(previous);next.delete("object");return next;},{replace:true});
-      }}>
+      <dialog
+        className="catalogModal"
+        ref={modal}
+        onClose={() => {
+          open("");
+          if (routeObject)
+            setParams(
+              (previous) => {
+                const next = new URLSearchParams(previous);
+                next.delete("object");
+                return next;
+              },
+              { replace: true },
+            );
+        }}
+      >
         <button onClick={() => modal.current?.close()}>Закрыть ×</button>
         {focus && (
           <label className={s.field}>

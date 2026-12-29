@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEventHandler, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEventHandler, type RefObject } from "react";
 import { Search, X } from "lucide-react";
 import type { SearchScope } from "@/shared/lib/search/searchModel";
 import styles from "./SearchBar.module.css";
@@ -111,7 +111,8 @@ export function SearchBar({
 }: SearchBarProps) {
   const [query, setQuery] = useState(initialQuery);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
+  // Synchronize URL changes before paint, not after the next keystroke.
+  useLayoutEffect(() => {
     setQuery(initialQuery);
   }, [initialQuery]);
   return (

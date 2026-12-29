@@ -1,3 +1,4 @@
+import { PageHeading } from "@/shared/ui/page-heading/PageHeading";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BookOpen, ListOrdered, Plus } from "lucide-react";
@@ -27,16 +28,20 @@ export function CollectionsPage() {
   );
   return (
     <section className={s.page}>
-      <header className={s.heading}>
-        <h1>Подборки и тир-листы</h1>
-        <button className={s.primary} onClick={() => setCreate(true)}>
-          <Plus size={18} /> Создать
-        </button>
-      </header>
-      <SearchField
-        value={query}
-        onChange={setQuery}
-        label="Поиск по подборкам и тир-листам"
+      <PageHeading
+        title="Подборки и тир-листы"
+        actions={
+          <button className={s.primary} onClick={() => setCreate(true)}>
+            <Plus size={18} /> Создать
+          </button>
+        }
+        search={
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            label="Поиск по подборкам и тир-листам"
+          />
+        }
       />
       <TopicRail wrap label="Тип работы">
         {(["all", "bundle", "tierlist"] as const).map((value, i) => (

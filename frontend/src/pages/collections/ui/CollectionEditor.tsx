@@ -1,3 +1,4 @@
+import { PageHeading } from "@/shared/ui/page-heading/PageHeading";
 import { useState, useEffect, useRef, type PointerEvent } from "react";
 import { useBlocker, useNavigate, useParams } from "react-router-dom";
 import {
@@ -295,28 +296,30 @@ function CollectionEditor({
         </button>
       )}
       <div className={isTier ? tierStyles.workspace : styles.bundleWorkspace}>
-        <header className={s.heading}>
-          <h1>
-            {existing
+        <PageHeading
+          title={
+            existing
               ? "Редактирование"
               : isTier
                 ? "Новый тир-лист"
-                : "Новая подборка"}
-          </h1>
-          <div className={s.row}>
-            {!isTier && (
-              <button
-                className={s.button + " " + styles.editorBack}
-                onClick={() => navigate("/collections")}
-              >
-                <ArrowLeft size={17} /> Назад
+                : "Новая подборка"
+          }
+          actions={
+            <div className={s.row}>
+              {!isTier && (
+                <button
+                  className={s.button + " " + styles.editorBack}
+                  onClick={() => navigate("/collections")}
+                >
+                  <ArrowLeft size={17} /> Назад
+                </button>
+              )}
+              <button className={s.primary} onClick={persist}>
+                Сохранить
               </button>
-            )}
-            <button className={s.primary} onClick={persist}>
-              Сохранить
-            </button>
-          </div>
-        </header>
+            </div>
+          }
+        />
         <div className={isTier ? tierStyles.settings : s.panel}>
           <label className={s.field}>
             Название *

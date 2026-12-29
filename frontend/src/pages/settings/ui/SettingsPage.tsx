@@ -1,3 +1,4 @@
+import { PageHeading } from '@/shared/ui/page-heading/PageHeading'
 import { useHistoryStore } from "@/entities/activity-history/model/historyStore"
 import { Flower2, Moon, Sparkles, Sun } from 'lucide-react'
 import { useSocial } from '@/features/social/store'
@@ -18,7 +19,7 @@ export function SettingsPage() {
 
     return (
         <section className={styles.page}>
-            <h1 className={styles.title}>Настройки</h1>
+            <PageHeading title="Настройки" size="standard" />
             <section className={styles.panel} aria-labelledby="appearance-heading">
                 <h2 id="appearance-heading" className={styles.heading}>
                     Оформление

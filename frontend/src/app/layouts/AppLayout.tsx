@@ -11,7 +11,7 @@ import { resolveMiniScreen } from './topAppBarModel'
 import { isMiniAppMode, syncTelegramColors, bindTelegramBack } from '@/shared/lib/telegram'
 import { useDesktopViewport } from '@/shared/lib/responsive/useDesktopViewport'
 import { SearchBar } from '@/shared/ui/search-bar/SearchBar'
-import { hasLayoutSearch, searchDestination } from '@/shared/lib/search/searchModel'
+import { hasLayoutSearch, searchDestination, searchParamsWithQuery } from '@/shared/lib/search/searchModel'
 import { useWishlyTheme, initializeTheme, getWishlyTheme } from '@/shared/lib/wishlyTheme'
 import {
     applyAppDecorations,
@@ -54,6 +54,11 @@ export function AppLayout() {
     const detailPage = screen.mode === 'hidden'
     const [nativeBack, setNativeBack] = useState(false)
     const goBack = useCallback(() => {
+        const dialog = Array.from(document.querySelectorAll<HTMLDialogElement>('dialog[open]')).at(-1)
+        if (dialog) {
+            if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()
+            return
+        }
         if (window.history.state?.idx > 0) navigate(-1)
         else navigate(screen.backTo ?? (guest ? '/wishlists' : '/'), { replace: true })
     }, [navigate, screen.backTo, guest])
@@ -66,9 +71,8 @@ export function AppLayout() {
         return bindTelegramBack(screen.backTo ? goBack : undefined, setNativeBack)
     }, [miniApp, pathname, currentList, screen.backTo, goBack])
     const profilePage = /^\/profile\/?$/i.test(pathname)
-    const layoutSearch = hasLayoutSearch(pathname, desktop, guest)
+    const layoutSearch = hasLayoutSearch(pathname, desktop, guest, lists.some(item => item.id === currentList))
     const searchPage = /^\/search\/?$/.test(pathname)
-    const dedicatedSearch = searchPage || /^\/catalog\/?$/.test(pathname)
     const [desktopOpen, setDesktopOpen] = useState(() => {
         try {
             return localStorage.getItem('sidebar') !== 'off'
@@ -142,7 +146,7 @@ export function AppLayout() {
             )}
             {open && <SidebarNavigation links={links} />}
             <main className={profilePage ? 'fullProfileMain' : undefined}>
-                <header className={'top' + (!guest && (layoutSearch || dedicatedSearch) ? ' searchHeader' : '')}>
+                {(!desktop || guest) && <header className="top">
                     {!desktop && !miniApp && !guest && searchPage ? (
                         <span className="mobileBrand" aria-hidden="true">{screen.title}</span>
                     ) : (
@@ -182,7 +186,7 @@ export function AppLayout() {
                             </button>
                         </div>
                     )}
-                </header>
+                </header>}
                 {miniApp && allowed && (
                     <TopAppBar
                         key={pathname + ':' + (currentList ?? '') + ':' + guest}
@@ -197,9 +201,15 @@ export function AppLayout() {
                 )}
                 {allowed && layoutSearch && (
                     <div className="layoutSearch">
-                        <SearchBar key={pathname} onSearch={(query) => {
-                            if (query) navigate(searchDestination('global', query))
-                        }} />
+                        <SearchBar key={pathname}
+                            initialQuery={searchPage ? new URLSearchParams(search).get('q')?.trim() ?? '' : ''}
+                            onSearch={(query) => {
+                                if (searchPage) {
+                                    const next = searchParamsWithQuery(new URLSearchParams(search), query)
+                                    navigate({ pathname, search: next.toString() }, { flushSync: true })
+                                } else if (query) navigate(searchDestination('global', query), { flushSync: true })
+                            }}
+                        />
                     </div>
                 )}
                 {allowed ? <Outlet /> : <Navigate replace to="/wishlists" />}

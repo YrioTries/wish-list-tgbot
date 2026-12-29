@@ -3,10 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { catalogObjects, findCatalog } from '@/entities/catalog'
 import { WishImage } from '@/entities/wish'
 import { useVisible } from '@/features/social/store'
-import { SearchBar } from '@/shared/ui/search-bar/SearchBar'
 import {
     matchesSearch, readSearchFilter, SEARCH_FILTERS, searchDestination,
-    searchParamsWithFilter, searchParamsWithQuery, type SearchFilter,
+    searchParamsWithFilter, type SearchFilter,
 } from '@/shared/lib/search/searchModel'
 import { SearchResultsSection } from './SearchResultsSection'
 import s from '@/shared/ui/discovery/Discovery.module.css'
@@ -24,7 +23,7 @@ export function SearchPage() {
     const preview = filter === 'all'
 
     function selectFilter(value: SearchFilter) {
-        if (value !== filter) setParams((previous) => searchParamsWithFilter(previous, value))
+        if (value !== filter) setParams((previous) => searchParamsWithFilter(previous, value), { flushSync: true })
     }
     useEffect(() => { window.scrollTo(0, 0) }, [q, filter])
 
@@ -32,7 +31,6 @@ export function SearchPage() {
         <section className={s.page + ' ' + styles.page}>
             <h1 className={styles.visuallyHidden}>Поиск</h1>
             <div className={styles.controls}>
-                <SearchBar initialQuery={q} onSearch={(value) => setParams((previous) => searchParamsWithQuery(previous, value))} />
                 <div className={styles.filters} role="group" aria-label="Категории результатов поиска">
                     {SEARCH_FILTERS.map(({ value, label }) => (
                         <button key={value} type="button" aria-pressed={filter === value}

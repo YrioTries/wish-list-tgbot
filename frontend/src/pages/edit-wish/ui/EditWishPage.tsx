@@ -1,3 +1,4 @@
+import { PageHeading } from '@/shared/ui/page-heading/PageHeading'
 import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -20,9 +21,7 @@ function EditWish({ wish }: { wish: Wish }) {
             <Link to={details} className={styles.back} data-mini-app-back>
                 <ArrowLeft size={18} aria-hidden="true" /> К желанию
             </Link>
-            <header className={styles.heading}>
-                <h1>Редактирование желания</h1>
-            </header>
+            <PageHeading title="Редактирование желания" size="wish" />
             <div className={discovery.formGrid}>
                 <label className={discovery.field}>
                     Вишлист

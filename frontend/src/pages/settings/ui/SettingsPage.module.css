@@ -1,14 +1,9 @@
 .page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: var(--page-section-gap, 24px);
     min-width: 0;
     padding-bottom: 24px;
-}
-
-.title {
-    margin: 0;
-    line-height: 1.2;
 }
 
 .panel {
@@ -98,10 +93,6 @@
 }
 
 @media (max-width: 480px) {
-    .page {
-        gap: 18px;
-    }
-
     .panel {
         gap: 16px;
     }

@@ -343,9 +343,6 @@
 .menu {
   overflow-y: auto;
 }
-:global(.miniApp[data-mini-replace-heading="true"]) .workspace > header h1 {
-  display: none;
-}
 @media (max-width: 650px) {
   .label strong {
     font-size: 14px;

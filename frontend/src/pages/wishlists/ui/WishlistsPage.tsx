@@ -116,7 +116,7 @@ export function WishlistsPage() {
   if (!list)
     return <WishlistOverview guest={guest} lists={lists} wishes={wishes} />;
   return (
-    <section className="stack">
+    <section className={"stack " + styles.openList}>
       <Link className="line" to="/wishlists" data-mini-app-back>
         <ArrowLeft size={18} /> Все вишлисты
       </Link>

@@ -24,7 +24,7 @@ export function matchesSearch(query: string, ...fields: (string | undefined)[]) 
 /** Keep dedicated forms and fullscreen content free of the global search bar. */
 export function hasLayoutSearch(pathname: string, _desktop: boolean, guest: boolean, listOpen = false) {
     const path = pathname.replace(/\/+$/, '') || '/'
-    return !guest && (path === '/' || (path === '/wishlists' && !listOpen))
+    return !guest && (path === '/' || path === '/search' || (path === '/wishlists' && !listOpen))
 }
 
 export type SearchFilter = 'all' | 'wishes' | 'catalog'

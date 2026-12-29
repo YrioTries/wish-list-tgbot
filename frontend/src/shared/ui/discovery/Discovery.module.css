@@ -1,7 +1,7 @@
 .page {
     grid-template-columns: minmax(0, 1fr);
     display: grid;
-    gap: 24px;
+    gap: var(--page-section-gap, 24px);
     min-width: 0;
     color: var(--color-text);
     width: 100%;
@@ -292,9 +292,6 @@
     width: 100%;
 }
 @media (max-width: 600px) {
-    .page {
-        gap: 18px;
-    }
     .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;

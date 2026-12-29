@@ -310,3 +310,6 @@
     display: none;
   }
 }
+
+/* Keep the local search below the original wishlist cover. */
+.openList:global(.stack) { gap: var(--page-heading-search-gap, 16px); }

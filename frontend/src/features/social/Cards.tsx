@@ -1,3 +1,5 @@
+import { PageHeading } from '@/shared/ui/page-heading/PageHeading'
+import discovery from '@/shared/ui/discovery/Discovery.module.css'
 import { getCatalogObject } from '@/entities/catalog'
 import { SearchField } from '@/shared/ui/search-bar/SearchBar'
 import { matchesSearch } from '@/shared/lib/search/searchModel'
@@ -245,9 +247,9 @@ export function Saved() {
     const allSaved = wishes.filter((w) => (guest ? guestSaved : saved).includes(w.id))
     const items = allSaved.filter(w => { const object = w.catalogId ? getCatalogObject(w.catalogId) : undefined; return matchesSearch(query, w.title, w.category, ...(object?.genres ?? []), ...(object?.themes ?? [])) })
     return (
-        <section className="stack">
-            <h1>Закладки</h1>
-            <SearchField value={query} onChange={setQuery} label="Поиск по закладкам" />
+        <section className={discovery.page}>
+            <PageHeading title="Закладки" size="standard"
+                search={<SearchField value={query} onChange={setQuery} label="Поиск по закладкам" />} />
             {items.length ? (
                 <div className="tiles">
                     {items.map((w) => (

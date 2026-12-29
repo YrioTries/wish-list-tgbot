@@ -25,8 +25,8 @@
         top: 0;
         z-index: 18;
         height: calc(var(--mini-safe-top) + var(--bar-height));
-        margin-inline: calc(-1 * max(16px, var(--mini-safe-left)))
-            calc(-1 * max(16px, var(--mini-safe-right)));
+        margin-inline: calc(-1 * max(var(--page-inline-space), var(--mini-safe-left)))
+            calc(-1 * max(var(--page-inline-space), var(--mini-safe-right)));
         pointer-events: none;
     }
     .miniApp > main > .topAppBar[data-mode='collapsible'] {
@@ -35,15 +35,15 @@
     .miniApp > .fullProfileMain > .topAppBar {
         margin-inline: 0;
     }
-    .miniApp:not(.profileShell) > main > .topAppBar[data-mode='compact'] {
-        margin-bottom: 12px;
+    .miniApp:not(.profileShell) > main > .topAppBar {
+        margin-bottom: var(--page-bar-after-gap);
     }
     .topAppBarSurface {
         display: flex;
         align-items: center;
         gap: 4px;
         height: calc(var(--mini-safe-top) + var(--bar-height));
-        padding: var(--mini-safe-top) max(10px, var(--mini-safe-right)) 0 max(10px, var(--mini-safe-left));
+        padding: var(--mini-safe-top) max(var(--page-inline-space), var(--mini-safe-right)) 0 max(var(--page-inline-space), var(--mini-safe-left));
         color: var(--color-text);
         background: var(--color-bg);
         pointer-events: auto;
@@ -68,7 +68,7 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         font: 600 20px/1.2 var(--font-heading);
-        padding-inline: 4px;
+        padding-inline: 0;
         transition: font-size 180ms ease;
     }
     .topAppBar[data-compact='false'] .topAppBarTitle {
@@ -119,19 +119,6 @@
         top: calc(var(--mini-safe-top) + var(--bar-expanded-height));
     }
 
-    /* Preserve semantic page headings without repeating the title visually. */
-    .miniApp[data-mini-replace-heading='true'] > main > section > h1,
-    .miniApp[data-mini-replace-heading='true'] > main > section > header h1,
-    .miniApp[data-mini-replace-heading='true'] > main > section > header:has(> h1:only-child) {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
     .miniApp > main [data-mini-app-back] {
         display: none;
     }

@@ -1,3 +1,4 @@
+import { PageHeading } from "@/shared/ui/page-heading/PageHeading";
 import { useEffect, useState } from "react";
 import { Gift } from "lucide-react";
 import { GiftPickerTrigger } from "@/features/gift-picker/GiftPicker";
@@ -61,12 +62,14 @@ export function GiftsPage() {
         );
   return (
     <section className={s.page}>
-      <header className={s.heading}>
-        <h1>Подарки</h1>
-        <GiftPickerTrigger>
-          <Gift size={18} /> Подобрать подарок
-        </GiftPickerTrigger>
-      </header>
+      <PageHeading
+        title="Подарки"
+        actions={
+          <GiftPickerTrigger>
+            <Gift size={18} /> Подобрать подарок
+          </GiftPickerTrigger>
+        }
+      />
       <TopicRail wrap label="Раздел подарков">
         <TopicChip
           label="Новые желания друзей"

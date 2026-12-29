@@ -246,6 +246,10 @@ test("Telegram top bar has route-specific modes and controls", async () => {
     ["Главная", "collapsible"],
   );
   assert.equal(screen("/catalog").title, "Каталог");
+  assert.equal(screen("/search").mode, screen("/").mode);
+  assert.equal(screen("/chats").title, "Круг общения");
+  assert.equal(screen("/chats").mode, screen("/events").mode);
+  assert.equal(screen("/chats").replaceHeading, true);
   assert.equal(screen("/settings").settings, false);
   assert.equal(screen("/settings").mode, "compact");
   assert.equal(screen("/settings", { guest: true }).backTo, "/wishlists");
@@ -338,7 +342,7 @@ test('catalog search retains other filters and clears only the query', () => {
 test('only one global/catalog search bar; contextual forms and mobile detail stay clear', () => {
     assert.equal(hasLayoutSearch('/', true, false), true)
     assert.equal(hasLayoutSearch('/', false, false), true)
-    for (const path of ['/catalog', '/search', '/create', '/profile', '/wishlists/wishes/a/edit']) {
+    for (const path of ['/catalog', '/create', '/profile', '/wishlists/wishes/a/edit']) {
         assert.equal(hasLayoutSearch(path, true, false), false)
         assert.equal(hasLayoutSearch(path, false, false), false)
     }
@@ -500,9 +504,11 @@ test("catalog themes are independent from persisted social tags and are searchab
 import { defaultLevels, addCollectionItems, normalizeCollection, removeLevel, placeCollectionItem, copyTierTemplate } from '../src/entities/collection/model/collectionModel.ts'
 import { emptyGiftFilters, normalizeGiftFilters, giftFilterError, giftParams, readGiftParams, clearGiftParams, filterGiftObjects } from '../src/entities/gift/model/giftFilters.ts'
 import { visibleFriendGifts } from '../src/entities/gift/model/friendGiftModel.ts'
-test('global search is limited to home and the wishlist overview', () => {
+test('global search is limited to home, wishlist overview and global results', () => {
     for (const desktop of [true,false]) {
         assert.equal(hasLayoutSearch('/wishlists',desktop,false),true)
+        assert.equal(hasLayoutSearch('/search',desktop,false),true)
+        assert.equal(hasLayoutSearch('/search',desktop,true),false)
         assert.equal(hasLayoutSearch('/wishlists',desktop,false,true),false)
         for(const path of ['/events','/saved','/collections','/collections/new/tierlist','/collections/x/edit','/tests','/chats','/gifts','/settings','/wishlists/wishes/a']) assert.equal(hasLayoutSearch(path,desktop,false),false)
     }

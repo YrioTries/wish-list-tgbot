@@ -19,8 +19,8 @@ const topLevel: Record<string, { title: string; mode: TopBarMode; replaceHeading
     '/gifts': { title: 'Подарки', mode: 'collapsible', replaceHeading: true },
     '/tests': { title: 'Тесты', mode: 'collapsible', replaceHeading: true },
     '/collections': { title: 'Подборки и тир-листы', mode: 'collapsible', replaceHeading: true },
-    '/chats': { title: 'Чаты', mode: 'compact' },
-    '/search': { title: 'Поиск', mode: 'compact', replaceHeading: true },
+    '/chats': { title: 'Круг общения', mode: 'collapsible', replaceHeading: true },
+    '/search': { title: 'Поиск', mode: 'collapsible', replaceHeading: true },
 }
 
 export function resolveMiniScreen({

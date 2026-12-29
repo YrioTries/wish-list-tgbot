@@ -1,3 +1,28 @@
+/* Shared page geometry: independent of theme and the desktop menu state. */
+.shell {
+    --page-top-space: 24px;
+    --page-inline-space: 16px;
+    --page-heading-height: max(44px, calc(clamp(28px, 4vw, 42px) * 1.2));
+    --page-heading-search-gap: 16px;
+    --page-search-after-gap: 20px;
+    --page-section-gap: 24px;
+    --page-bar-after-gap: 12px;
+}
+@media (min-width: 851px) {
+    html { scrollbar-gutter: stable; }
+    .shell:not(.profileShell) > main { padding-top: var(--page-top-space); }
+    /* Only the friend-mode header has desktop controls. */
+    .shell > main > .top { height: 44px; margin-bottom: var(--page-section-gap); }
+}
+@media (max-width: 850px) {
+    .shell {
+        --page-section-gap: 18px;
+        --page-search-after-gap: 16px;
+    }
+    .shell:not(.profileShell) > main {
+        padding-inline: var(--page-inline-space);
+    }
+}
 /* One toggle stays in the same viewport position, even when the sidebar is hidden. */
 .shell > .menuToggle {
     position: fixed;
@@ -216,8 +241,8 @@
         min-height: 100dvh;
     }
     .miniApp > main:not(.fullProfileMain) {
-        padding: var(--mini-safe-top) max(16px, var(--mini-safe-right)) calc(90px + var(--mini-safe-bottom))
-            max(16px, var(--mini-safe-left));
+        padding: var(--mini-safe-top) max(var(--page-inline-space), var(--mini-safe-right)) calc(90px + var(--mini-safe-bottom))
+            max(var(--page-inline-space), var(--mini-safe-left));
     }
     .miniApp > .dock {
         display: grid;
@@ -275,15 +300,9 @@
     }
 }
 
-/* The global search follows the same content width as every page, independent of the menu. */
+/* One global search slot, including the dedicated results route. */
 .shell > main > .layoutSearch {
     width: 100%;
     min-width: 0;
-    margin-bottom: 20px;
-}
-@media (min-width: 851px) {
-    .shell > main > .top.searchHeader { height: 24px; }
-}
-@media (max-width: 850px) {
-    .shell > main > .layoutSearch { margin-bottom: 16px; }
+    margin-bottom: var(--page-search-after-gap);
 }
