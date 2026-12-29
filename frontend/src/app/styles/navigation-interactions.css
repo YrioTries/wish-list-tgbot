@@ -1,0 +1,110 @@
+/* The divider occupies the normal inter-item gap, never the interactive area. */
+.sidebarNavigation,
+.sidebarNavigationGroup {
+    position: relative;
+    display: grid;
+    gap: 6px;
+}
+.sidebarNavigation {
+    z-index: 1;
+}
+.sidebarNavigationGroup + .sidebarNavigationGroup::before {
+    content: '';
+    position: absolute;
+    inset-inline: 8px;
+    top: -3.5px;
+    height: 1px;
+    background: var(--nav-border);
+    pointer-events: none;
+}
+.shell > #wishly-sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 40px;
+    padding: 8px 12px;
+    margin: 0;
+    border: 0;
+    border-radius: 9px;
+    box-shadow: none;
+    transform: none;
+    background: transparent;
+    color: var(--navigation-item-text);
+    font-size: 14px;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: background-color 180ms ease, color 180ms ease;
+}
+.shell > #wishly-sidebar a > .navIconSlot {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    color: var(--navigation-item-icon);
+    transition: color 180ms ease;
+}
+.shell > #wishly-sidebar a:hover,
+.shell > #wishly-sidebar a:active {
+    background: transparent;
+    color: var(--navigation-item-text);
+    text-decoration: none;
+}
+.shell > #wishly-sidebar a[aria-current='page'] {
+    background-color: var(--navigation-item-background-selected);
+    color: var(--navigation-item-text-selected);
+}
+.shell > #wishly-sidebar a[aria-current='page'] > .navIconSlot {
+    color: var(--navigation-item-icon-selected);
+}
+@media (any-hover: hover) and (any-pointer: fine) {
+    html[data-card-pointer='mouse'] .shell > #wishly-sidebar a:not([aria-current='page']):hover {
+        background-color: var(--navigation-item-background-hover);
+    }
+    html[data-card-pointer='mouse'] .shell > #wishly-sidebar a[aria-current='page']:hover {
+        background-color: var(--navigation-item-background-selected-hover);
+    }
+}
+.shell > #wishly-sidebar a:focus-visible {
+    outline: 2px solid var(--navigation-item-icon-selected);
+    outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .shell > #wishly-sidebar a,
+    .shell > #wishly-sidebar a > .navIconSlot {
+        transition: none;
+    }
+}
+/* A previous version rendered links directly inside the sidebar. Keep the same
+   spacing if older markup is still present while updating a local checkout. */
+.shell > #wishly-sidebar > a[href] {
+    margin: 0 0 6px;
+}
+
+/* Shared secondary actions: this declaration is scoped to the interaction
+   marker used by both the link and button variants, rather than a generated
+   CSS-module class. It takes precedence over the old search-border rule. */
+@media (any-hover: hover) and (any-pointer: fine) {
+    html[data-card-pointer='mouse'] .shell [data-secondary-navigation]:not(:disabled):hover {
+        border-color: var(--secondary-navigation-border-hover);
+        background: transparent;
+        color: var(--color-primary);
+        text-decoration: none;
+    }
+}
+
+/* Shared navigation geometry, independent of the selected SVG variant. */
+.navIconSlot {
+    display: inline-grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+.navIconSlot > svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+}
+.shell > .dock a > .navIconSlot {
+    width: 21px;
+    height: 21px;
+}

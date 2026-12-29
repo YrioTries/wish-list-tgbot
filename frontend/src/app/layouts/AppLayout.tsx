@@ -1,26 +1,10 @@
 import { NavLink, Outlet, Link, useLocation, useNavigate, Navigate } from 'react-router-dom'
-import {
-    Star,
-    House,
-    Menu,
-    LayoutGrid,
-    CalendarDays,
-    Bookmark,
-    Settings,
-    User,
-    Gift,
-    MessagesSquare,
-    BookOpen,
-    Trophy,
-    Bell,
-    Search,
-    Plus,
-} from 'lucide-react'
+import { Menu, Settings, Bell } from 'lucide-react'
 import { useState, useEffect, useCallback, useLayoutEffect } from 'react'
 import { useSocial, useVisible } from '@/features/social/store'
 import { wishlistIdOf } from '@/entities/wish'
 import './AppLayout.css'
-import { FilledNavIcon } from './FilledNavIcon'
+import { NavigationIcon } from './FilledNavIcon'
 import { SidebarNavigation, type SidebarRoute } from './SidebarNavigation'
 import { TopAppBar } from './TopAppBar'
 import { resolveMiniScreen } from './topAppBarModel'
@@ -35,17 +19,17 @@ import {
     resolveProfileWallpaper,
 } from '@/shared/lib/personalization'
 const routes = [
-    ['/', 'Главная', House],
-    ['/wishlists', 'Вишлисты', Star],
-    ['/catalog', 'Каталог', LayoutGrid],
-    ['/events', 'События', CalendarDays],
-    ['/profile', 'Профиль', User],
-    ['/saved', 'Закладки', Bookmark],
-    ['/gifts', 'Подарки', Gift],
-    ['/tests', 'Тесты', Trophy],
-    ['/collections', 'Подборки', BookOpen],
-    ['/chats', 'Чаты', MessagesSquare],
-    ['/settings', 'Настройки', Settings],
+    ['/', 'Главная'],
+    ['/wishlists', 'Вишлисты'],
+    ['/catalog', 'Каталог'],
+    ['/events', 'События'],
+    ['/profile', 'Профиль'],
+    ['/saved', 'Закладки'],
+    ['/gifts', 'Подарки'],
+    ['/tests', 'Тесты'],
+    ['/collections', 'Подборки'],
+    ['/chats', 'Чаты'],
+    ['/settings', 'Настройки'],
 ] as const satisfies readonly SidebarRoute[]
 initializeTheme()
 applyAppDecorations(getWishlyTheme())
@@ -118,18 +102,12 @@ export function AppLayout() {
         ([path]) => !guest || ['/wishlists', '/settings', '/saved', '/profile'].includes(path),
     )
     const miniLinks = [
-        ['/', 'Главная', House],
-        ['/search', 'Поиск', Search],
-        [
-            currentList && pathname === '/wishlists'
-                ? '/create?list=' + encodeURIComponent(currentList)
-                : '/create',
-            'Добавить',
-            Plus,
-        ],
-        ['/chats', 'Чаты', MessagesSquare],
-        ['/profile', 'Профиль', User],
-    ] as const
+        ['/', 'Главная'],
+        ['/search', 'Поиск'],
+        ['/create', 'Добавить'],
+        ['/chats', 'Чаты'],
+        ['/profile', 'Профиль'],
+    ] as const satisfies readonly SidebarRoute[]
     const dockLinks = miniApp && !guest ? miniLinks : links.slice(0, 5)
     const allowed =
         !guest ||
@@ -227,22 +205,20 @@ export function AppLayout() {
                 {allowed ? <Outlet /> : <Navigate replace to="/wishlists" />}
             </main>
             <nav className="dock" aria-label="Нижняя навигация">
-                {dockLinks.map(([path, label, Icon]) => {
-                    const filledPath = routes.find(([route]) => route === path)?.[0]
+                {dockLinks.map(([path, label]) => {
+                    const to = path === '/create' && currentList && pathname === '/wishlists'
+                        ? path + '?list=' + encodeURIComponent(currentList)
+                        : path
                     return (
                         <NavLink
                             key={path}
-                            to={path}
+                            to={to}
                             end={path === '/'}
-                            className={path.startsWith('/create') && miniApp ? 'miniAdd' : undefined}
+                            className={path === '/create' && miniApp ? 'miniAdd' : undefined}
                         >
                             {({ isActive }) => (
                                 <>
-                                    {isActive && filledPath ? (
-                                        <FilledNavIcon path={filledPath} />
-                                    ) : (
-                                        <Icon size={21} aria-hidden="true" />
-                                    )}
+                                    <NavigationIcon path={path} active={isActive} />
                                     {label}
                                 </>
                             )}

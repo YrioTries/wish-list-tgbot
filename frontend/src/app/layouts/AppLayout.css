@@ -161,9 +161,6 @@
 .shell > .dock a:hover {
     color: var(--nav-accent);
 }
-.shell > .dock a.active svg {
-    fill: none;
-}
 .shell > .menuToggle:focus-visible,
 .shell > .dock a:focus-visible {
     outline: 2px solid var(--nav-accent);
@@ -194,30 +191,6 @@
         transition: none;
     }
 }
-
-/* Solid navigation icons use a mask for transparent details. */
-.shell > #wishly-sidebar a[aria-current='page'] > svg.navIconSolid,
-.shell > .dock a.active svg.navIconSolid {
-    fill: currentColor;
-    stroke: currentColor;
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-.navIconSolid .navIconDetail {
-    fill: none;
-    stroke: #000;
-    stroke-width: 1.8;
-}
-.navIconSolid .navIconHole,
-.navIconSolid .navIconHole * {
-    fill: #000;
-    stroke: none;
-}
-.navIconSolid .navIconOpen {
-    fill: none;
-}
-
 
 /* The compact Telegram experience is separate from the desktop site. */
 [data-mini-app='true'] {
@@ -269,18 +242,16 @@
         padding: 0;
         gap: 1px;
     }
-    .miniApp > .dock a.miniAdd svg {
+    .miniApp > .dock a.miniAdd > .navIconSlot {
         width: 43px;
         height: 37px;
-        padding: 7px 10px;
         border-radius: 13px;
         background: var(--color-lavender);
         color: var(--nav-text);
     }
-    .miniApp > .dock a.miniAdd.active svg {
+    .miniApp > .dock a.miniAdd.active > .navIconSlot {
         background: var(--color-primary);
         color: var(--color-on-primary);
-        fill: none;
     }
     .miniApp.profileShell > .fullProfileMain > .profile {
         padding-bottom: calc(90px + var(--mini-safe-bottom));
