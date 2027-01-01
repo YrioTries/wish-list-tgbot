@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { requestJson } from "@/shared/api/client";
 import { useSocial } from "@/features/social/store";
-import { useHistoryStore } from "./historyStore";
 import { parseAuthorizedMatches, type AuthorizedMatch } from "./historyModel";
 // Optional server adapter. Off by default until the authenticated endpoint exists.
 const enabled = import.meta.env.VITE_WISHLY_SOCIAL_MATCHES === "true";
 const empty: AuthorizedMatch[] = [];
-export function useAuthorizedMatches(eventId: string) {
-  const personalization = useHistoryStore((s) => s.personalization);
+export function useAuthorizedMatches(eventId: string, joined: boolean) {
   const guest = useSocial((s) => s.guest);
   const [result, setResult] = useState<{
     eventId: string;
@@ -15,7 +13,7 @@ export function useAuthorizedMatches(eventId: string) {
   } | null>(null);
   useEffect(() => {
     setResult(null);
-    if (!enabled || !personalization || guest) return;
+    if (!enabled || !joined || guest) return;
     const controller = new AbortController();
     requestJson<unknown>(
       "/api/social/matches?eventId=" + encodeURIComponent(eventId),
@@ -29,8 +27,8 @@ export function useAuthorizedMatches(eventId: string) {
         if (!controller.signal.aborted) setResult(null);
       });
     return () => controller.abort();
-  }, [eventId, personalization, guest]);
-  return enabled && personalization && !guest && result?.eventId === eventId
+  }, [eventId, joined, guest]);
+  return enabled && joined && !guest && result?.eventId === eventId
     ? result.matches
     : empty;
 }

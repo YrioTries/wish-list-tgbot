@@ -59,7 +59,11 @@ export function isMiniAppMode() {
     return document.documentElement.dataset.miniApp === 'true'
 }
 
-function connectTelegram(): Promise<TelegramWebApp | undefined> {
+export function isTelegramLaunch() {
+    return nativeLaunch
+}
+
+export function connectTelegram(): Promise<TelegramWebApp | undefined> {
     if (!nativeLaunch) return Promise.resolve(undefined)
     if (!hostPromise) {
         hostPromise = new Promise((resolve) => {
@@ -72,12 +76,25 @@ function connectTelegram(): Promise<TelegramWebApp | undefined> {
             const script = document.createElement('script')
             script.src = 'https://telegram.org/js/telegram-web-app.js?65'
             script.async = true
-            script.onload = () => resolve(getTelegramWebApp())
-            script.onerror = () => resolve(undefined)
+            const timeout = window.setTimeout(() => {
+                script.remove()
+                resolve(undefined)
+            }, 10000)
+            script.onload = () => {
+                window.clearTimeout(timeout)
+                resolve(getTelegramWebApp())
+            }
+            script.onerror = () => {
+                window.clearTimeout(timeout)
+                resolve(undefined)
+            }
             document.head.append(script)
         })
     }
-    return hostPromise
+    return hostPromise.then((host) => {
+        if (!host) hostPromise = undefined
+        return host
+    })
 }
 
 export async function notifyTelegramReady() {

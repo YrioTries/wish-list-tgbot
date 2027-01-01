@@ -123,7 +123,7 @@ export const useWishStore = create<WishState>()(
                     overrides: toggleWishOverride(bases(state), state.overrides, id, 'status'),
                 }))
                 if(before?.status==='wanted' && records(get()).find(w=>w.id===id)?.status==='purchased')
-                    recordAction({kind:"received",objectId:before.catalogId??id,objectType:before.catalogId?"catalog":"wish",title:before.title,scope:get().lists.find(l=>l.id===wishlistIdOf(before))?.visibility??"private",contextId:wishlistIdOf(before),metadata:{wishId:id}})
+                    recordAction({kind:"received",objectId:before.catalogId??id,objectType:before.catalogId?"catalog":"wish",title:before.title,scope:"private",contextId:wishlistIdOf(before),metadata:{wishId:id}})
             },
             toggleFavorite: (id) =>
                 set((state) => ({

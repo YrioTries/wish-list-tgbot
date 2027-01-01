@@ -6,7 +6,7 @@ export interface FriendGift {
   image?: string;
   price?: number;
   status: "wanted" | "purchased" | "deleted";
-  visibility: "friends" | "public" | "private";
+  visibility: "friends" | "public" | "link" | "private";
   booking: "available" | "mine" | "taken";
 }
 export interface FriendGiftSnapshot {
@@ -31,7 +31,7 @@ export function visibleFriendGifts(items: readonly FriendGift[]) {
     .filter(
       (g) =>
         g.status === "wanted" &&
-        g.visibility !== "private" &&
+        (g.visibility === "friends" || g.visibility === "public") &&
         Number.isFinite(Date.parse(g.createdAt)),
     )
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));

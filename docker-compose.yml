@@ -102,6 +102,11 @@ services:
       DB_PASSWORD: ${USER_DB_PASSWORD:?Set USER_DB_PASSWORD in .env}
       WISHLY_DDL: ${WISHLY_DDL:-update}
       WISHLY_BOT_KEY: ${WISHLY_BOT_KEY:?Set WISHLY_BOT_KEY in .env}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEB_CLIENT_ID: ${TELEGRAM_WEB_CLIENT_ID:-}
+      TELEGRAM_WEB_CLIENT_SECRET: ${TELEGRAM_WEB_CLIENT_SECRET:-}
+      TELEGRAM_WEB_REDIRECT_URI: ${TELEGRAM_WEB_REDIRECT_URI:-}
+      WISHLY_SESSION_SECURE: ${WISHLY_SESSION_SECURE:-true}
     depends_on: *backend-deps
     healthcheck: *probe
 
@@ -116,11 +121,6 @@ services:
       DB_USER: wishlist_service
       DB_PASSWORD: ${WISHLIST_DB_PASSWORD:?Set WISHLIST_DB_PASSWORD in .env}
       WISHLY_DDL: ${WISHLY_DDL:-update}
-      JAVA_TOOL_OPTIONS: >-
-        -XX:MaxRAMPercentage=70.0
-        -Dhttp.proxyHost=${TELEGRAM_PROXY_HOST:?Set TELEGRAM_PROXY_HOST in .env}
-        -Dhttp.proxyPort=${TELEGRAM_PROXY_PORT:?Set TELEGRAM_PROXY_PORT in .env}
-        -Dhttp.nonProxyHosts=${TELEGRAM_NON_PROXY_HOSTS:?Set TELEGRAM_NON_PROXY_HOSTS in .env}
     depends_on: *backend-deps
     healthcheck: *probe
 

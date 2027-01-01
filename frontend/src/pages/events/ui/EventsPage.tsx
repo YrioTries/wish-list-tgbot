@@ -1,7 +1,5 @@
 import { PageHeading } from "@/shared/ui/page-heading/PageHeading";
-import { useHistoryStore } from "@/entities/activity-history/model/historyStore";
 import { useAuthorizedMatches } from "@/entities/activity-history/model/useAuthorizedMatches";
-import { actionLabels } from "@/entities/activity-history/model/historyModel";
 import { useState } from "react";
 import { SearchField } from "@/shared/ui/search-bar/SearchBar";
 import { matchesSearch } from "@/shared/lib/search/searchModel";
@@ -35,7 +33,7 @@ function EventCard({ event }: { event: EventDefinition }) {
   const [answer, setAnswer] = useState<number | null>(null);
   const [feedback, setFeedback] = useState("");
   const match = eventMatch(event, profile.interests, activities);
-  const participants = useAuthorizedMatches(event.id);
+  const participants = useAuthorizedMatches(event.id, joined || completed);
   return (
     <article className={s.card} id={event.id} data-hover-card>
       <img className={s.image} src={event.image} alt="" loading="lazy" />
@@ -47,9 +45,6 @@ function EventCard({ event }: { event: EventDefinition }) {
             <TopicChip key={tag} label={tag} to={topicCatalogLink(tag)} />
           ))}
         </TopicRail>
-        {match.actions.length > 0 && (
-          <p className={s.success}>Совпадает действие: {event.action}.</p>
-        )}
         {match.shared.length > 0 && (
           <>
             <p className={s.muted}>Общие темы</p>
@@ -73,11 +68,6 @@ function EventCard({ event }: { event: EventDefinition }) {
                   {person.sharedThemes.length > 0 && (
                     <small>Общие темы: {person.sharedThemes.join(", ")}</small>
                   )}
-                  {person.sharedActions.map((a, i) => (
-                    <small key={i}>
-                      {actionLabels[a.kind]} · {a.title}
-                    </small>
-                  ))}
                   {person.meeting && (
                     <small>Тематическая встреча: {person.meeting.title}</small>
                   )}
@@ -180,12 +170,10 @@ export function EventsPage() {
   const [query, setQuery] = useState("");
   const interests = useActivityStore((state) => state.profile.interests);
   const activities = useActivityStore((state) => state.activities);
-  const personalize = useHistoryStore((s) => s.personalization);
   const sorted = demoEvents.filter((event) =>
     matchesSearch(query, event.title, event.description, ...event.tags),
   );
-  if (personalize)
-    sorted.sort(
+  sorted.sort(
       (a, b) =>
         eventMatch(b, interests, activities).score -
         eventMatch(a, interests, activities).score,

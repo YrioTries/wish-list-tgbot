@@ -16,7 +16,7 @@ export type ActionInput = {
   objectType: "catalog" | "wish" | "quiz" | "event" | "collection";
   title: string;
   // Even public source records require current server-side ACL verification.
-  scope: "private" | "friends" | "public";
+  scope: "private" | "friends" | "link" | "public";
   contextId?: string;
   metadata?: Record<string, string | number | boolean>;
 };
@@ -29,6 +29,7 @@ export function addAction(
   records: readonly ActionRecord[],
   action: ActionRecord,
 ): ActionRecord[] {
+  if (action.kind === "received" || action.kind === "view") action = { ...action, scope: "private" };
   // At most one weak view signal per user and object. Repeated decisions replace
   // the latest identical decision, rather than creating unlimited evidence.
   const dedup = action.kind === "view" || action.kind === "decision";
@@ -83,7 +84,7 @@ export function parseAuthorizedMatches(value: unknown): AuthorizedMatch[] {
             (a: any) =>
               a &&
               a.authorized === true &&
-              a.kind !== "view" &&
+              a.kind !== "view" && a.kind !== "received" &&
               Object.hasOwn(actionLabels, a.kind) &&
               typeof a.title === "string" &&
               a.title &&

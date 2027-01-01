@@ -11,9 +11,10 @@ import './app/styles/search-interactions.css'
 import './app/styles/navigation-interactions.css'
 import { initializeCardPointer } from '@/shared/lib/card-interactions'
 import { initializeMiniAppMode } from '@/shared/lib/telegram'
+import { AccountSession } from '@/features/session/AccountSession'
 import { AppRouter } from './app/router/AppRouter'
 initializeMiniAppMode()
 initializeCardPointer()
 createRoot(document.getElementById('root')!).render(
-    <AppRouter />,
+    <AccountSession><AppRouter /></AccountSession>,
 )

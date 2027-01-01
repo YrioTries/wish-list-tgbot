@@ -1,10 +1,13 @@
-import { ActionHistory } from "./ActionHistory";
+import { useAccount } from "@/features/session/AccountSession";
+import { ConnectedProfile } from "./ConnectedProfile";
+import { TopicVisibility } from "./TopicVisibility";
+import { visibleProfileValues } from "@/shared/lib/privacy/profileVisibility";
 import { useState } from "react";
 import { useDesktopViewport } from "@/shared/lib/responsive/useDesktopViewport";
 import { isMiniAppMode } from "@/shared/lib/telegram";
 import { Link, useSearchParams } from "react-router-dom";
 import { useActivityStore } from "@/entities/activity";
-import { interestTags, getCatalogObject } from "@/entities/catalog";
+import { interestTags } from "@/entities/catalog";
 import { useSocial, useVisible, readPhoto } from "@/features/social/store";
 import {
   TopicChip,
@@ -25,14 +28,18 @@ import {
 import { series } from "@/features/social/series";
 import { ProfileSurface, ProfileAvatar } from "./ProfileSurface";
 export function ProfilePage() {
+  const account = useAccount();
+  return account ? <ConnectedProfile /> : <DemoProfilePage />;
+}
+function DemoProfilePage() {
   const desktop = useDesktopViewport();
   const miniApp = isMiniAppMode();
   const {
     profile,
     saveProfile,
     toggleInterest,
-    activities,
-    unmarkActivity: unmark,
+    interestVisibility,
+    setInterestVisibility,
     rewards,
     contacts,
   } = useActivityStore();
@@ -42,8 +49,11 @@ export function ProfilePage() {
     wallpaper: legacyWallpaper,
     patch,
     franchises,
+    franchiseVisibility,
     saved,
   } = useSocial();
+  const visibleInterests = visibleProfileValues(profile.interests, interestVisibility, guest ? "friend" : "owner");
+  const visibleFranchises = visibleProfileValues(franchises, franchiseVisibility, guest ? "friend" : "owner");
   const appearance = usePersonalization();
   const wallpaper = resolveProfileWallpaper(appearance, legacyWallpaper);
   const avatarCosmetic = resolveEquipped(appearance, "avatar");
@@ -151,6 +161,10 @@ export function ProfilePage() {
                   />
                 ))}
               </TopicRail>
+              {franchises.map(name => <TopicVisibility key={name} name={name}
+                  value={franchiseVisibility[name]} onChange={scope =>
+                    patch({ franchiseVisibility: { ...franchiseVisibility, [name]: scope } })
+                  } />)}
               <h2>Мои интересы</h2>
               <InterestPicker
                 title="Выбрать интересы"
@@ -165,13 +179,15 @@ export function ProfilePage() {
                   </>
                 }
               />
+              {profile.interests.map(name => <TopicVisibility key={name} name={name}
+                  value={interestVisibility[name]} onChange={scope => setInterestVisibility(name, scope)} />)}
             </div>
           )}
           <div className="box stack">
             <h2>Любимые франшизы</h2>
             <TopicRail label="Любимые франшизы">
               {series
-                .filter((f) => franchises.includes(f.name))
+                .filter((f) => visibleFranchises.includes(f.name))
                 .map((f) =>
                   guest ? (
                     <TopicChip key={f.name} label={f.name} kind="franchise" />
@@ -184,15 +200,15 @@ export function ProfilePage() {
                     />
                   ),
                 )}
-              {!franchises.length && "Пока не выбраны"}
+              {!visibleFranchises.length && "Пока не выбраны"}
             </TopicRail>
             <div className="line">
               <h2>Мои интересы</h2>
               <div className="spacer" />
-              <small>{profile.interests.length}</small>
+              <small>{visibleInterests.length}</small>
             </div>
             <InterestPreview
-              items={profile.interests}
+              items={visibleInterests}
               links={!guest}
               empty={
                 guest ? (
@@ -214,16 +230,8 @@ export function ProfilePage() {
               </Link>
             ))}
           </div>
-          {!guest && <ActionHistory />}
           {!guest && (
             <div className="box stack">
-              <h2>Мои действия</h2>
-              {activities.map((a) => (
-                <div key={a.catalogId} className="line">
-                  {a.action} · {getCatalogObject(a.catalogId)?.title}
-                  <button onClick={() => unmark(a.catalogId)}>Убрать</button>
-                </div>
-              ))}
               <Link to="/catalog">Каталог ↗</Link>
               {!desktop && miniApp && <Link to="/gifts">Подарки ↗</Link>}
               {!desktop && !miniApp && <Link to="/chats">Чаты ↗</Link>}

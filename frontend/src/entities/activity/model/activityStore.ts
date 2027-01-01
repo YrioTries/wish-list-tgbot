@@ -1,3 +1,4 @@
+import { normalizeProfileVisibility, type ProfileVisibility } from "@/shared/lib/privacy/profileVisibility";
 import { recordAction } from "@/entities/activity-history/model/historyStore";
 import { quizzes } from "./quizzes";
 import { create } from "zustand";
@@ -20,6 +21,8 @@ interface Profile {
 }
 interface State {
   profile: Profile;
+  interestVisibility: Record<string, ProfileVisibility>;
+  setInterestVisibility: (tag: string, value: ProfileVisibility) => void;
   pinnedInterests: string[];
   toggleInterestPin: (tag: string) => boolean;
   activities: Activity[];
@@ -45,6 +48,11 @@ export const useActivityStore = create<State>()(
   persist(
     (set, get) => ({
       profile: { name: "Мой профиль", bio: "", interests: [] },
+      interestVisibility: {},
+      setInterestVisibility: (tag, value) => {
+        if (!get().profile.interests.includes(tag)) return;
+        set(state => ({ interestVisibility: { ...state.interestVisibility, [tag]: normalizeProfileVisibility(value) } }));
+      },
       pinnedInterests: [],
       toggleInterestPin: (tag) => {
         const next = changeInterestPin(

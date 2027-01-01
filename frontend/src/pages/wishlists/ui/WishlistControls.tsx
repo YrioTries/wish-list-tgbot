@@ -67,6 +67,10 @@ export function WishlistActions({
         }
     }, [open])
     async function share() {
+        if (list.visibility === 'link') {
+            setMessage('Доступ по ссылке будет доступен после серверной интеграции.')
+            return
+        }
         const url = new URL('/wishlists', window.location.origin)
         url.searchParams.set('list', list.id)
         try {
@@ -219,6 +223,7 @@ export function WishlistDialog({ editor, onClose }: { editor: EditorState; onClo
                             ))}
                         </select>
                     </label>
+                    {visibility === 'link' && <small>Настройка сохранится. Открытие по ссылке требует подключения сервера.</small>}
                     <label className={styles.checkbox}>
                         <input
                             type="checkbox"

@@ -1,5 +1,7 @@
 import { PageHeading } from '@/shared/ui/page-heading/PageHeading'
-import { useHistoryStore } from "@/entities/activity-history/model/historyStore"
+import { useAccount } from "@/features/session/AccountSession"
+import { useState } from "react"
+import { Link } from "react-router-dom"
 import { Flower2, Moon, Sparkles, Sun } from 'lucide-react'
 import { useSocial } from '@/features/social/store'
 import { setWishlyTheme, useWishlyTheme, setDemoGuestTheme, useDemoGuestTheme, type WishlyTheme } from '@/shared/lib/wishlyTheme'
@@ -17,7 +19,17 @@ export function SettingsPage() {
     const guestTheme = useDemoGuestTheme()
     const { guest, patch } = useSocial()
     const theme = guest ? guestTheme : ownerTheme
-    const { personalization, setPersonalization } = useHistoryStore()
+    const account = useAccount()
+    const [exitBusy, setExitBusy] = useState(false)
+    const [exitError, setExitError] = useState('')
+    async function signOut() {
+        if (!account || exitBusy) return
+        setExitBusy(true)
+        setExitError('')
+        try { await account.logout() }
+        catch { setExitError('Не удалось выйти. Попробуйте ещё раз.') }
+        finally { setExitBusy(false) }
+    }
 
     return (
         <section className={styles.page}>
@@ -41,15 +53,16 @@ export function SettingsPage() {
                     ))}
                 </div>
             </section>
-            {!guest && <section className={styles.panel} aria-labelledby="personalization-heading">
-                <h2 id="personalization-heading" className={styles.heading}>Социальная персонализация</h2>
-                <label style={{display:"flex",gap:10,alignItems:"center"}}>
-                    <input type="checkbox" checked={personalization} onChange={e=>setPersonalization(e.target.checked)} style={{width:18,height:18,accentColor:"var(--color-primary)"}} />
-                    Учитывать мои интересы и действия для подбора участников
-                </label>
-                <p className={styles.description}>История значимых действий доступна только вам. Реальный подбор требует сервера; при отключении просмотры очищаются, подбор останавливается.</p>
+            {account && <section className={styles.panel} aria-labelledby="account-heading">
+                <h2 id="account-heading" className={styles.heading}>Аккаунт</h2>
+                <Link to="/profile">{account.user.displayName}</Link>
+                <p className={styles.description}>Вход через Telegram подтверждён сервером. Привязка почты будет доступна позднее.</p>
+                {exitError && <p role="alert">{exitError}</p>}
+                <button type="button" className={styles.demoButton} disabled={exitBusy} onClick={() => void signOut()}>
+                    {exitBusy ? 'Выходим…' : 'Выйти из аккаунта'}
+                </button>
             </section>}
-            <section className={styles.panel} aria-labelledby="demo-heading">
+            {!account && <section className={styles.panel} aria-labelledby="demo-heading">
                 <h2 id="demo-heading" className={styles.heading}>
                     Локальная демонстрация
                 </h2>
@@ -60,7 +73,7 @@ export function SettingsPage() {
                 <button type="button" className={styles.demoButton} onClick={() => patch({ guest: !guest })}>
                     {guest ? 'Вернуться к владельцу' : 'Посмотреть как друг'}
                 </button>
-            </section>
+            </section>}
         </section>
     )
 }

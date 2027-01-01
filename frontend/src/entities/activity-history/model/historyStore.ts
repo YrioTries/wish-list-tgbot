@@ -4,24 +4,26 @@ import { addAction, type ActionInput, type ActionRecord } from "./historyModel";
 interface HistoryState {
   userId: string;
   records: ActionRecord[];
-  personalization: boolean;
-  setPersonalization: (enabled: boolean) => void;
 }
 export const useHistoryStore = create<HistoryState>()(
-  persist(
-    (set) => ({
+  persist<HistoryState>(
+    () => ({
       userId: "local-" + crypto.randomUUID(),
       records: [],
-      personalization: false,
-      setPersonalization: (enabled) =>
-        set((s) => ({
-          personalization: enabled,
-          records: enabled
-            ? s.records
-            : s.records.filter((r) => r.kind !== "view"),
-        })),
     }),
-    { name: "wishly-action-history-v1" },
+    {
+      name: "wishly-action-history-v1",
+      partialize: ({ userId, records }) => ({ userId, records }),
+      merge: (saved, current) => {
+        const data = (saved ?? {}) as Partial<HistoryState>;
+        return {
+          userId: typeof data.userId === "string" ? data.userId : current.userId,
+          records: Array.isArray(data.records) ? data.records.map(record =>
+            record.kind === "received" || record.kind === "view" ? { ...record, scope: "private" as const } : record
+          ) : current.records,
+        };
+      },
+    },
   ),
 );
 export function recordAction(input: ActionInput) {
@@ -32,7 +34,6 @@ export function recordAction(input: ActionInput) {
     )
       return;
     const state = useHistoryStore.getState();
-    if (input.kind === "view" && !state.personalization) return;
     useHistoryStore.setState({
       records: addAction(state.records, {
         ...input,

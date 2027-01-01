@@ -302,3 +302,12 @@
     min-width: 0;
     margin-bottom: var(--page-search-after-gap);
 }
+
+.accountDemoNotice {
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    font-size: 13px;
+    border-radius: var(--radius-md);
+    background: var(--color-navigation);
+    color: var(--color-text-secondary);
+}

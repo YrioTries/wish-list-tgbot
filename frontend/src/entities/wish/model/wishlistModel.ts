@@ -10,6 +10,7 @@ export const defaultWishlist: Wishlist = {
 export const visibilityLabels: Record<WishlistVisibility, string> = {
     private: 'Приватный',
     friends: 'Для друзей',
+    link: 'По ссылке',
     public: 'Публичный',
 }
 
@@ -31,7 +32,7 @@ export function validListTitle(title: string, lists: readonly Wishlist[], except
     )
 }
 export function validListSettings(visibility: WishlistVisibility, mode: Wishlist['mode']) {
-    return ['private', 'friends', 'public'].includes(visibility) && ['personal', 'shared'].includes(mode)
+    return ['private', 'friends', 'link', 'public'].includes(visibility) && ['personal', 'shared'].includes(mode)
 }
 
 export function preferredWishlist(lists: readonly Wishlist[], excludedId?: string) {

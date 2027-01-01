@@ -20,6 +20,7 @@ import {
     resolveOwnerPresentation,
     emptyAppearance,
 } from '@/shared/lib/personalization'
+import { useAccount } from '@/features/session/AccountSession'
 import { findPublicProfile } from '@/entities/profile/model/publicProfiles'
 const routes = [
     ['/', 'Главная'],
@@ -46,6 +47,7 @@ applyPresentation(initialPublic?.presentation ??
         : resolveOwnerPresentation(getWishlyTheme(), getPersonalization(), initialSocial.wallpaper)))
 export function AppLayout() {
     const { pathname, search, hash } = useLocation()
+    const account = useAccount()
     const navigate = useNavigate()
     const miniApp = isMiniAppMode()
     const desktop = useDesktopViewport()
@@ -229,6 +231,9 @@ export function AppLayout() {
                         />
                     </div>
                 )}
+                {account && !isOwnerProfile(pathname) && pathname !== '/settings' && <p className="accountDemoNotice" role="status">
+                    Аккаунт подключён. Этот раздел пока использует локальные демо-данные.
+                </p>}
                 {allowed ? <Outlet /> : <Navigate replace to="/wishlists" />}
             </main>
             <nav className="dock" aria-label="Нижняя навигация">

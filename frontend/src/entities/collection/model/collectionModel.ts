@@ -49,7 +49,7 @@ export interface Collection {
   kind: "bundle" | "tierlist";
   items: CollectionItem[];
   description?: string;
-  visibility?: "private" | "friends" | "public";
+  visibility?: "private" | "friends" | "link" | "public";
   levels?: Level[];
   showTitles?: boolean;
   labelWidth?: number; // Logical desktop design units, not viewport pixels.

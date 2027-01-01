@@ -204,7 +204,7 @@ test("api uses same-origin credentials, JSON and reports HTTP errors", async (t)
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
     calls.push({ url, options });
-    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
   });
   assert.deepEqual(
     await requestJson("/api/example", { method: "POST", body: { value: 1 } }),
@@ -213,6 +213,8 @@ test("api uses same-origin credentials, JSON and reports HTTP errors", async (t)
   assert.equal(calls[0].url, "/api/example");
   assert.equal(calls[0].options.credentials, "same-origin");
   assert.equal(calls[0].options.body, '{"value":1}');
+  assert.equal(calls[0].options.headers["X-Wishly-Request"], "1");
+  assert.equal(calls[0].options.cache, "no-store");
   t.mock.restoreAll();
   t.mock.method(
     globalThis,
@@ -616,3 +618,30 @@ test('moving entire levels preserves stable item assignments and leaves the sour
     assert.deepEqual(moveLevelBefore(original.levels,'A','A'),original.levels)
     assert.deepEqual(moveLevelBefore(original.levels,'missing',null),original.levels)
 })
+
+test("API rejects a successful HTML response instead of simulating a session", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response("<html/>", { headers: { "Content-Type": "text/html" } }));
+  await assert.rejects(requestJson("/api/session"), (e) => e instanceof ApiError && e.status === 502);
+});
+test("four list access levels and per-topic visibility are independent", async () => {
+  const { visibleProfileValues } = await import("../src/shared/lib/privacy/profileVisibility.ts");
+  for (const scope of ["private", "friends", "link", "public"]) assert.equal(validListSettings(scope, "personal"), true);
+  const items = ["public", "friends", "private", "unset"];
+  const scopes = { public: "public", friends: "friends", private: "private" };
+  assert.deepEqual(visibleProfileValues(items, scopes, "owner"), items);
+  assert.deepEqual(visibleProfileValues(items, scopes, "friend"), ["public", "friends"]);
+  assert.deepEqual(visibleProfileValues(items, scopes, "visitor"), ["public"]);
+});
+test("received wishes, views and link-only data are not projected as shared activity", async () => {
+  const { addAction, parseAuthorizedMatches } = await import("../src/entities/activity-history/model/historyModel.ts");
+  const action = { id: "1", userId: "u", at: "2026-01-01", kind: "received", objectId: "x", objectType: "wish", title: "x", scope: "public" };
+  assert.equal(addAction([], action)[0].scope, "private");
+  assert.equal(addAction([], { ...action, kind: "view" })[0].scope, "private");
+  const matches = parseAuthorizedMatches([{ authorized: true, participantId: "p", displayName: "P", sharedThemes: ["Books"], sharedActions: ["received", "view", "wishlist", "bookmark"].map((kind) => ({ kind, title: kind, authorized: true, scope: kind === "wishlist" ? "link" : "public" })) }]);
+  assert.deepEqual(matches[0].sharedActions, [{ kind: "bookmark", title: "bookmark" }]);
+});
+test("friend gift discovery excludes received and link-only wishes", async () => {
+  const { visibleFriendGifts } = await import("../src/entities/gift/model/friendGiftModel.ts");
+  const gift = { id: "gift", author: "A", title: "G", createdAt: "2026-01-01", status: "wanted", booking: "available", visibility: "friends" };
+  assert.deepEqual(visibleFriendGifts([gift, { ...gift, id: "link", visibility: "link" }, { ...gift, id: "purchased", status: "purchased" }]), [gift]);
+});

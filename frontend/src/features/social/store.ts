@@ -1,3 +1,4 @@
+import type { ProfileVisibility } from "@/shared/lib/privacy/profileVisibility"
 import { recordAction } from "@/entities/activity-history/model/historyStore"
 import { records } from "@/entities/wish/model/wishStore"
 import { create } from 'zustand'
@@ -16,6 +17,7 @@ type Social = {
     saved: string[]
     notices: string[]
     franchises: string[]
+    franchiseVisibility: Record<string, ProfileVisibility>
     avatar: string
     wallpaper: string
     patch: (value: Partial<Omit<Social, 'patch' | 'finish' | 'book' | 'addWishComment'>>) => void
@@ -51,6 +53,7 @@ export const useSocial = create<Social>()(
             saved: [],
             notices: [],
             franchises: [],
+            franchiseVisibility: {},
             avatar: '',
             wallpaper: 'ruins',
             patch: (value) => {
@@ -107,7 +110,7 @@ export const useSocial = create<Social>()(
 export function useVisible() {
     const guest = useSocial((s) => s.guest)
     const all = useWishes()
-    const lists = useWishStore((s) => s.lists).filter((l) => !guest || l.visibility !== 'private')
+    const lists = useWishStore((s) => s.lists).filter((l) => !guest || l.visibility === 'public' || l.visibility === 'friends')
     return {
         guest,
         lists,

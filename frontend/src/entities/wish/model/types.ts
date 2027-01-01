@@ -37,7 +37,7 @@ export type WishView = 'grid' | 'list'
 export type WishOverride = Partial<Pick<Wish, 'status' | 'favorite' | 'wishlistId' | 'catalogId'> & WishDraft>
 export type WishOverrides = Record<string, WishOverride>
 
-export type WishlistVisibility = 'private' | 'friends' | 'public'
+export type WishlistVisibility = 'private' | 'friends' | 'link' | 'public'
 export interface Wishlist {
     id: string
     title: string

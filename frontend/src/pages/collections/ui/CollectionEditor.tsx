@@ -355,9 +355,10 @@ function CollectionEditor({
                 })
               }
             >
-              <option value="private">Только я</option>
-              <option value="friends">Друзья</option>
-              <option value="public">Все</option>
+              <option value="private">Приватный</option>
+              <option value="friends">Для друзей</option>
+              <option value="link">По ссылке</option>
+              <option value="public">Публичный</option>
             </select>
           </label>
           <small className={s.muted}>
