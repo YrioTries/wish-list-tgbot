@@ -33,8 +33,11 @@ export async function startWebLogin(signal?: AbortSignal) {
     const response = await requestJson<{ authorizationUrl: string }>('/api/auth/web/start', {
         method: 'POST', signal,
     })
-    const url = new URL(response.authorizationUrl)
-    if (url.origin !== 'https://oauth.telegram.org' || url.pathname !== '/auth' || url.username || url.password)
+    // Ссылка ведёт на наш OAuth2AuthorizationRequestRedirectFilter.
+    // Перенаправление к Telegram, state, nonce и PKCE создаёт Spring Security.
+    const url = new URL(response.authorizationUrl, window.location.origin)
+    if (url.origin !== window.location.origin || url.pathname !== '/api/auth/web/authorize/telegram'
+        || url.username || url.password || url.search || url.hash)
         throw new Error('Некорректная ссылка авторизации.')
     return url.href
 }

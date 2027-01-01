@@ -204,17 +204,20 @@ test("api uses same-origin credentials, JSON and reports HTTP errors", async (t)
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
     calls.push({ url, options });
-    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+    const data = url === "/api/auth/csrf" ? { token: "masked-fixture-token", headerName: "X-CSRF-TOKEN" } : { ok: true };
+    return new Response(JSON.stringify(data), { status: 200, headers: { "Content-Type": "application/json" } });
   });
   assert.deepEqual(
     await requestJson("/api/example", { method: "POST", body: { value: 1 } }),
     { ok: true },
   );
-  assert.equal(calls[0].url, "/api/example");
-  assert.equal(calls[0].options.credentials, "same-origin");
-  assert.equal(calls[0].options.body, '{"value":1}');
-  assert.equal(calls[0].options.headers["X-Wishly-Request"], "1");
-  assert.equal(calls[0].options.cache, "no-store");
+  assert.equal(calls[0].url, "/api/auth/csrf");
+  assert.equal(calls[0].options.method, "GET");
+  assert.equal(calls[1].url, "/api/example");
+  assert.equal(calls[1].options.credentials, "same-origin");
+  assert.equal(calls[1].options.body, '{"value":1}');
+  assert.equal(calls[1].options.headers["X-CSRF-TOKEN"], "masked-fixture-token");
+  assert.equal(calls[1].options.cache, "no-store");
   t.mock.restoreAll();
   t.mock.method(
     globalThis,
@@ -644,4 +647,29 @@ test("friend gift discovery excludes received and link-only wishes", async () =>
   const { visibleFriendGifts } = await import("../src/entities/gift/model/friendGiftModel.ts");
   const gift = { id: "gift", author: "A", title: "G", createdAt: "2026-01-01", status: "wanted", booking: "available", visibility: "friends" };
   assert.deepEqual(visibleFriendGifts([gift, { ...gift, id: "link", visibility: "link" }, { ...gift, id: "purchased", status: "purchased" }]), [gift]);
+});
+
+test("an invalid CSRF response stops a potentially unsafe fetch", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push({url, options});
+    return new Response(JSON.stringify({ token: "fixture", headerName: "X-Untrusted" }), {headers: {"Content-Type": "application/json"}});
+  });
+  await assert.rejects(requestJson("/api/session", {method:"DELETE"}), (error) => error instanceof ApiError && error.status === 502);
+  assert.deepEqual(calls.map(c => c.url), ["/api/auth/csrf"]);
+});
+
+test("each modifying request obtains a fresh CSRF token without replaying a failed write", async (t) => {
+  const calls = [];
+  let generation = 0;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push({url, options});
+    if (url === "/api/auth/csrf") return new Response(JSON.stringify({token: "token-" + ++generation, headerName:"X-CSRF-TOKEN"}), {headers:{"Content-Type":"application/json"}});
+    return new Response(null, {status: generation === 1 ? 204 : 403});
+  });
+  await requestJson("/api/session", {method:"DELETE"});
+  await assert.rejects(requestJson("/api/session", {method:"PATCH", body:{displayName:"Example"}}), error => error instanceof ApiError && error.status === 403);
+  assert.equal(calls[1].options.headers["X-CSRF-TOKEN"], "token-1");
+  assert.equal(calls[3].options.headers["X-CSRF-TOKEN"], "token-2");
+  assert.equal(calls.length, 4);
 });

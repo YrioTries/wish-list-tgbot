@@ -1,0 +1,16 @@
+server:
+  port: 8080
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        # Legacy /users and /presents controllers trust service-to-service callers.
+        # Do not expose them (or /internal/identities) through the public gateway.
+        - id: web-account-route
+          uri: lb://user-service
+          predicates:
+            # CSRF token и стандартный OAuth2 redirect также идут через Gateway.
+            - Path=/api/auth/csrf,/api/auth/telegram,/api/auth/web/start,/api/auth/web/authorize/telegram,/api/auth/web/callback,/api/session

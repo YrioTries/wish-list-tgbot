@@ -17,13 +17,18 @@ export async function requestJson<T>(path: string, options: Options = {}): Promi
     const url = new URL(path, 'https://api.invalid')
     if (url.origin !== 'https://api.invalid' || !url.pathname.startsWith('/api/'))
         throw new Error('Invalid API path')
+    const method = options.method ?? 'GET'
+    // CSRF хранится в серверной HttpSession. Запрашиваем свежий токен перед
+    // каждым изменяющим запросом: Spring Security сбрасывает его после входа/выхода.
+    // При GET токен не нужен. Ручной повтор изменяющего запроса не выполняем.
+    const csrf = method === 'GET' ? undefined : await requestCsrfToken(options.signal)
     const response = await fetch(url.pathname + url.search, {
-        method: options.method ?? 'GET',
+        method,
         credentials: 'same-origin',
         cache: 'no-store',
         headers: {
             Accept: 'application/json',
-            ...(options.method && options.method !== 'GET' ? { 'X-Wishly-Request': '1' } : {}),
+            ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}),
             ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -34,4 +39,14 @@ export async function requestJson<T>(path: string, options: Options = {}): Promi
     if (!response.headers.get('content-type')?.toLowerCase().includes('application/json'))
         throw new ApiError(502, 'Сервер вернул неожиданный ответ.')
     return (await response.json()) as T
+}
+
+async function requestCsrfToken(signal?: AbortSignal): Promise<string> {
+    const value = await requestJson<{ token?: unknown; headerName?: unknown }>('/api/auth/csrf', { signal })
+    // При ошибке сервера не отправляем незащищённый запрос и не подставляем произвольный заголовок.
+    if (!value || value.headerName !== 'X-CSRF-TOKEN' || typeof value.token !== 'string'
+            || !value.token.trim() || value.token.length > 1024) {
+        throw new ApiError(502, 'Сервер не предоставил CSRF-токен.')
+    }
+    return value.token
 }
