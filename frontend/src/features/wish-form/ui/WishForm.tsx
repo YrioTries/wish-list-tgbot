@@ -13,7 +13,7 @@ import styles from './WishForm.module.css'
 interface WishFormProps {
     wish?: Wish
     compact?: boolean
-    onSave: (draft: WishDraft, catalogId?: string) => boolean
+    onSave: (draft: WishDraft, catalogId?: string) => boolean | Promise<boolean>
     cancelTo: string
 }
 
@@ -34,7 +34,7 @@ export function WishForm({ wish, compact = false, onSave, cancelTo }: WishFormPr
         setSaveError(false)
     }
 
-    function submit(event: FormEvent<HTMLFormElement>) {
+    async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         if (busy) return
         const result = validateWishDraft(draft)
@@ -54,11 +54,12 @@ export function WishForm({ wish, compact = false, onSave, cancelTo }: WishFormPr
             return
         }
         setErrors({})
+        wait(true)
         try {
-            setSaveError(!onSave(result.value, linked || undefined))
+            setSaveError(!await onSave(result.value, linked || undefined))
         } catch {
             setSaveError(true)
-        }
+        } finally { wait(false) }
     }
 
     function fieldError(field: keyof WishDraft) {

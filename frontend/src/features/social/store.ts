@@ -22,7 +22,7 @@ type Social = {
     wallpaper: string
     patch: (value: Partial<Omit<Social, 'patch' | 'finish' | 'book' | 'addWishComment'>>) => void
     book: (wish: Wish, anonymous: boolean) => void
-    finish: (wish: Wish, remove: boolean) => void
+    finish: (wish: Wish, remove: boolean) => Promise<boolean>
 }
 export const useSocial = create<Social>()(
     persist(
@@ -61,6 +61,7 @@ export const useSocial = create<Social>()(
                 set(value)
                 if(!before.guest && !get().guest && value.saved) {
                     const state=useWishStore.getState()
+                    if (state.connected) return
                     for(const id of value.saved.filter(id=>!before.saved.includes(id))){
                         const wish=records(state).find(w=>w.id===id)
                         if(wish)recordAction({kind:"bookmark",objectId:wish.catalogId??id,objectType:wish.catalogId?"catalog":"wish",title:wish.title,scope:"private",contextId:wish.wishlistId,metadata:{wishId:id}})
@@ -75,12 +76,13 @@ export const useSocial = create<Social>()(
                 else if (!next[wish.id]) next[wish.id] = { user: 'Вы', anonymous }
                 set({ bookings: next })
             },
-            finish: (wish, remove) => {
-                if (get().guest) return
+            finish: async (wish, remove) => {
+                if (get().guest) return false
                 const store = useWishStore.getState()
                 if (remove) {
-                    if (!store.removeWish(wish.id)) return
-                } else store.toggleStatus(wish.id)
+                    if (!await store.removeWish(wish.id)) return false
+                } else if (await store.toggleStatus(wish.id) === false) return false
+                if (store.connected) return true
                 const { bookings, notices, wishComments } = get()
                 const next = { ...bookings }
                 const mine = next[wish.id]?.user === 'Вы'
@@ -102,6 +104,7 @@ export const useSocial = create<Social>()(
                           ]
                         : notices,
                 })
+                return true
             },
         }),
         { name: 'wishly-social-v21' },

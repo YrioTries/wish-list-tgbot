@@ -48,8 +48,8 @@ function EditWish({ wish }: { wish: Wish }) {
             <WishForm
                 wish={wish}
                 cancelTo={details}
-                onSave={(draft) => {
-                    if (!updateWish(wish.id, draft, { listId, catalogId: catalogId || null })) return false
+                onSave={async (draft) => {
+                    if (!await updateWish(wish.id, draft, { listId, catalogId: catalogId || null })) return false
                     navigate(details, { replace: true })
                     return true
                 }}

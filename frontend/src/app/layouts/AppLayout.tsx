@@ -3,6 +3,7 @@ import { Menu, Settings, Bell } from 'lucide-react'
 import { useState, useEffect, useCallback, useLayoutEffect } from 'react'
 import { useSocial, useVisible } from '@/features/social/store'
 import { wishlistIdOf } from '@/entities/wish'
+import { useWishStore, refreshOwnerWishlists } from '@/entities/wish/model/wishStore'
 import './AppLayout.css'
 import { NavigationIcon } from './FilledNavIcon'
 import { SidebarNavigation, type SidebarRoute } from './SidebarNavigation'
@@ -48,6 +49,16 @@ applyPresentation(initialPublic?.presentation ??
 export function AppLayout() {
     const { pathname, search, hash } = useLocation()
     const account = useAccount()
+    const wishlistSyncError = useWishStore(s => s.syncError)
+    const wishlistSyncBusy = useWishStore(s => s.syncBusy)
+    const wishlistAuthLost = useWishStore(s => s.syncAuthLost)
+    useEffect(() => {
+        if (!account) return
+        const refresh = () => { if (document.visibilityState === 'visible') void refreshOwnerWishlists(true) }
+        window.addEventListener('focus', refresh)
+        document.addEventListener('visibilitychange', refresh)
+        return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh) }
+    }, [account?.user.id])
     const navigate = useNavigate()
     const miniApp = isMiniAppMode()
     const desktop = useDesktopViewport()
@@ -234,6 +245,10 @@ export function AppLayout() {
                 {account && !isOwnerProfile(pathname) && pathname !== '/settings' && <p className="accountDemoNotice" role="status">
                     Аккаунт подключён. Этот раздел пока использует локальные демо-данные.
                 </p>}
+                {account && wishlistSyncError && <div role="alert" className="box stack">
+                    <p>{wishlistSyncError}</p>
+                    <button disabled={wishlistSyncBusy} onClick={() => { if (wishlistAuthLost) window.location.reload(); else void refreshOwnerWishlists(true) }}>{wishlistAuthLost ? "Войти заново" : "Повторить синхронизацию"}</button>
+                </div>}
                 {allowed ? <Outlet /> : <Navigate replace to="/wishlists" />}
             </main>
             <nav className="dock" aria-label="Нижняя навигация">

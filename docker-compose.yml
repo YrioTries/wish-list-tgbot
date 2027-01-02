@@ -98,6 +98,7 @@ services:
     environment:
       <<: *runtime
       DB_URL: jdbc:postgresql://main-service-db:5432/user_db
+      WISHLY_WISHLIST_API_KEY: ${WISHLY_WISHLIST_API_KEY:?Set WISHLY_WISHLIST_API_KEY in .env}
       DB_USER: user_service
       DB_PASSWORD: ${USER_DB_PASSWORD:?Set USER_DB_PASSWORD in .env}
       WISHLY_DDL: ${WISHLY_DDL:-update}
@@ -118,6 +119,7 @@ services:
     environment:
       <<: *runtime
       DB_URL: jdbc:postgresql://main-service-db:5432/wishlist_db
+      WISHLY_WISHLIST_API_KEY: ${WISHLY_WISHLIST_API_KEY:?Set WISHLY_WISHLIST_API_KEY in .env}
       DB_USER: wishlist_service
       DB_PASSWORD: ${WISHLIST_DB_PASSWORD:?Set WISHLIST_DB_PASSWORD in .env}
       WISHLY_DDL: ${WISHLY_DDL:-update}

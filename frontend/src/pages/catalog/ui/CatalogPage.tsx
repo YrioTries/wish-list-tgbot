@@ -601,8 +601,8 @@ export function CatalogPage() {
                   <button
                     className={s.primary}
                     type="button"
-                    onClick={() => {
-                      const id = addWish(
+                    onClick={async () => {
+                      const id = await addWish(
                         {
                           ...toWishDraft(),
                           title: object.title,

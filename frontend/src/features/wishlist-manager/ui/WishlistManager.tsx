@@ -27,15 +27,15 @@ export function WishlistManager({ list, onSelect }: Props) {
         setError('')
         setConfirm(false)
     }
-    function save() {
+    async function save() {
         const draft = { title, visibility, mode: shared ? ('shared' as const) : ('personal' as const) }
         if (mode === 'edit') {
-            if (!update(list.id, draft)) {
+            if (!await update(list.id, draft)) {
                 setError('Введите уникальное название до 60 символов.')
                 return
             }
         } else {
-            const id = add(draft)
+            const id = await add(draft)
             if (!id) {
                 setError('Введите уникальное название до 60 символов.')
                 return
@@ -156,8 +156,8 @@ export function WishlistManager({ list, onSelect }: Props) {
                         <button
                             className={s.danger}
                             type="button"
-                            onClick={() => {
-                                if (remove(list.id)) onSelect(DEFAULT_WISHLIST_ID)
+                            onClick={async () => {
+                                if (await remove(list.id)) onSelect(useWishStore.getState().lists[0]?.id ?? DEFAULT_WISHLIST_ID)
                                 setConfirm(false)
                             }}
                         >

@@ -29,4 +29,10 @@ public class WishlistDao {
     @Enumerated(EnumType.STRING)
     @Column(name = "access_rights", nullable = false, length = 20)
     AccessRights accessRights;
+
+    @Column(name = "list_mode", length = 20)
+    String mode;
+
+    @Column(name = "create_request_id", length = 36)
+    String createRequestId;
 }

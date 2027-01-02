@@ -14,3 +14,11 @@ spring:
           predicates:
             # CSRF token и стандартный OAuth2 redirect также идут через Gateway.
             - Path=/api/auth/csrf,/api/auth/telegram,/api/auth/web/start,/api/auth/web/authorize/telegram,/api/auth/web/callback,/api/session
+        - id: web-owner-wishlists-route
+          uri: lb://user-service
+          predicates:
+            - Path=/api/me/wishlists,/api/me/wishlists/commands
+          filters:
+            - name: RequestSize
+              args:
+                maxSize: 2MB

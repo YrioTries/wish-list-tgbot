@@ -5,6 +5,7 @@ import {
 import { ApiError, authenticateTelegram, getSession, logoutAccount, renameAccount, startWebLogin, type SessionUser } from '@/shared/api'
 import { isTelegramLaunch, notifyTelegramReady, syncTelegramColors } from '@/shared/lib/telegram'
 import { useSocial } from '@/features/social/store'
+import { activateOwnerWishlists, suspendOwnerWishlists } from '@/entities/wish/model/wishStore'
 import { initializeTheme, useWishlyTheme } from '@/shared/lib/wishlyTheme'
 import { Send } from 'lucide-react'
 import styles from './AccountSession.module.css'
@@ -48,6 +49,7 @@ export function AccountSession({ children }: { children: ReactNode }) {
         controller.current?.abort()
         const operation = new AbortController()
         controller.current = operation
+        suspendOwnerWishlists()
         setStatus('loading')
         setError('')
         const timer = window.setTimeout(() => operation.abort('timeout'), 20000)
@@ -58,7 +60,10 @@ export function AccountSession({ children }: { children: ReactNode }) {
                 ? await authenticateTelegram(operation.signal)
                 : await getSession(operation.signal)
             if (controller.current !== operation || operation.signal.aborted) return
+            window.clearTimeout(timer)
             useSocial.setState({ guest: false })
+            await activateOwnerWishlists(session.user.id)
+            if (controller.current !== operation || operation.signal.aborted) return
             setUser(session.user)
             setStatus('ready')
         } catch (failure) {
@@ -85,7 +90,7 @@ export function AccountSession({ children }: { children: ReactNode }) {
         initializeTheme()
         void notifyTelegramReady()
         if (connected) void load()
-        return () => { controller.current?.abort(); controller.current = null }
+        return () => { controller.current?.abort(); controller.current = null; if (connected) suspendOwnerWishlists() }
     }, [connected, load])
     useEffect(() => { if (native) void syncTelegramColors() }, [native, theme])
 
@@ -109,6 +114,7 @@ export function AccountSession({ children }: { children: ReactNode }) {
             setUser((await renameAccount(name)).user)
         } catch (failure) {
             if (failure instanceof ApiError && failure.status === 401) {
+                suspendOwnerWishlists()
                 setUser(null)
                 setStatus('signedOut')
             }
@@ -118,6 +124,7 @@ export function AccountSession({ children }: { children: ReactNode }) {
     async function logout() {
         try {
             await logoutAccount()
+            suspendOwnerWishlists()
             setUser(null)
             setError('')
             setStatus('signedOut')

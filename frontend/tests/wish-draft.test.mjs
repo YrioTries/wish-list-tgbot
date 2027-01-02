@@ -69,6 +69,6 @@ test('removed wishes excluded; mutations of missing targets ignored', () => {
 test('old fixtures convert to editable drafts with sensible defaults', () => {
     const old = { id: 'a', title: 'Книга', category: 'Книги', image: '/assets/existing.png', createdAt: '2026-12-01', status: 'wanted', favorite: false }
     assert.deepEqual(toWishDraft(old), {
-        title: 'Книга', category: 'Книги', url: '', customImageUrl: '', note: '', priority: 'normal',
+        title: 'Книга', category: 'Книги', price: null, photo: '', url: '', customImageUrl: '', note: '', priority: 'normal',
     })
 })

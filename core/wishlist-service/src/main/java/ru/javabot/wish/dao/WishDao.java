@@ -23,7 +23,7 @@ public class WishDao {
     @Column(name = "wish_id")
     Long id;
 
-    @Size(min = 3, max = 150)
+    @Size(min = 1, max = 150)
     @Column(name = "wish_name", nullable = false, length = 150)
     String name;
 
@@ -51,4 +51,15 @@ public class WishDao {
     @Size(max = 1000)
     @Column(name = "wish_description", length = 1000)
     String description;
+
+    // Nullable columns keep older bot-created wishes readable.
+    @Column(length = 60) String category;
+    @Column(length = 10) String priority;
+    @Column(name = "product_url", length = 2048) String productUrl;
+    @Column(name = "custom_image_url", length = 2048) String customImageUrl;
+    @Column(columnDefinition = "text") String photo;
+    @Column(name = "catalog_hint", length = 128) String catalogHint;
+    @Column(name = "created_at") java.time.Instant createdAt;
+    @Column Boolean favorite;
+    @Column(name = "create_request_id", length = 36) String createRequestId;
 }

@@ -138,6 +138,7 @@ export function WishlistDialog({ editor, onClose }: { editor: EditorState; onClo
     const [error, fail] = useState('')
     const dialog = useRef<HTMLDialogElement>(null)
     const lists = useWishStore((s) => s.lists)
+    const busy = useWishStore(s => s.syncBusy)
     const { addList, updateList, removeList } = useWishStore()
     const destination = initial ? preferredWishlist(lists, initial.id) : undefined
     useEffect(() => {
@@ -150,9 +151,9 @@ export function WishlistDialog({ editor, onClose }: { editor: EditorState; onClo
               ? 'Изменить вишлист'
               : 'Удалить вишлист?'
     const close = () => dialog.current?.close()
-    function save() {
+    async function save() {
         const draft = { title, visibility, mode: shared ? ('shared' as const) : ('personal' as const) }
-        const ok = editor.kind === 'new' ? addList(draft) : initial && updateList(initial.id, draft)
+        const ok = editor.kind === 'new' ? await addList(draft) : initial && await updateList(initial.id, draft)
         if (ok) close()
         else fail('Введите уникальное название до 60 символов.')
     }
@@ -182,9 +183,9 @@ export function WishlistDialog({ editor, onClose }: { editor: EditorState; onClo
                         <button
                             type="button"
                             className="cta"
-                            disabled={!destination}
-                            onClick={() => {
-                                if (initial && removeList(initial.id)) close()
+                            disabled={!destination || busy}
+                            onClick={async () => {
+                                if (initial && await removeList(initial.id)) close()
                                 else fail('Не удалось удалить вишлист.')
                             }}
                         >
@@ -223,7 +224,7 @@ export function WishlistDialog({ editor, onClose }: { editor: EditorState; onClo
                             ))}
                         </select>
                     </label>
-                    {visibility === 'link' && <small>Настройка сохранится. Открытие по ссылке требует подключения сервера.</small>}
+                    {visibility !== 'private' && <small>Настройка сохраняется, но доступ приглашённых и других пользователей ещё не подключён.</small>}
                     <label className={styles.checkbox}>
                         <input
                             type="checkbox"
@@ -237,7 +238,7 @@ export function WishlistDialog({ editor, onClose }: { editor: EditorState; onClo
                         <button type="button" onClick={close}>
                             Отмена
                         </button>
-                        <button className="cta" type="submit">
+                        <button className="cta" type="submit" disabled={busy}>
                             {editor.kind === 'new' ? 'Создать' : 'Сохранить'}
                         </button>
                     </div>

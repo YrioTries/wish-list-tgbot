@@ -210,9 +210,8 @@ export function Actions({ w, detail = false }: { w: Wish; detail?: boolean }) {
                     <div className="line">
                         <button
                             className="cta"
-                            onClick={() => {
-                                finish(w, true)
-                                nav('/wishlists?list=' + w.wishlistId, { replace: true })
+                            onClick={async () => {
+                                if (await finish(w, true)) nav('/wishlists?list=' + w.wishlistId, { replace: true })
                             }}
                         >
                             Да

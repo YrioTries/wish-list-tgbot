@@ -129,7 +129,7 @@ public class SecurityConfig {
                                 TelegramWebLoginService.CALLBACK_URI).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/telegram", "/api/auth/web/start",
                                 BOT_PATH).permitAll()
-                        .requestMatchers("/api/session").hasRole("USER")
+                        .requestMatchers("/api/session", "/api/me/wishlists", "/api/me/wishlists/commands").hasRole("USER")
                         // Старый /users API не имел проверки прав на чужой ID.
                         // Не открываем его даже авторизованным пользователям.
                         .anyRequest().denyAll())

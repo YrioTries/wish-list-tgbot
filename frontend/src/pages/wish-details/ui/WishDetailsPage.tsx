@@ -62,7 +62,7 @@ export function WishDetailsPage() {
     const dialog = useRef<HTMLDialogElement>(null)
     const w = wishes.find((x) => x.id === wishId)
     useEffect(()=>{
-        if(w&&!guest)recordAction({kind:"view",objectId:w.catalogId??w.id,objectType:w.catalogId?"catalog":"wish",title:w.title,scope:"private"})
+        if(w&&!guest&&!/^\d+$/.test(w.id))recordAction({kind:"view",objectId:w.catalogId??w.id,objectType:w.catalogId?"catalog":"wish",title:w.title,scope:"private"})
     },[w?.id,w?.catalogId,guest])
     if (!w) return <Link to="/wishlists">Желание недоступно · К спискам</Link>
     const wanted = w.status === 'wanted'
@@ -113,7 +113,7 @@ export function WishDetailsPage() {
                             <div className={styles.receiveBar}>
                                 <button
                                     className="cta"
-                                    onClick={() => (wanted ? dialog.current?.showModal() : finish(w, false))}
+                                    onClick={() => { if (wanted) dialog.current?.showModal(); else void finish(w, false) }}
                                 >
                                     <Check className={styles.receiveIcon} size={19} aria-hidden="true" />
                                     {wanted ? 'Отметить как полученное' : 'Вернуть в желания'}
@@ -124,9 +124,8 @@ export function WishDetailsPage() {
                                 <div className="line">
                                     <button
                                         className="cta"
-                                        onClick={() => {
-                                            dialog.current?.close()
-                                            finish(w, false)
+                                        onClick={async () => {
+                                            if (await finish(w, false)) dialog.current?.close()
                                         }}
                                     >
                                         Да

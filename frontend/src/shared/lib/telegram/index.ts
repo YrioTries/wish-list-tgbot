@@ -107,24 +107,43 @@ export async function notifyTelegramReady() {
     }
 }
 
+/** Telegram accepts opaque #RRGGBB values. Do not invent a fallback palette. */
+function telegramHex(value: string): string | undefined {
+    const clean = value.trim()
+    if (/^#[0-9a-f]{6}$/i.test(clean)) return clean
+    if (/^#[0-9a-f]{3}$/i.test(clean)) {
+        return '#' + clean.slice(1).split('').map(part => part + part).join('')
+    }
+    return undefined
+}
+
 export async function syncTelegramColors() {
+    // Layout previews and ordinary websites must not change native host chrome.
+    if (!isTelegramLaunch()) return
     const app = await connectTelegram()
     if (!app) return
-    const colors = getComputedStyle(document.documentElement)
-    const background = colors.getPropertyValue('--color-bg').trim()
-    const navigation = colors.getPropertyValue('--color-navigation').trim()
-    // Older clients may reject custom colors or lack some methods.
-    for (const apply of [
-        () => app.setHeaderColor?.(background),
-        () => app.setBackgroundColor?.(background),
-        () => app.setBottomBarColor?.(navigation),
-    ]) {
+    // Read after SDK resolution: a theme can have changed while it was loading.
+    const rootColors = getComputedStyle(document.documentElement)
+    const shell = document.querySelector('.shell')
+    const navigationColors = shell ? getComputedStyle(shell) : rootColors
+    const navigation = telegramHex(navigationColors.getPropertyValue('--nav-bg')) ??
+        telegramHex(rootColors.getPropertyValue('--color-navigation'))
+    const background = telegramHex(rootColors.getPropertyValue('--color-bg'))
+
+    // Native Telegram chooses the foreground contrast. On older clients leave
+    // unsupported system panels unchanged, without affecting the web palette.
+    const apply = (version: string, method: ((color: string) => void) | undefined, color?: string) => {
+        if (!color || typeof method !== 'function') return
         try {
-            apply()
+            if (app.isVersionAtLeast?.(version) === false) return
+            method.call(app, color)
         } catch {
-            // Keep the theme active inside the app.
+            // The native panel may be controlled by the particular client.
         }
     }
+    apply('6.9', app.setHeaderColor, navigation)
+    apply('6.1', app.setBackgroundColor, background)
+    apply('7.10', app.setBottomBarColor, background)
 }
 
 export function bindTelegramBack(callback?: () => void, onVisibleChange?: (visible: boolean) => void) {

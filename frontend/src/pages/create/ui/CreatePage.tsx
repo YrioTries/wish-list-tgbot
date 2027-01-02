@@ -40,8 +40,8 @@ export function CreatePage() {
             <WishForm
                 compact={compact}
                 cancelTo={back}
-                onSave={(draft, catalogId) => {
-                    const id = addWish(draft, selected, catalogId)
+                onSave={async (draft, catalogId) => {
+                    const id = await addWish(draft, selected, catalogId)
                     if (!id) return false
                     navigate(`/wishlists/wishes/${id}`, { replace: true })
                     return true

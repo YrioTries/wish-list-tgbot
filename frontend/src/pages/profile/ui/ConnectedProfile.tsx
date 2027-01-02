@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom'
 import { useAccount } from '@/features/session/AccountSession'
 import { usePersonalization, resolveProfileWallpaper, resolveEquipped } from '@/shared/lib/personalization'
 import { useSocial } from '@/features/social/store'
+import { useWishStore } from '@/entities/wish'
 import { ProfileSurface, ProfileAvatar } from './ProfileSurface'
 
 export function ConnectedProfile() {
     const account = useAccount()!
+    const lists = useWishStore(s => s.lists)
     const appearance = usePersonalization()
     const legacyWallpaper = useSocial(s => s.wallpaper)
     const wallpaper = resolveProfileWallpaper(appearance, legacyWallpaper)
@@ -55,9 +57,10 @@ export function ConnectedProfile() {
                         </form>
                     )}
                     <section className="box stack">
-                        <h2>Вишлисты и интересы</h2>
-                        <p>Синхронизация этих данных с сервером ещё не подключена. Данные локальной демонстрации не перенесены в ваш аккаунт.</p>
-                        <Link to="/wishlists">Открыть демо-вишлисты ↗</Link>
+                        <h2>Мои вишлисты</h2>
+                        {lists.map(list => <Link key={list.id} to={'/wishlists?list=' + encodeURIComponent(list.id)}>{list.title} ↗</Link>)}
+                        <Link to="/wishlists">Все вишлисты ↗</Link>
+                        <p>Интересы и оформление пока не синхронизируются. Старые демонстрационные данные не импортированы.</p>
                     </section>
                 </div>
                 <section className="box stack">

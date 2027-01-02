@@ -2,7 +2,7 @@
     "name": "wishly-frontend",
     "version": "1.0.0",
     "scripts": {
-        "test": "node --experimental-strip-types --test tests/wish-draft.test.mjs tests/wishly-next.test.mjs tests/wishlist-model.test.mjs tests/personalization.test.mjs",
+        "test": "node --experimental-strip-types --test tests/wish-draft.test.mjs tests/wishly-next.test.mjs tests/wishlist-model.test.mjs tests/personalization.test.mjs tests/telegram-colors.test.mjs tests/owner-wishlist.test.mjs",
         "dev": "vite",
         "build": "tsc --noEmit && vite build",
         "preview": "vite preview"
